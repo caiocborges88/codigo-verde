@@ -1,21 +1,14 @@
 /**
  * ============================================================================
- * CÓDIGO VERDE — API Privada do Google Sheets (Google Apps Script)
+ * CÓDIGO VERDE — API Privada + Painel Web Admin Responsivo (Google Apps Script)
  * ============================================================================
- * Como usar:
- * 1. Crie uma planilha PRIVADA no Google Drive (restrita a você e aos admins).
- * 2. Vá em Extensões → Apps Script, cole todo este arquivo e salve.
- * 3. No menu superior do Apps Script, selecione a função `setupEPopular2026`
- *    e clique em "Executar" (cria e preenche automaticamente as 5 abas!).
- * 4. Clique em "Implantar" → "Nova implantação" → Tipo: "App da Web":
- *      - Executar como: Eu (seu e-mail)
- *      - Quem pode acessar: Qualquer pessoa
- * 5. Copie a URL gerada (https://script.google.com/macros/s/.../exec) e cole
- *    no campo "sheetsApiUrl" de data/seasons.json (ou teste no painel Admin do site).
+ * Arquivos no projeto Apps Script:
+ *   1. Código.gs  -> cole este arquivo inteiro
+ *   2. Painel.html -> clique em "+" → HTML, dê o nome exato "Painel" e cole Painel.html
  *
- * PRIVACIDADE: A planilha continua 100% privada no seu Drive. Esta API expõe
- * somente o JSON público da temporada (jogos, elenco, config e categorias).
- * A aba Votos_Awards permanece privada (somente escrita via POST).
+ * URLs após Implantar (App da Web: Executar como Eu / Qualquer pessoa):
+ *   - API pública JSON (site):    https://script.google.com/macros/s/.../exec?season=2026
+ *   - Painel Web Admin (celular): https://script.google.com/macros/s/.../exec?page=admin
  * ============================================================================
  */
 
@@ -27,10 +20,6 @@ var SHEET_NAMES = {
   VOTES: 'Votos_Awards'
 };
 
-/**
- * Converte links de compartilhamento do Google Drive em URL direta de imagem
- * Ex: https://drive.google.com/file/d/FILE_ID/view -> https://lh3.googleusercontent.com/d/FILE_ID=s800
- */
 function normalizePhotoUrl_(raw) {
   var val = String(raw || '').trim();
   if (!val) return null;
@@ -71,7 +60,7 @@ function readSheetObjects_(ss, sheetName) {
     var row = values[r];
     var isEmpty = row.every(function (cell) { return cell === '' || cell === null || cell === undefined; });
     if (isEmpty) continue;
-    var obj = {};
+    var obj = { _row: r + 1 };
     for (var c = 0; c < headers.length; c++) {
       if (headers[c]) obj[headers[c]] = row[c];
     }
@@ -96,20 +85,40 @@ function parseOptionalInt_(v) {
   return isNaN(n) ? null : n;
 }
 
+function verifyAdminPin_(ss, pin) {
+  var cfg = readConfigMap_(ss);
+  var expected = String(cfg.adminPin || '2026').trim();
+  if (String(pin || '').trim() !== expected) {
+    throw new Error('PIN administrativo incorreto.');
+  }
+  return cfg;
+}
+
 /**
- * Endpoint GET (Somente Leitura)
- * - ?action=seasons -> lista temporadas existentes na planilha
- * - ?season=2026    -> retorna JSON completo da temporada no formato do site
+ * Endpoint GET:
+ * - ?page=admin     -> Abre o Painel Web Admin Responsivo (Painel.html)
+ * - ?action=seasons -> Lista temporadas disponíveis para o site público
+ * - ?season=2026    -> JSON completo da temporada para o site público (sem expor PIN)
  */
 function doGet(e) {
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
     var params = (e && e.parameter) ? e.parameter : {};
+
+    // 1. Painel Web Admin Responsivo
+    if (params.page === 'admin') {
+      return HtmlService.createTemplateFromFile('Painel')
+        .evaluate()
+        .setTitle('Código Verde — Painel Admin')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
+    }
+
+    // 2. API Pública JSON (consumida pelo site oficial)
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
     var cfg = readConfigMap_(ss);
     var defaultSeason = Number(cfg.defaultSeason || cfg.season || 2026);
     var matchesRows = readSheetObjects_(ss, SHEET_NAMES.MATCHES);
 
-    // Descobre todas as temporadas presentes na aba Jogos
     var seasonSet = {};
     seasonSet[defaultSeason] = true;
     matchesRows.forEach(function (r) {
@@ -139,8 +148,6 @@ function doGet(e) {
     }
 
     var targetSeason = Number(params.season || defaultSeason);
-
-    // Jogos da temporada
     var matches = [];
     matchesRows.forEach(function (r) {
       var yr = Number(r.season || defaultSeason);
@@ -162,7 +169,6 @@ function doGet(e) {
       });
     });
 
-    // Elenco da temporada
     var squadRows = readSheetObjects_(ss, SHEET_NAMES.SQUAD);
     var squad = [];
     squadRows.forEach(function (r) {
@@ -181,7 +187,6 @@ function doGet(e) {
       });
     });
 
-    // Categorias do CV Awards
     var awardsRows = readSheetObjects_(ss, SHEET_NAMES.AWARDS);
     var awardsCategories = [];
     awardsRows.forEach(function (r) {
@@ -227,8 +232,7 @@ function doGet(e) {
 }
 
 /**
- * Endpoint POST (Gravação segura de votos do CV Awards na aba privada Votos_Awards)
- * Recebe JSON como text/plain para evitar bloqueio CORS de preflight em sites estáticos.
+ * Endpoint POST: gravação de votos online do CV Awards na aba privada Votos_Awards
  */
 function doPost(e) {
   try {
@@ -265,128 +269,340 @@ function doPost(e) {
 
 /**
  * ============================================================================
- * SETUP AUTOMÁTICO EM 1 CLIQUE
- * Selecione `setupEPopular2026` no editor do Apps Script e clique em Executar.
- * Cria as 5 abas estilizadas e preenche todos os dados oficiais de 2026.
+ * APIs INTERNAS DO PAINEL WEB ADMIN (chamadas por google.script.run em Painel.html)
+ * Todas protegidas pelo PIN privado salvo em Config!adminPin
  * ============================================================================
  */
-function setupEPopular2026() {
+function buildAdminState_(ss, seasonOverride) {
+  var cfg = readConfigMap_(ss);
+  var defaultSeason = Number(cfg.defaultSeason || 2026);
+  var season = Number(seasonOverride || defaultSeason);
+
+  var matchesAll = readSheetObjects_(ss, SHEET_NAMES.MATCHES);
+  var matches = [];
+  var v = 0, emp = 0, d = 0, gp = 0, gc = 0, cs = 0;
+
+  matchesAll.forEach(function (r) {
+    if (Number(r.season || defaultSeason) !== season) return;
+    var gf = Number(r.gf);
+    var ga = Number(r.ga);
+    var opp = String(r.opp || '').trim();
+    if (!opp || isNaN(gf) || isNaN(ga)) return;
+    if (gf > ga) v++;
+    else if (gf === ga) emp++;
+    else d++;
+    gp += gf;
+    gc += ga;
+    if (ga === 0) cs++;
+    var penCv = parseOptionalInt_(r.pen_cv);
+    var penOpp = parseOptionalInt_(r.pen_opp);
+    matches.push({
+      id: parseOptionalInt_(r.id) || (matches.length + 1),
+      comp: String(r.comp || 'Amistoso').trim(),
+      gf: gf,
+      ga: ga,
+      opp: opp,
+      pen: (penCv !== null && penOpp !== null) ? { cv: penCv, opp: penOpp } : null
+    });
+  });
+
+  var squadAll = readSheetObjects_(ss, SHEET_NAMES.SQUAD);
+  var squad = [];
+  squadAll.forEach(function (r) {
+    if (Number(r.season || defaultSeason) !== season) return;
+    var name = String(r.name || '').trim();
+    if (!name) return;
+    squad.push({
+      id: String(r.id || slugify_(name)).trim(),
+      name: name,
+      pos: String(r.pos || '').trim().toUpperCase(),
+      games: parseOptionalInt_(r.games),
+      goals: Number(r.goals || 0),
+      assists: parseOptionalInt_(r.assists),
+      photo: normalizePhotoUrl_(r.photo) || ''
+    });
+  });
+  squad.sort(function (a, b) {
+    return (b.goals - a.goals) || a.name.localeCompare(b.name);
+  });
+
+  var votesAll = readSheetObjects_(ss, SHEET_NAMES.VOTES);
+  var votes = votesAll
+    .filter(function (r) { return Number(r.season || defaultSeason) === season; })
+    .map(function (r) {
+      return {
+        timestamp: String(r.timestamp || ''),
+        voterName: String(r.voterName || 'Anônimo'),
+        resumo: String(r.resumo || '')
+      };
+    })
+    .reverse();
+
+  var j = matches.length;
+  var pts = v * 3 + emp;
+  var aprov = j > 0 ? Number(((pts / (j * 3)) * 100).toFixed(1)) : 0;
+
+  return {
+    ok: true,
+    season: season,
+    clubName: String(cfg.clubName || 'Código Verde'),
+    ownGoals: Number(cfg.ownGoals || 0),
+    hasFotosFolder: Boolean(cfg.fotosFolderId),
+    kpis: { j: j, v: v, e: emp, d: d, gp: gp, gc: gc, sg: gp - gc, cs: cs, aprov: aprov },
+    matches: matches.reverse(),
+    squad: squad,
+    votes: votes
+  };
+}
+
+function apiAdminLogin(pin, season) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  verifyAdminPin_(ss, pin);
+  return buildAdminState_(ss, season);
+}
 
-  function getOrCreateClean(name, headers, rows) {
-    var sh = ss.getSheetByName(name);
-    if (!sh) sh = ss.insertSheet(name);
-    sh.clearContents();
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
-    if (rows && rows.length) {
-      sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+function apiSaveMatch(pin, payload) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  verifyAdminPin_(ss, pin);
+
+  var jogos = ss.getSheetByName(SHEET_NAMES.MATCHES);
+  var elenco = ss.getSheetByName(SHEET_NAMES.SQUAD);
+  var season = Number(payload.season || 2026);
+  var comp = String(payload.comp || 'Amistoso').trim();
+  var gf = Number(payload.gf);
+  var ga = Number(payload.ga);
+  var opp = String(payload.opp || '').trim();
+  var penCv = payload.penCv !== '' && payload.penCv !== null && payload.penCv !== undefined ? Number(payload.penCv) : '';
+  var penOpp = payload.penOpp !== '' && payload.penOpp !== null && payload.penOpp !== undefined ? Number(payload.penOpp) : '';
+
+  if (!opp || isNaN(gf) || isNaN(ga)) {
+    throw new Error('Preencha adversário e placar válidos.');
+  }
+
+  var lastRow = jogos.getLastRow();
+  var nextId = 1;
+  if (lastRow >= 2) {
+    var rows = jogos.getRange(2, 1, lastRow - 1, 2).getValues();
+    rows.forEach(function (r) {
+      if (Number(r[0]) === season && Number(r[1]) >= nextId) nextId = Number(r[1]) + 1;
+    });
+  }
+
+  jogos.appendRow([season, nextId, comp, gf, ga, opp, penCv, penOpp]);
+
+  // Incrementa artilheiros informados [{ name, goals }]
+  var scorers = Array.isArray(payload.scorers) ? payload.scorers : [];
+  scorers.forEach(function (sc) {
+    var pName = String(sc.name || '').trim();
+    var qty = Number(sc.goals || 0);
+    if (!pName || isNaN(qty) || qty <= 0) return;
+
+    if (/^gol\s*contra$/i.test(pName)) {
+      var cfgSheet = ss.getSheetByName(SHEET_NAMES.CONFIG);
+      if (cfgSheet) {
+        var cVals = cfgSheet.getDataRange().getValues();
+        for (var i = 1; i < cVals.length; i++) {
+          if (String(cVals[i][0]).trim() === 'ownGoals') {
+            cfgSheet.getRange(i + 1, 2).setValue(Number(cVals[i][1] || 0) + qty);
+            break;
+          }
+        }
+      }
+      return;
     }
-    var headerRange = sh.getRange(1, 1, 1, headers.length);
-    headerRange.setBackground('#101512').setFontColor('#B2D933').setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.autoResizeColumns(1, headers.length);
-  }
 
-  // 1. Config
-  getOrCreateClean(SHEET_NAMES.CONFIG, ['chave', 'valor', 'descricao'], [
-    ['clubName', 'Código Verde', 'Nome oficial do time'],
-    ['shortName', 'CV', 'Sigla exibida nos placares'],
-    ['defaultSeason', 2026, 'Temporada padrão aberta no site'],
-    ['title', 'CV 2026 — Além dos Números', 'Título principal da retrospectiva'],
-    ['kicker', 'Retrospectiva Oficial • Temporada 2026', 'Subtítulo acima do título'],
-    ['heroLead', '35 partidas, 73 gols e uma identidade nos trilhos. O balanço completo da temporada do Código Verde — rigor de clube profissional com a resenha de quem joga junto o ano inteiro.', 'Texto de apresentação no topo'],
-    ['crestPath', 'assets/escudo-cv.png', 'Caminho do escudo no site (ou link do Drive)'],
-    ['ownGoals', 2, 'Gols contra marcados pelos adversários em 2026']
-  ]);
-
-  // 2. Jogos (35 jogos oficiais revisados de 2026)
-  getOrCreateClean(SHEET_NAMES.MATCHES, ['season', 'id', 'comp', 'gf', 'ga', 'opp', 'pen_cv', 'pen_opp'], [
-    [2026, 1,  'Coruja',        3, 0, 'Rayo Proletário',        '', ''],
-    [2026, 2,  'Coruja',        3, 3, 'Formigueiro',            '', ''],
-    [2026, 3,  'Amistoso',      1, 4, 'Autônomos (veterano)',   '', ''],
-    [2026, 4,  'Festival Cruz', 1, 1, 'Família Rangel',         3,  2],
-    [2026, 5,  'Amistoso',      1, 3, 'Formigueiro (mesclado)', '', ''],
-    [2026, 6,  'TTA',           3, 1, 'Ursal',                  '', ''],
-    [2026, 7,  'Coruja',        3, 1, 'Brasil',                 '', ''],
-    [2026, 8,  'TTA',           6, 0, 'Clandestinos',           '', ''],
-    [2026, 9,  'Coruja',        2, 0, 'Juventude Sincoverg',    '', ''],
-    [2026, 10, 'Amistoso',      6, 0, 'Libertários',            '', ''],
-    [2026, 11, 'Coruja',        0, 2, 'Inker',                  '', ''],
-    [2026, 12, 'Festival Cruz', 0, 2, 'Cruz da Esperança',      '', ''],
-    [2026, 13, 'TTA',           1, 1, 'Autônomos',              '', ''],
-    [2026, 14, 'SC',            0, 0, 'Proletariado Alviverde', '', ''],
-    [2026, 15, 'TTA',           2, 0, 'União Lapa',             '', ''],
-    [2026, 16, 'JC',            1, 1, 'Rio Branco',             3,  4],
-    [2026, 17, 'TTA',           0, 0, 'Subúrbio Geral',         '', ''],
-    [2026, 18, 'SC',            3, 1, 'Rayo Proletário',        '', ''],
-    [2026, 19, 'SC',            0, 0, 'Corote & Molotov',       '', ''],
-    [2026, 20, 'TPM',           0, 0, 'Havana',                 '', ''],
-    [2026, 21, 'TTA',           4, 2, 'Rayo Proletário',        '', ''],
-    [2026, 22, 'SC',            5, 1, 'Só de Virada',           '', ''],
-    [2026, 23, 'TPM',           4, 2, 'Clandestinos',           '', ''],
-    [2026, 24, 'SC',            2, 3, 'TAP',                    '', ''],
-    [2026, 25, 'TTA',           2, 1, 'TAP',                    '', ''],
-    [2026, 26, 'TPM',           3, 0, 'Libertários',            '', ''],
-    [2026, 27, 'TTA',           2, 0, 'Celeste',                '', ''],
-    [2026, 28, 'SC',            2, 2, 'Corote & Molotov',       3,  5],
-    [2026, 29, 'Amistoso',      2, 1, 'Futnoia',                '', ''],
-    [2026, 30, 'TPM',           3, 0, 'Catadão',                '', ''],
-    [2026, 31, 'TTA',           2, 3, 'Barão',                  '', ''],
-    [2026, 32, 'SC',            3, 1, 'SeVira',                 '', ''],
-    [2026, 33, 'SC',            1, 0, 'Havana',                 '', ''],
-    [2026, 34, 'SC',            1, 1, 'Subúrbio Geral',         2,  3],
-    [2026, 35, 'Amistoso',      1, 1, 'Subúrbio Geral',         '', '']
-  ]);
-
-  // 3. Elenco (20 artilheiros oficiais + adicione goleiros/linha com gols = 0)
-  getOrCreateClean(SHEET_NAMES.SQUAD, ['season', 'id', 'name', 'pos', 'games', 'goals', 'assists', 'photo'], [
-    [2026, 'davi',          'Davi',          '', '', 18, '', ''],
-    [2026, 'peixinho',      'Peixinho',      '', '', 15, '', ''],
-    [2026, 'costinha',      'Costinha',      '', '', 6,  '', ''],
-    [2026, 'caue',          'Cauê',          '', '', 4,  '', ''],
-    [2026, 'chico',         'Chico',         '', '', 4,  '', ''],
-    [2026, 'vini-mello',    'Vini Mello',    '', '', 4,  '', ''],
-    [2026, 'raul',          'Raul',          '', '', 3,  '', ''],
-    [2026, 'waltinho',      'Waltinho',      '', '', 3,  '', ''],
-    [2026, 'bolo',          'Bolo',          '', '', 2,  '', ''],
-    [2026, 'inacio',        'Inácio',        '', '', 2,  '', ''],
-    [2026, 'andre',         'André',         '', '', 1,  '', ''],
-    [2026, 'betao',         'Betão',         '', '', 1,  '', ''],
-    [2026, 'bocalini',      'Bocalini',      '', '', 1,  '', ''],
-    [2026, 'candido',       'Cândido',       '', '', 1,  '', ''],
-    [2026, 'carioca',       'Carioca',       '', '', 1,  '', ''],
-    [2026, 'clebert',       'Clebert',       '', '', 1,  '', ''],
-    [2026, 'diego-andrade', 'Diego Andrade', '', '', 1,  '', ''],
-    [2026, 'diogenes',      'Diógenes',      '', '', 1,  '', ''],
-    [2026, 'dourado',       'Dourado',       '', '', 1,  '', ''],
-    [2026, 'felipe',        'Felipe',        '', '', 1,  '', '']
-  ]);
-
-  // 4. Awards_Categorias
-  getOrCreateClean(SHEET_NAMES.AWARDS, ['season', 'id', 'title', 'desc', 'lockedWinner', 'humorous', 'freeTextPlaceholder'], [
-    [2026, 'chuteira',   'Chuteira de Ouro',      'Artilheiro da temporada (definido em campo)', 'Davi (18 gols)', false, ''],
-    [2026, 'bola',       'Bola de Ouro',          'Melhor jogador do Código Verde em 2026',      '',               false, ''],
-    [2026, 'muralha',    'Muralha Verde',         'Melhor goleiro (13 jogos sem sofrer gol!)',   '',               false, ''],
-    [2026, 'xerife',     'Xerife do Ano',         'Melhor defensor da temporada',                '',               false, ''],
-    [2026, 'motorzinho', 'Motorzinho',            'Melhor meio-campista / pulmão do time',       '',               false, ''],
-    [2026, 'revelacao',  'Revelação do Ano',      'Jogador que mais cresceu ou surpreendeu',     '',               false, ''],
-    [2026, 'espirito',   'Espírito Código Verde', 'Companheirismo, raça e dedicação ao grupo',   '',               false, ''],
-    [2026, 'gol',        'Gol do Ano',            'Qual pintura merece o Puskás do CV?',         '',               false, 'Descreva o autor e o jogo (ex: Davi vs Rayo)'],
-    [2026, 'resenha',    'Craque da Resenha',     'A alma do pós-jogo e do grupo no WhatsApp',   '',               false, ''],
-    [2026, 'bagre',      'Bagre de Ouro',         'Premiação humorística (com muito respeito)',  '',               true,  '']
-  ]);
-
-  // 5. Votos_Awards (aba privada para receber votos enviados online pelo site)
-  var votesSheet = ss.getSheetByName(SHEET_NAMES.VOTES);
-  if (!votesSheet) {
-    getOrCreateClean(SHEET_NAMES.VOTES, ['timestamp', 'season', 'voterName', 'picks_json', 'resumo'], []);
-  }
-
-  // Remove a aba padrão vazia "Página1" / "Sheet1" se existir
-  ['Página1', 'Sheet1'].forEach(function (defName) {
-    var defSh = ss.getSheetByName(defName);
-    if (defSh && ss.getSheets().length > 1) {
-      ss.deleteSheet(defSh);
+    if (elenco) {
+      var eLast = elenco.getLastRow();
+      var foundRow = -1;
+      if (eLast >= 2) {
+        var eRows = elenco.getRange(2, 1, eLast - 1, 6).getValues();
+        for (var r = 0; r < eRows.length; r++) {
+          if (Number(eRows[r][0]) === season && String(eRows[r][2]).trim().toLowerCase() === pName.toLowerCase()) {
+            foundRow = r + 2;
+            elenco.getRange(foundRow, 6).setValue(Number(eRows[r][5] || 0) + qty);
+            break;
+          }
+        }
+      }
+      if (foundRow === -1) {
+        elenco.appendRow([season, slugify_(pName), pName, '', '', qty, '', '']);
+      }
     }
   });
+
+  var state = buildAdminState_(ss, season);
+  state.message = 'Jogo #' + nextId + ' (CV ' + gf + ' x ' + ga + ' ' + opp + ') salvo com sucesso!';
+  return state;
+}
+
+function apiDeleteMatch(pin, season, matchId) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  verifyAdminPin_(ss, pin);
+
+  var jogos = ss.getSheetByName(SHEET_NAMES.MATCHES);
+  var lastRow = jogos.getLastRow();
+  var targetRow = -1;
+  if (lastRow >= 2) {
+    var rows = jogos.getRange(2, 1, lastRow - 1, 2).getValues();
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (Number(rows[i][0]) === Number(season) && Number(rows[i][1]) === Number(matchId)) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+  if (targetRow === -1) throw new Error('Jogo #' + matchId + ' não encontrado.');
+  jogos.deleteRow(targetRow);
+
+  var state = buildAdminState_(ss, season);
+  state.message = 'Jogo #' + matchId + ' removido.';
+  return state;
+}
+
+function apiSavePlayer(pin, payload) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfg = verifyAdminPin_(ss, pin);
+
+  var elenco = ss.getSheetByName(SHEET_NAMES.SQUAD);
+  var season = Number(payload.season || 2026);
+  var name = String(payload.name || '').trim();
+  if (!name) throw new Error('Informe o nome do jogador.');
+
+  var pos = String(payload.pos || '').trim().toUpperCase();
+  var gamesVal = payload.games !== '' && payload.games !== null && payload.games !== undefined ? Number(payload.games) : '';
+  var goalsVal = payload.goals !== '' && payload.goals !== null && payload.goals !== undefined ? Number(payload.goals) : null;
+  var assistsVal = payload.assists !== '' && payload.assists !== null && payload.assists !== undefined ? Number(payload.assists) : '';
+  var photoUrl = String(payload.photo || '').trim();
+
+  // Upload direto de foto para a pasta Fotos_Elenco no Google Drive!
+  if (payload.photoBase64) {
+    var folderId = String(cfg.fotosFolderId || '').trim();
+    if (!folderId) throw new Error('Configure fotosFolderId na aba Config para subir fotos.');
+    var parts = String(payload.photoBase64).split(',');
+    var mimeMatch = parts[0].match(/data:([^;]+);base64/);
+    var mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    var ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
+    var bytes = Utilities.base64Decode(parts[1] || parts[0]);
+    var fileName = slugify_(name) + '-' + season + '.' + ext;
+    var blob = Utilities.newBlob(bytes, mimeType, fileName);
+
+    var folder = DriveApp.getFolderById(folderId);
+    // Remove versão anterior com mesmo nome para não duplicar
+    var oldFiles = folder.getFilesByName(fileName);
+    while (oldFiles.hasNext()) {
+      oldFiles.next().setTrashed(true);
+    }
+    var created = folder.createFile(blob);
+    created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    photoUrl = 'https://lh3.googleusercontent.com/d/' + created.getId() + '=s800';
+  } else if (photoUrl) {
+    photoUrl = normalizePhotoUrl_(photoUrl);
+  }
+
+  var eLast = elenco.getLastRow();
+  var foundRow = -1;
+  var existingRow = null;
+  if (eLast >= 2) {
+    var eRows = elenco.getRange(2, 1, eLast - 1, 8).getValues();
+    for (var r = 0; r < eRows.length; r++) {
+      if (Number(eRows[r][0]) === season && String(eRows[r][2]).trim().toLowerCase() === name.toLowerCase()) {
+        foundRow = r + 2;
+        existingRow = eRows[r];
+        break;
+      }
+    }
+  }
+
+  if (foundRow !== -1) {
+    var nextPos = pos !== '' ? pos : existingRow[3];
+    var nextGames = gamesVal !== '' ? gamesVal : existingRow[4];
+    var nextGoals = goalsVal !== null ? goalsVal : existingRow[5];
+    var nextAssists = assistsVal !== '' ? assistsVal : existingRow[6];
+    var nextPhoto = photoUrl !== '' ? photoUrl : existingRow[7];
+    elenco.getRange(foundRow, 4, 1, 5).setValues([[nextPos, nextGames, nextGoals, nextAssists, nextPhoto]]);
+  } else {
+    elenco.appendRow([season, slugify_(name), name, pos, gamesVal, goalsVal !== null ? goalsVal : 0, assistsVal, photoUrl]);
+  }
+
+  var state = buildAdminState_(ss, season);
+  state.message = 'Jogador "' + name + '" salvo com sucesso!';
+  return state;
+}
+
+/**
+ * ============================================================================
+ * MENU DENTRO DO GOOGLE SHEETS
+ * ============================================================================
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('⚽ Código Verde')
+    .addItem('🎛️ Abrir Painel Web Moderno', 'abrirPainelWebModal')
+    .addSeparator()
+    .addItem('➕ Salvar Novo Jogo da Aba Painel', 'salvarNovoJogoDoPainel')
+    .addItem('👤 Salvar Jogador da Aba Painel', 'salvarJogadorDoPainel')
+    .addItem('🧹 Limpar Formulários da Aba Painel', 'limparFormulariosPainel')
+    .addToUi();
+}
+
+function abrirPainelWebModal() {
+  var html = HtmlService.createTemplateFromFile('Painel')
+    .evaluate()
+    .setWidth(920)
+    .setHeight(680);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Código Verde — Painel Admin');
+}
+
+function salvarNovoJogoDoPainel() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ui = SpreadsheetApp.getUi();
+  var painel = ss.getSheetByName('Painel');
+  if (!painel) { ui.alert('Aba Painel não encontrada.'); return; }
+  var cfg = readConfigMap_(ss);
+  var vals = painel.getRange('C10:C17').getValues().map(function (r) { return r[0]; });
+  var scorers = [];
+  String(vals[7] || '').split(/[,;]+/).forEach(function (item) {
+    var seg = item.trim();
+    if (!seg) return;
+    var p = seg.split(':');
+    scorers.push({ name: String(p[0] || '').trim(), goals: p.length > 1 ? Number(p[1]) : 1 });
+  });
+  try {
+    var res = apiSaveMatch(cfg.adminPin || '2026', {
+      season: vals[0], comp: vals[1], gf: vals[2], ga: vals[3], opp: vals[4],
+      penCv: vals[5], penOpp: vals[6], scorers: scorers
+    });
+    painel.getRange('C12:C17').clearContent();
+    ss.toast(res.message, '⚽ Código Verde', 5);
+  } catch (err) {
+    ui.alert(String(err));
+  }
+}
+
+function salvarJogadorDoPainel() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ui = SpreadsheetApp.getUi();
+  var painel = ss.getSheetByName('Painel');
+  if (!painel) { ui.alert('Aba Painel não encontrada.'); return; }
+  var cfg = readConfigMap_(ss);
+  var vals = painel.getRange('F10:F17').getValues().map(function (r) { return r[0]; });
+  try {
+    var res = apiSavePlayer(cfg.adminPin || '2026', {
+      season: vals[0], name: vals[1], pos: vals[2], games: vals[3],
+      goals: vals[4], assists: vals[5], photo: vals[6]
+    });
+    painel.getRange('F11:F16').clearContent();
+    ss.toast(res.message, '⚽ Código Verde', 5);
+  } catch (err) {
+    ui.alert(String(err));
+  }
+}
+
+function limparFormulariosPainel() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var painel = ss.getSheetByName('Painel');
+  if (!painel) return;
+  painel.getRange('C12:C17').clearContent();
+  painel.getRange('F11:F16').clearContent();
+  ss.toast('Campos dos formulários limpos.', '⚽ Código Verde', 3);
 }

@@ -182,7 +182,7 @@
   }
 
   function getActiveSheetsUrl(registry) {
-    return getLocalSheetsUrl() || (registry && registry.sheetsApiUrl ? String(registry.sheetsApiUrl).trim() : '');
+    return (registry && registry.sheetsApiUrl) ? String(registry.sheetsApiUrl).trim() : '';
   }
 
   function normalizeDrivePhotoUrl(raw) {

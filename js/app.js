@@ -102,26 +102,16 @@
   }
 
   function getAllSquad() {
-    const base = (currentSeason && currentSeason.squad) ? currentSeason.squad : [];
-    const seen = new Set(base.map((p) => p.name.toLowerCase()));
-    const merged = base.map((p) => ({ ...p }));
-    extraSquad.forEach((p) => {
-      if (!seen.has(p.name.toLowerCase())) {
-        merged.push({ ...p });
-        seen.add(p.name.toLowerCase());
-      }
-    });
-    return merged;
+    return (currentSeason && currentSeason.squad) ? currentSeason.squad.map((p) => ({ ...p })) : [];
   }
 
   function getPlayerMerged(player) {
-    const custom = cardCustomState[player.name] || {};
     return {
       ...player,
-      pos: custom.pos !== undefined ? custom.pos : (player.pos || ''),
-      games: custom.games !== undefined ? custom.games : (player.games !== null && player.games !== undefined ? String(player.games) : ''),
-      assists: custom.assists !== undefined ? custom.assists : (player.assists !== null && player.assists !== undefined ? String(player.assists) : ''),
-      photoSrc: custom.photoDataUrl || player.photo || ''
+      pos: player.pos || '',
+      games: player.games !== null && player.games !== undefined ? String(player.games) : '',
+      assists: player.assists !== null && player.assists !== undefined ? String(player.assists) : '',
+      photoSrc: player.photo || ''
     };
   }
 
@@ -157,30 +147,14 @@
   // ==================== SEASON BOOTSTRAP & RENDER ALL ====================
   function updateDataSourceStatus() {
     const badge = document.getElementById('dataSourceBadge');
-    const pill = document.getElementById('sheetsStatusPill');
-    const input = document.getElementById('sheetsApiUrlInput');
-    const activeUrl = Loader.getActiveSheetsUrl(seasonsRegistry);
-    if (input && !input.matches(':focus')) input.value = activeUrl;
-
     const src = currentSeason && currentSeason._dataSource;
-    let label = 'JSON oficial';
-    let pillText = activeUrl ? 'URL salva (fallback local)' : 'Desconectado';
+    let label = 'Dados oficiais';
     if (src === 'google-sheets') {
-      const hm = currentSeason._syncedAt
-        ? new Date(currentSeason._syncedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-        : '';
-      label = 'Planilha Google (ao vivo)';
-      pillText = hm ? `Conectado • ${hm}` : 'Conectado ao vivo';
+      label = 'Dados oficiais • ao vivo';
     } else if (src === 'google-sheets-cache') {
-      label = 'Planilha Google (cache)';
-      pillText = 'Cache offline ativo';
+      label = 'Dados oficiais • cache';
     }
-
     if (badge) badge.textContent = label;
-    if (pill) {
-      pill.textContent = pillText;
-      pill.style.color = src === 'google-sheets' ? 'var(--cv-lime)' : 'var(--text-secondary)';
-    }
   }
 
   function populateSeasonSelector() {
@@ -193,15 +167,9 @@
 
   async function loadAndRenderSeason(year) {
     const entry = seasonsRegistry.seasons.find((s) => Number(s.year) === Number(year)) || seasonsRegistry.seasons[0];
-    const baseData = await Loader.loadSeasonData(entry, seasonsRegistry);
-
-    // Check if user imported a custom JSON override locally for this season
-    const localOverride = loadJson(storageKey('override', entry.year), null);
-    currentSeason = localOverride || baseData;
+    currentSeason = await Loader.loadSeasonData(entry, seasonsRegistry);
 
     votesState = loadJson(storageKey('votes', currentSeason.season), loadJson('cv2026_awards_votes', { voterName: '', includeBagre: true, picks: {} }));
-    cardCustomState = loadJson(storageKey('cards', currentSeason.season), loadJson('cv2026_cards_custom_v1', {}));
-    extraSquad = loadJson(storageKey('extraSquad', currentSeason.season), loadJson('cv2026_extra_squad_v1', []));
     tallyState = loadJson(storageKey('tally', currentSeason.season), { rawText: '', result: null });
     ceremonyIdx = 0;
     revealedCats = {};
@@ -288,7 +256,7 @@
     document.getElementById('wrappedHeading').textContent = `CV Wrapped ${yr}`;
     document.getElementById('squadHeading').textContent = `Artilharia & Elenco ${yr}`;
     const ownG = currentSeason.ownGoals || 0;
-    document.getElementById('squadSubtitle').textContent = `${analytics.scorers.length} goleadores confirmados${ownG ? ` (+ ${ownG} gols contra)` : ''} — adicione também goleiros e jogadores sem gol`;
+    document.getElementById('squadSubtitle').textContent = `${analytics.scorers.length} goleadores confirmados${ownG ? ` (+ ${ownG} gols contra)` : ''} — clique em um jogador para visualizar e baixar o card oficial`;
     document.getElementById('cardFooterLine').textContent = `Temporada ${yr} • ${currentSeason.clubName}`;
     document.getElementById('awardsHeading').textContent = `${currentSeason.clubName} Awards ${yr}`;
 
@@ -1107,10 +1075,6 @@
     document.getElementById('cardStatGames').textContent = player.games || '—';
     document.getElementById('cardStatAssists').textContent = player.assists || '—';
 
-    document.getElementById('cardPosInput').value = player.pos || '';
-    document.getElementById('cardGamesInput').value = player.games || '';
-    document.getElementById('cardAssistsInput').value = player.assists || '';
-
     const img = document.getElementById('cardPhotoImg');
     const ph = document.getElementById('cardPhotoPlaceholder');
     if (player.photoSrc) {
@@ -1122,32 +1086,6 @@
       img.classList.add('hidden');
       ph.classList.remove('hidden');
     }
-  }
-
-  function addCustomSquadPlayer() {
-    const input = document.getElementById('addPlayerNameInput');
-    const name = input.value.trim();
-    if (!name) {
-      showToast('Digite o nome do jogador para adicionar.');
-      return;
-    }
-    const existing = getAllSquad().find((p) => p.name.toLowerCase() === name.toLowerCase());
-    if (existing) {
-      document.getElementById('cardPlayerSelect').value = existing.name;
-      updatePlayerCard(existing.name);
-      showToast(`${existing.name} já está no elenco — selecionado no card.`);
-      input.value = '';
-      return;
-    }
-
-    extraSquad.push({ id: Loader.slugifyId(name), name, goals: 0, pos: '', games: null, assists: null, photo: null });
-    saveJson(storageKey('extraSquad', currentSeason.season), extraSquad);
-    input.value = '';
-    populatePlayerSelect(name);
-    updatePlayerCard(name);
-    renderScorersFullList();
-    renderAwards();
-    showToast(`${name} adicionado ao elenco ${currentSeason.season}!`);
   }
 
   // ==================== TAB 5: CV AWARDS (3 MODOS — ETAPA 3) ====================
@@ -1601,79 +1539,6 @@
     copyText(txt, `Resumo ${yr} copiado para o WhatsApp!`);
   }
 
-  // ==================== ADMIN DATA MANAGER (CSV + JSON) ====================
-  function openDataManager() {
-    document.getElementById('dataManagerModal').classList.remove('hidden');
-  }
-
-  function closeDataManager() {
-    document.getElementById('dataManagerModal').classList.add('hidden');
-  }
-
-  function buildCleanExportSeason() {
-    const mergedSquad = getAllSquad().map((p) => {
-      const m = getPlayerMerged(p);
-      return {
-        id: p.id || Loader.slugifyId(p.name),
-        name: p.name,
-        goals: Number(p.goals || 0),
-        pos: m.pos || '',
-        games: m.games !== '' && m.games !== null ? Number(m.games) : null,
-        assists: m.assists !== '' && m.assists !== null ? Number(m.assists) : null,
-        photo: p.photo || null
-      };
-    });
-    return {
-      ...currentSeason,
-      squad: mergedSquad
-    };
-  }
-
-  function downloadSeasonJson() {
-    const exportObj = buildCleanExportSeason();
-    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${currentSeason.season}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`Arquivo ${currentSeason.season}.json baixado!`);
-  }
-
-  function applyCsvText(csvText) {
-    const res = Loader.parseSquadCsv(csvText, getAllSquad());
-    if (res.updated === 0 && res.added === 0) {
-      showToast('Nenhuma linha válida encontrada no CSV.');
-      return;
-    }
-    currentSeason = {
-      ...currentSeason,
-      squad: res.squad
-    };
-    extraSquad = [];
-    saveJson(storageKey('extraSquad', currentSeason.season), []);
-    saveJson(storageKey('override', currentSeason.season), currentSeason);
-
-    // Sync cardCustomState with imported values so inputs reflect CSV
-    res.squad.forEach((p) => {
-      const prev = cardCustomState[p.name] || {};
-      cardCustomState[p.name] = {
-        ...prev,
-        pos: p.pos || prev.pos || '',
-        games: p.games !== null && p.games !== undefined ? String(p.games) : (prev.games || ''),
-        assists: p.assists !== null && p.assists !== undefined ? String(p.assists) : (prev.assists || '')
-      };
-    });
-    saveJson(storageKey('cards', currentSeason.season), cardCustomState);
-
-    recomputeAndRenderAll();
-    closeDataManager();
-    showToast(`Elenco atualizado via CSV: ${res.updated} atualizados, ${res.added} adicionados!`);
-  }
-
   // ==================== INIT ====================
   document.addEventListener('DOMContentLoaded', async () => {
     seasonsRegistry = await Loader.loadSeasonsRegistry();
@@ -1715,7 +1580,6 @@
     bindWrappedGestures();
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeDataManager();
       if (activeTab !== 'wrapped') return;
       if (e.key === 'ArrowRight') nextWrapped();
       if (e.key === 'ArrowLeft') prevWrapped();
@@ -1736,55 +1600,12 @@
       renderMatchesList();
     });
 
-    // Squad & Card studio
+    // Squad & Card viewer (read-only + PNG export)
     document.getElementById('cardPlayerSelect').addEventListener('change', (e) => {
       updatePlayerCard(e.target.value);
       renderScorersFullList();
     });
     document.getElementById('scorerSearch').addEventListener('input', renderScorersFullList);
-    document.getElementById('addPlayerBtn').addEventListener('click', addCustomSquadPlayer);
-    document.getElementById('addPlayerNameInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addCustomSquadPlayer();
-    });
-
-    ['cardPosInput', 'cardGamesInput', 'cardAssistsInput'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', () => {
-        const name = document.getElementById('cardPlayerSelect').value;
-        if (!cardCustomState[name]) cardCustomState[name] = {};
-        cardCustomState[name].pos = document.getElementById('cardPosInput').value.trim().toUpperCase();
-        cardCustomState[name].games = document.getElementById('cardGamesInput').value.trim();
-        cardCustomState[name].assists = document.getElementById('cardAssistsInput').value.trim();
-        saveJson(storageKey('cards', currentSeason.season), cardCustomState);
-        updatePlayerCard(name);
-        renderScorersFullList();
-      });
-    });
-
-    document.getElementById('cardPhotoUpload').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const name = document.getElementById('cardPlayerSelect').value;
-        if (!cardCustomState[name]) cardCustomState[name] = {};
-        cardCustomState[name].photoDataUrl = reader.result;
-        saveJson(storageKey('cards', currentSeason.season), cardCustomState);
-        updatePlayerCard(name);
-        showToast(`Foto carregada no card de ${name}!`);
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    });
-
-    document.getElementById('cardPhotoClearBtn').addEventListener('click', () => {
-      const name = document.getElementById('cardPlayerSelect').value;
-      if (cardCustomState[name]) {
-        delete cardCustomState[name].photoDataUrl;
-        saveJson(storageKey('cards', currentSeason.season), cardCustomState);
-      }
-      updatePlayerCard(name);
-      showToast('Foto removida do card.');
-    });
 
     document.getElementById('downloadCardBtn').addEventListener('click', async () => {
       const raw = getSelectedPlayer();
@@ -1902,94 +1723,6 @@
       ceremonyIdx = 0;
       renderCeremonyView();
       showToast('Envelopes lacrados novamente para a cerimônia.');
-    });
-
-    // Admin Data Manager modal events
-    document.getElementById('openDataManagerBtn').addEventListener('click', () => {
-      updateDataSourceStatus();
-      openDataManager();
-    });
-    document.getElementById('openDataManagerFromSquadBtn').addEventListener('click', () => {
-      updateDataSourceStatus();
-      openDataManager();
-    });
-    document.getElementById('closeDataManagerBtn').addEventListener('click', closeDataManager);
-    document.getElementById('dataManagerModal').addEventListener('click', (e) => {
-      if (e.target.id === 'dataManagerModal') closeDataManager();
-    });
-
-    async function syncFromSheets(showEmptyWarn = true) {
-      const url = document.getElementById('sheetsApiUrlInput').value.trim();
-      if (!url) {
-        if (showEmptyWarn) showToast('Cole a URL do Apps Script antes de sincronizar.');
-        return;
-      }
-      Loader.setLocalSheetsUrl(url);
-      localStorage.removeItem(storageKey('override', currentSeason.season));
-      showToast('Sincronizando com a Planilha Google...');
-      seasonsRegistry = await Loader.loadSeasonsRegistry();
-      await loadAndRenderSeason(currentSeason.season);
-      if (currentSeason._dataSource === 'google-sheets') {
-        showToast(`Planilha sincronizada! (${currentSeason.matches.length} jogos carregados)`);
-      } else {
-        showToast('Não foi possível alcançar a URL agora — mantendo dados em cache/local.');
-      }
-    }
-
-    document.getElementById('connectSheetsBtn').addEventListener('click', () => syncFromSheets(true));
-    document.getElementById('syncSheetsNowBtn').addEventListener('click', () => syncFromSheets(true));
-    document.getElementById('disconnectSheetsBtn').addEventListener('click', async () => {
-      Loader.setLocalSheetsUrl('');
-      document.getElementById('sheetsApiUrlInput').value = '';
-      seasonsRegistry = await Loader.loadSeasonsRegistry();
-      await loadAndRenderSeason(currentSeason.season);
-      showToast('Desconectado da Planilha Google. Usando JSON oficial local.');
-    });
-
-    document.getElementById('exportSeasonJsonBtn').addEventListener('click', downloadSeasonJson);
-    document.getElementById('applyCsvBtn').addEventListener('click', () => {
-      applyCsvText(document.getElementById('csvImportTextarea').value);
-    });
-    document.getElementById('csvFileUpload').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById('csvImportTextarea').value = reader.result;
-        applyCsvText(reader.result);
-      };
-      reader.readAsText(file, 'utf-8');
-      e.target.value = '';
-    });
-    document.getElementById('importSeasonJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.matches) || !Array.isArray(parsed.squad)) {
-            throw new Error('JSON inválido');
-          }
-          currentSeason = parsed;
-          saveJson(storageKey('override', currentSeason.season), currentSeason);
-          recomputeAndRenderAll();
-          closeDataManager();
-          showToast(`JSON da temporada ${currentSeason.season} carregado!`);
-        } catch (err) {
-          showToast('Arquivo JSON inválido. Verifique os campos matches e squad.');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-      e.target.value = '';
-    });
-    document.getElementById('resetLocalDataBtn').addEventListener('click', async () => {
-      localStorage.removeItem(storageKey('override', currentSeason.season));
-      localStorage.removeItem(storageKey('cards', currentSeason.season));
-      localStorage.removeItem(storageKey('extraSquad', currentSeason.season));
-      await loadAndRenderSeason(currentSeason.season);
-      closeDataManager();
-      showToast('Dados oficiais restaurados!');
     });
 
     // Boot default season

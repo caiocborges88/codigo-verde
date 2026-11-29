@@ -335,32 +335,24 @@
           <div class="section-header">
             <div>
               <h2 id="squadHeading" class="section-title">Artilharia &amp; Elenco 2026</h2>
-              <p id="squadSubtitle" class="section-subtitle">20 goleadores confirmados (+ 2 gols contra) — adicione também goleiros e jogadores sem gol</p>
+              <p id="squadSubtitle" class="section-subtitle">Clique em qualquer jogador para visualizar e baixar o card oficial</p>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input id="scorerSearch" type="search" class="field-input" style="max-width:170px;" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" />
-              <button id="openDataManagerFromSquadBtn" type="button" class="btn btn-ghost btn-sm">Importar CSV / JSON</button>
-            </div>
-          </div>
-
-          <div class="custom-player-box" style="margin-bottom:14px;">
-            <input id="addPlayerNameInput" type="text" class="field-input" placeholder="Adicionar jogador sem gol (ex: Goleiro / Zagueiro)..." aria-label="Nome do jogador a adicionar" />
-            <button id="addPlayerBtn" type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap;">+ Adicionar</button>
+            <input id="scorerSearch" type="search" class="field-input" style="max-width:190px;" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" />
           </div>
 
           <div id="scorersFullList" class="scorers-scroll"></div>
         </article>
 
-        <!-- EA FC Card Studio -->
+        <!-- EA FC Card Showcase (Read-Only + PNG Export) -->
         <article class="surface-card">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Card Oficial — Estúdio</h2>
-              <p class="section-subtitle">Zero atributos fictícios • exporte em PNG de alta resolução</p>
+              <h2 class="section-title">Card Oficial da Temporada</h2>
+              <p class="section-subtitle">Dados oficiais do elenco • baixe em PNG de alta resolução</p>
             </div>
           </div>
 
-          <div class="fut-card" aria-label="Prévia do card individual do jogador">
+          <div class="fut-card" aria-label="Card oficial individual do jogador">
             <div class="fut-card-top">
               <div style="text-align:center;">
                 <div id="cardGoalsBig" class="fut-metric-big tabular-nums">18</div>
@@ -374,7 +366,7 @@
               <img id="cardPhotoImg" src="" alt="Foto oficial do jogador" class="fut-photo-img hidden" />
               <div id="cardPhotoPlaceholder" class="fut-placeholder">
                 <div id="cardInitials" class="fut-initials">DA</div>
-                <span class="fut-placeholder-note">Foto oficial pendente</span>
+                <span class="fut-placeholder-note">Foto oficial em breve</span>
               </div>
             </div>
 
@@ -402,35 +394,8 @@
 
           <div class="card-controls">
             <div>
-              <label for="cardPlayerSelect" class="field-label">Jogador selecionado</label>
+              <label for="cardPlayerSelect" class="field-label">Selecionar jogador</label>
               <select id="cardPlayerSelect" class="field-select"></select>
-            </div>
-
-            <div class="card-inputs-3">
-              <div>
-                <label for="cardPosInput" class="field-label">Posição</label>
-                <input id="cardPosInput" type="text" maxlength="6" class="field-input" placeholder="Ex: ATA" />
-              </div>
-              <div>
-                <label for="cardGamesInput" class="field-label">Jogos</label>
-                <input id="cardGamesInput" type="number" min="0" max="99" class="field-input" placeholder="—" />
-              </div>
-              <div>
-                <label for="cardAssistsInput" class="field-label">Assist.</label>
-                <input id="cardAssistsInput" type="number" min="0" max="99" class="field-input" placeholder="—" />
-              </div>
-            </div>
-
-            <div class="card-actions-row">
-              <label class="upload-label">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-                  <polyline points="21 15 16 10 5 21"/>
-                </svg>
-                <span>Carregar foto</span>
-                <input id="cardPhotoUpload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="cardPhotoClearBtn" type="button" class="btn btn-ghost btn-sm">Limpar foto</button>
             </div>
 
             <button id="downloadCardBtn" type="button" class="btn btn-primary" style="width:100%;">
@@ -572,72 +537,10 @@
       </div>
       <div class="footer-actions">
         <span id="footerStatsLine" class="tabular-nums">35 jogos • 18V 11E 6D • 73 GP • 38 GC • +35 SG</span>
-        <span id="dataSourceBadge" class="comp-pill" title="Fonte de dados ativa">JSON oficial</span>
-        <button id="openDataManagerBtn" type="button" class="btn btn-ghost btn-sm">Gerenciar Dados (Admin)</button>
+        <span id="dataSourceBadge" class="comp-pill" title="Fonte de dados oficial">Dados oficiais</span>
       </div>
     </div>
   </footer>
-
-  <!-- ADMIN DATA MANAGER MODAL (ETAPAS 2 & 4) -->
-  <div id="dataManagerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dataManagerTitle">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div>
-          <p class="hero-kicker" style="margin-bottom:4px;">Central Histórica • Admin</p>
-          <h2 id="dataManagerTitle" class="section-title">Gerenciar Dados da Temporada</h2>
-          <p class="section-subtitle">Conecte sua planilha privada do Google Drive (Apps Script), importe CSVs ou exporte o JSON atualizado.</p>
-        </div>
-        <button id="closeDataManagerBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Fechar painel">Fechar</button>
-      </div>
-
-      <!-- Bloco 1: Conexão ao Vivo com Planilha Privada (Google Sheets) -->
-      <div class="modal-block" style="border-color:var(--border-accent);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:14px;">1. Planilha Privada (Google Sheets — Ao Vivo)</strong>
-          <span id="sheetsStatusPill" class="comp-pill">Desconectado</span>
-        </div>
-        <p class="section-subtitle">Cole a URL do App da Web gerada pelo <code>google-sheets/Code.gs</code>. A planilha continua privada no seu Google Drive.</p>
-        <input id="sheetsApiUrlInput" type="url" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" aria-label="URL do Google Apps Script" />
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="connectSheetsBtn" type="button" class="btn btn-primary btn-sm">Conectar e Sincronizar</button>
-          <button id="syncSheetsNowBtn" type="button" class="btn btn-secondary btn-sm">Sincronizar Agora</button>
-          <button id="disconnectSheetsBtn" type="button" class="btn btn-ghost btn-sm">Desconectar</button>
-        </div>
-      </div>
-
-      <!-- Bloco 2: Importar CSV do Elenco -->
-      <div class="modal-block">
-        <div>
-          <strong style="font-size:14px;">2. Importar Elenco via CSV (Excel / Google Sheets)</strong>
-          <p class="section-subtitle">Formato: <code>Nome,Posicao,Jogos,Gols,Assistencias</code> (aceita vírgula ou ponto-e-vírgula; faz merge com o elenco atual).</p>
-        </div>
-        <textarea id="csvImportTextarea" class="modal-textarea" placeholder="Nome,Posicao,Jogos,Gols,Assistencias&#10;Davi,ATA,32,18,7&#10;Peixinho,ATA,30,15,5&#10;Murilo,GOL,28,0,0"></textarea>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="applyCsvBtn" type="button" class="btn btn-primary btn-sm">Aplicar CSV ao Elenco</button>
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-            Carregar arquivo .csv
-            <input id="csvFileUpload" type="file" accept=".csv,text/csv,text/plain" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Bloco 3: Exportar / Importar JSON completo da Temporada -->
-      <div class="modal-block">
-        <div>
-          <strong style="font-size:14px;">3. Exportar ou Carregar JSON da Temporada</strong>
-          <p class="section-subtitle">Baixe o <code>data/2026.json</code> atualizado com suas edições para substituir no repositório e publicar.</p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="exportSeasonJsonBtn" type="button" class="btn btn-primary btn-sm">Baixar JSON da Temporada</button>
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-            Importar JSON (.json)
-            <input id="importSeasonJsonInput" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="resetLocalDataBtn" type="button" class="btn btn-ghost btn-sm">Restaurar dados oficiais</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite">
