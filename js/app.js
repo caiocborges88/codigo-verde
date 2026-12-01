@@ -189,6 +189,7 @@
     return {
       ...player,
       pos: player.pos || '',
+      ovr: player.ovr !== null && player.ovr !== undefined && player.ovr !== '' ? Number(player.ovr) : null,
       games: player.games !== null && player.games !== undefined ? String(player.games) : '',
       assists: player.assists !== null && player.assists !== undefined ? String(player.assists) : '',
       photoSrc: player.photo || ''
@@ -309,6 +310,7 @@
     renderMatchesList();
     populatePlayerSelect();
     renderScorersFullList();
+    renderSpecialCardsShowcase();
     const all = getAllSquad();
     if (all.length) updatePlayerCard(all[0].name);
     renderAwards();
@@ -1232,10 +1234,19 @@
       return;
     }
 
+    const specialByMatch = new Map();
+    (currentSeason.specialCards || []).forEach((c) => {
+      if (c.matchId) specialByMatch.set(Number(c.matchId), c);
+    });
+
     listEl.innerHTML = filtered.map((m) => {
       const r = Loader.matchResult(m);
       const penTag = m.pen
         ? `<span class="pen-pill ${m.pen.cv > m.pen.opp ? 'win' : 'loss'}">pên. ${m.pen.cv}x${m.pen.opp}</span>`
+        : '';
+      const motmCard = specialByMatch.get(Number(m.id));
+      const motmTag = motmCard
+        ? `<button type="button" class="motm-match-pill" data-open-special="${motmCard.id}">⚡ ${motmCard.player}</button>`
         : '';
       return `
         <article class="match-card">
@@ -1244,6 +1255,7 @@
               <span class="tabular-nums">#${String(m.id).padStart(2, '0')}</span>
               <span class="comp-pill">${m.comp}</span>
               ${penTag}
+              ${motmTag}
             </div>
             <div class="match-scoreline">
               CV <span class="score tabular-nums">${m.gf} x ${m.ga}</span> ${m.opp}
@@ -1253,6 +1265,14 @@
         </article>
       `;
     }).join('');
+
+    listEl.querySelectorAll('[data-open-special]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = (currentSeason.specialCards || []).find((c) => String(c.id) === btn.dataset.openSpecial);
+        if (card) openSpecialCard(card);
+      });
+    });
   }
 
   // ==================== TAB 4: ARTILHARIA & CARDS ====================
@@ -1416,39 +1436,169 @@
     return `Elenco Oficial ${yr}`;
   }
 
-  function updatePlayerCard(playerName) {
+  const CARD_RARITIES = {
+    base: { key: 'base', label: 'Base', icon: '🟢', pill: (yr) => `BASE ${yr}`, frame: 'assets/cards/base.webp' },
+    motm: { key: 'motm', label: 'Craque do Jogo', icon: '⚡', pill: () => 'CRAQUE DO JOGO', frame: 'assets/cards/motm.webp' },
+    tots: { key: 'tots', label: 'Seleção / Awards', icon: '🏆', pill: (yr) => `SELEÇÃO ${yr}`, frame: 'assets/cards/tots.webp' },
+    icon: { key: 'icon', label: 'Lenda', icon: '👑', pill: () => 'LENDA CV', frame: 'assets/cards/icon.webp' }
+  };
+
+  let activeCardEdition = null;
+
+  function computePlayerOvr(player) {
+    if (player.ovr && !isNaN(Number(player.ovr))) {
+      return Math.max(50, Math.min(99, Math.round(Number(player.ovr))));
+    }
+    const maxG = Math.max(1, analytics?.scorers?.[0]?.goals || 18);
+    const goals = Number(player.goals) || 0;
+    const assists = Number(player.assists) || 0;
+    const games = Number(player.games) || 0;
+    const base = 76 + Math.round((goals / maxG) * 14) + Math.min(3, Math.floor(assists / 2)) + Math.min(2, Math.floor(games / 12));
+    return Math.max(76, Math.min(92, base));
+  }
+
+  function getPlayerEditions(player) {
+    const yr = currentSeason.season;
+    const pct = analytics.totalGoals ? fmtDec((player.goals / analytics.totalGoals) * 100) : '0,0';
+    const baseEdition = {
+      id: 'base',
+      rarity: 'base',
+      ovr: computePlayerOvr(player),
+      pill: `BASE ${yr}`,
+      tabLabel: `🟢 Base ${yr}`,
+      subtitle: buildPlayerSubtitle(player, pct),
+      photoSrc: player.photoSrc,
+      matchId: null
+    };
+
+    const specials = (currentSeason.specialCards || [])
+      .filter((c) => String(c.player || '').trim().toLowerCase() === player.name.trim().toLowerCase())
+      .map((c) => {
+        const rKey = CARD_RARITIES[c.rarity] ? c.rarity : 'motm';
+        const meta = CARD_RARITIES[rKey];
+        const shortTab = c.title ? `${meta.icon} ${c.title}` : `${meta.icon} ${meta.label}`;
+        return {
+          id: String(c.id || `${rKey}-${c.title || ''}`),
+          rarity: rKey,
+          ovr: c.ovr ? Math.max(50, Math.min(99, Math.round(Number(c.ovr)))) : Math.min(99, baseEdition.ovr + (rKey === 'icon' ? 5 : 3)),
+          pill: (c.badge || meta.pill(yr)).toUpperCase(),
+          tabLabel: shortTab,
+          subtitle: c.subtitle || c.title || `${meta.label} • ${yr}`,
+          photoSrc: c.photo || player.photoSrc,
+          matchId: c.matchId || null
+        };
+      });
+
+    return [baseEdition, ...specials];
+  }
+
+  function renderSpecialCardsShowcase() {
+    const strip = document.getElementById('specialCardsShowcase');
+    if (!strip) return;
+    const specials = currentSeason.specialCards || [];
+    if (!specials.length) {
+      strip.classList.add('hidden');
+      strip.innerHTML = '';
+      return;
+    }
+
+    strip.classList.remove('hidden');
+    strip.innerHTML = specials.map((c) => {
+      const rKey = CARD_RARITIES[c.rarity] ? c.rarity : 'motm';
+      const meta = CARD_RARITIES[rKey];
+      return `
+        <button type="button" class="special-chip-btn" data-rarity="${rKey}" data-showcase-card="${c.id}">
+          <span>${meta.icon}</span>
+          <span class="special-chip-ovr tabular-nums">${c.ovr || '★'}</span>
+          <span>${c.player}</span>
+          ${c.title ? `<span style="color:var(--text-muted);font-weight:600;">• ${c.title}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    strip.querySelectorAll('[data-showcase-card]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = specials.find((c) => String(c.id) === btn.dataset.showcaseCard);
+        if (card) openSpecialCard(card);
+      });
+    });
+  }
+
+  function openSpecialCard(card) {
+    if (!card) return;
+    const targetName = card.player;
+    const sel = document.getElementById('cardPlayerSelect');
+    if (sel && [...sel.options].some((o) => o.value.toLowerCase() === String(targetName).toLowerCase())) {
+      const opt = [...sel.options].find((o) => o.value.toLowerCase() === String(targetName).toLowerCase());
+      sel.value = opt.value;
+    }
+    if (activeTab !== 'squad') switchTab('squad');
+    updatePlayerCard(sel.value || targetName, String(card.id));
+    renderScorersFullList();
+    haptic();
+    if (isSheetLayout()) openCardSheet();
+  }
+
+  function updatePlayerCard(playerName, editionId) {
     const all = getAllSquad();
     const rawPlayer = all.find((p) => p.name === playerName) || all[0];
     if (!rawPlayer) return;
     const player = getPlayerMerged(rawPlayer);
     const pct = analytics.totalGoals ? fmtDec((player.goals / analytics.totalGoals) * 100) : '0,0';
-    const shortYr = String(currentSeason.season).slice(-2);
+    const editions = getPlayerEditions(player);
+    const edition = editions.find((e) => e.id === editionId) || editions[0];
+    activeCardEdition = edition;
 
-    const hasGoals = player.goals > 0;
-    document.getElementById('cardGoalsBig').textContent = hasGoals ? player.goals : (player.games || '0');
-    document.getElementById('cardMetricLabel').textContent = hasGoals
-      ? (player.goals === 1 ? 'GOL' : 'GOLS')
-      : (player.games ? 'JOGOS' : 'GOLS');
+    const rMeta = CARD_RARITIES[edition.rarity] || CARD_RARITIES.base;
+    const futCard = document.getElementById('futCard');
+    futCard.setAttribute('data-rarity', edition.rarity);
+    document.getElementById('cardFrameImg').src = rMeta.frame;
+
+    document.getElementById('cardOvrBig').textContent = String(edition.ovr);
+    document.getElementById('cardPosBadge').textContent = (player.pos || 'CV').toUpperCase();
+    document.getElementById('cardRarityPill').textContent = edition.pill;
 
     document.getElementById('cardPlayerName').textContent = player.name.toUpperCase();
     document.getElementById('cardInitials').textContent = getInitials(player.name);
-    document.getElementById('cardStatShare').textContent = pct + '%';
-    document.getElementById('cardPlayerSub').textContent = buildPlayerSubtitle(player, pct);
+    document.getElementById('cardPlayerSub').textContent = edition.subtitle;
 
-    document.getElementById('cardPosBadge').textContent = player.pos || `CV ${shortYr}`;
+    document.getElementById('cardStatGoals').textContent = String(player.goals ?? 0);
     document.getElementById('cardStatGames').textContent = player.games || '—';
     document.getElementById('cardStatAssists').textContent = player.assists || '—';
+    document.getElementById('cardStatShare').textContent = pct + '%';
 
     const img = document.getElementById('cardPhotoImg');
     const ph = document.getElementById('cardPhotoPlaceholder');
-    if (player.photoSrc) {
-      img.src = player.photoSrc;
+    if (edition.photoSrc) {
+      img.src = edition.photoSrc;
       img.classList.remove('hidden');
       ph.classList.add('hidden');
     } else {
       img.src = '';
       img.classList.add('hidden');
       ph.classList.remove('hidden');
+    }
+
+    // Editions bar (only visible when player owns > 1 card)
+    const edBar = document.getElementById('cardEditionsBar');
+    if (edBar) {
+      if (editions.length > 1) {
+        edBar.classList.remove('hidden');
+        edBar.innerHTML = editions.map((ed) => `
+          <button type="button" class="card-edition-pill ${ed.id === edition.id ? 'active' : ''}" data-rarity="${ed.rarity}" data-edition-id="${ed.id}" role="tab" aria-selected="${ed.id === edition.id}">
+            ${ed.tabLabel}
+          </button>
+        `).join('');
+        edBar.querySelectorAll('[data-edition-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            haptic();
+            updatePlayerCard(player.name, btn.dataset.editionId);
+          });
+        });
+      } else {
+        edBar.classList.add('hidden');
+        edBar.innerHTML = '';
+      }
     }
   }
 
@@ -2027,6 +2177,8 @@
       const raw = getSelectedPlayer();
       const player = getPlayerMerged(raw);
       const pct = analytics.totalGoals ? fmtDec((player.goals / analytics.totalGoals) * 100) : '0,0';
+      const ed = activeCardEdition || getPlayerEditions(player)[0];
+      const rMeta = CARD_RARITIES[ed.rarity] || CARD_RARITIES.base;
       try {
         const res = await window.CVExporter.exportPlayerCardPng(
           {
@@ -2035,13 +2187,18 @@
             pos: player.pos,
             games: player.games,
             assists: player.assists,
-            photoDataUrl: player.photoSrc
+            photoDataUrl: ed.photoSrc || player.photoSrc
           },
           {
             crestPath: currentSeason.crestPath,
             initials: getInitials(player.name),
-            subtitle: buildPlayerSubtitle(player, pct),
-            totalGoals: analytics.totalGoals
+            subtitle: ed.subtitle || buildPlayerSubtitle(player, pct),
+            totalGoals: analytics.totalGoals,
+            season: currentSeason.season,
+            rarity: ed.rarity,
+            rarityLabel: ed.pill,
+            ovr: ed.ovr,
+            framePath: rMeta.frame
           }
         );
         handleExportResult(res, `Card de ${player.name}`);

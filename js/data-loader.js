@@ -266,6 +266,10 @@
             ...p,
             photo: p.photo ? normalizeDrivePhotoUrl(p.photo) : null
           }));
+          live.specialCards = (live.specialCards || []).map((c) => ({
+            ...c,
+            photo: c.photo ? normalizeDrivePhotoUrl(c.photo) : null
+          }));
           live._dataSource = 'google-sheets';
           live._syncedAt = new Date().toISOString();
           try {

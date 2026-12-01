@@ -3256,3 +3256,443 @@ body.overlay-lock {
     display: none;
   }
 }
+
+/* ==========================================================================
+   EA FC ULTIMATE TEAM CARDS — 4 RARITIES (AI FRAMES + DYNAMIC PHOTO + OVR)
+   ========================================================================== */
+
+/* Special Cards horizontal showcase strip inside Tab 4 */
+.special-cards-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.special-cards-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.special-chip-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+.special-chip-btn:active { transform: scale(0.97); }
+.special-chip-btn[data-rarity="motm"] { border-color: rgba(245, 200, 66, 0.5); background: rgba(245, 200, 66, 0.09); }
+.special-chip-btn[data-rarity="tots"] { border-color: rgba(114, 178, 255, 0.55); background: rgba(26, 54, 118, 0.28); }
+.special-chip-btn[data-rarity="icon"] { border-color: rgba(235, 214, 165, 0.55); background: rgba(235, 214, 165, 0.12); }
+
+.special-chip-ovr {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cv-lime);
+}
+.special-chip-btn[data-rarity="motm"] .special-chip-ovr,
+.special-chip-btn[data-rarity="tots"] .special-chip-ovr,
+.special-chip-btn[data-rarity="icon"] .special-chip-ovr {
+  color: #f5d061;
+}
+
+/* Editions switcher bar above the card */
+.card-editions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.card-editions-bar::-webkit-scrollbar { display: none; }
+
+.card-edition-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+.card-edition-pill.active {
+  background: var(--cv-lime);
+  border-color: var(--cv-lime);
+  color: #080a09;
+}
+.card-edition-pill.active[data-rarity="motm"] {
+  background: linear-gradient(135deg, #f5c842, #b2d933);
+  border-color: #f5c842;
+  color: #080a09;
+}
+.card-edition-pill.active[data-rarity="tots"] {
+  background: linear-gradient(135deg, #224699, #f2c94c);
+  border-color: #f2c94c;
+  color: #fff;
+}
+.card-edition-pill.active[data-rarity="icon"] {
+  background: linear-gradient(135deg, #f5ebd1, #d6b66f);
+  border-color: #e6cb88;
+  color: #1c150a;
+}
+
+/* Match card clickable MOTM badge in Tab 3 */
+.motm-match-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 200, 66, 0.55);
+  background: rgba(245, 200, 66, 0.14);
+  color: #f7d66d;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.motm-match-pill:hover {
+  background: rgba(245, 200, 66, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Main Shield Card Container (3:4 ratio) */
+.fut-card {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+  user-select: none;
+}
+
+.fut-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Upper Dynamic Photo Stage */
+.fut-dynamic-stage {
+  position: absolute;
+  top: 9.5%;
+  left: 14%;
+  right: 14%;
+  height: 49%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 66%, transparent 100%);
+}
+
+.fut-dynamic-stage .fut-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.fut-dynamic-stage .fut-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 14px;
+}
+
+.fut-dynamic-stage .fut-initials {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--cv-lime);
+  background: rgba(8, 12, 9, 0.62);
+  border: 2px solid rgba(178, 217, 51, 0.55);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.fut-dynamic-stage .fut-placeholder-note {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(242, 245, 243, 0.65);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Top-Left Rating Column (OVR + POS + CREST) */
+.fut-rating-col {
+  position: absolute;
+  top: 12.5%;
+  left: 12%;
+  z-index: 4;
+  width: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 4px 6px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(6, 10, 8, 0.68) 0%, rgba(6, 10, 8, 0.36) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.fut-ovr-big {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--cv-lime);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.fut-pos-code {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2f5f3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.fut-rating-sep {
+  width: 24px;
+  height: 1px;
+  margin-block: 5px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.fut-crest-sm {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+}
+
+/* Lower Name & Real Stats Block */
+.fut-lower-block {
+  position: absolute;
+  left: 13.5%;
+  right: 13.5%;
+  bottom: 10.5%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.fut-rarity-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(178, 217, 51, 0.16);
+  border: 1px solid rgba(178, 217, 51, 0.45);
+  color: var(--cv-lime);
+  margin-bottom: 4px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fut-lower-block .fut-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fut-lower-block .fut-sub {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(242, 245, 243, 0.78);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fut-lower-block .fut-stats-row {
+  width: 100%;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.fut-lower-block .fut-stat-val {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.fut-lower-block .fut-stat-cap {
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 245, 243, 0.65);
+}
+
+.fut-lower-block .fut-footer-line {
+  margin-top: 7px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 245, 243, 0.5);
+}
+
+/* ---------- Rarity Color Themes ---------- */
+/* MOTM (Craque do Jogo) */
+.fut-card[data-rarity="motm"] .fut-ovr-big { color: #f7d66d; }
+.fut-card[data-rarity="motm"] .fut-rarity-pill {
+  background: rgba(245, 200, 66, 0.18);
+  border-color: rgba(245, 200, 66, 0.58);
+  color: #f7d66d;
+}
+.fut-card[data-rarity="motm"] .fut-initials {
+  color: #f7d66d;
+  border-color: rgba(245, 200, 66, 0.65);
+}
+
+/* TOTS (Seleção / Awards) */
+.fut-card[data-rarity="tots"] .fut-ovr-big { color: #f6d56f; }
+.fut-card[data-rarity="tots"] .fut-rarity-pill {
+  background: rgba(242, 201, 76, 0.18);
+  border-color: rgba(242, 201, 76, 0.62);
+  color: #f6d56f;
+}
+.fut-card[data-rarity="tots"] .fut-initials {
+  color: #f6d56f;
+  border-color: rgba(242, 201, 76, 0.65);
+}
+
+/* ICON (Lenda — light ivory marble card -> crisp dark bronze typography!) */
+.fut-card[data-rarity="icon"] .fut-rating-col {
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.86) 0%, rgba(255, 250, 236, 0.56) 100%);
+}
+.fut-card[data-rarity="icon"] .fut-ovr-big {
+  color: #2b200c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.fut-card[data-rarity="icon"] .fut-pos-code {
+  color: #5c4418;
+  text-shadow: none;
+}
+.fut-card[data-rarity="icon"] .fut-rating-sep {
+  background: rgba(92, 68, 24, 0.35);
+}
+.fut-card[data-rarity="icon"] .fut-rarity-pill {
+  background: rgba(92, 68, 24, 0.14);
+  border-color: rgba(92, 68, 24, 0.42);
+  color: #5c4418;
+}
+.fut-card[data-rarity="icon"] .fut-name {
+  color: #1f1709;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.fut-card[data-rarity="icon"] .fut-sub {
+  color: #5a441c;
+}
+.fut-card[data-rarity="icon"] .fut-stats-row {
+  border-top-color: rgba(92, 68, 24, 0.28);
+}
+.fut-card[data-rarity="icon"] .fut-stat-val {
+  color: #1f1709;
+}
+.fut-card[data-rarity="icon"] .fut-stat-cap {
+  color: #6b5324;
+}
+.fut-card[data-rarity="icon"] .fut-footer-line {
+  color: rgba(92, 68, 24, 0.68);
+}
+.fut-card[data-rarity="icon"] .fut-initials {
+  background: rgba(255, 248, 230, 0.82);
+  color: #4f3a12;
+  border-color: rgba(161, 127, 56, 0.7);
+}
+.fut-card[data-rarity="icon"] .fut-placeholder-note {
+  color: #5a441c;
+  text-shadow: none;
+}
+
+/* Mobile sheet sizing overrides */
+@media (max-width: 1023px) {
+  .card-panel {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .card-panel .fut-card {
+    width: 252px;
+    max-width: 252px;
+    padding: 0;
+  }
+  .card-panel .fut-ovr-big { font-size: 28px; }
+  .card-panel .fut-lower-block .fut-name { font-size: 19px; }
+  .card-panel .fut-lower-block .fut-stat-val { font-size: 13px; }
+}

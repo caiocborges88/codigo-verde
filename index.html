@@ -14,20 +14,20 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/escudo-cv.png" />
   <meta name="theme-color" content="#080a09" />
-  <link rel="manifest" href="manifest.webmanifest?v=3" />
+  <link rel="manifest" href="manifest.webmanifest?v=4" />
   <link rel="icon" type="image/png" href="assets/escudo-cv.png" />
   <link rel="apple-touch-icon" href="assets/escudo-cv.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=3" />
+  <link rel="stylesheet" href="styles/main.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script src="js/data-2026.js?v=3" defer></script>
-  <script src="js/data-loader.js?v=3" defer></script>
-  <script src="js/card-exporter.js?v=3" defer></script>
-  <script src="js/awards-engine.js?v=3" defer></script>
-  <script src="js/app.js?v=3" defer></script>
+  <script src="js/data-2026.js?v=4" defer></script>
+  <script src="js/data-loader.js?v=4" defer></script>
+  <script src="js/card-exporter.js?v=4" defer></script>
+  <script src="js/awards-engine.js?v=4" defer></script>
+  <script src="js/app.js?v=4" defer></script>
 </head>
 <body>
   <!-- HEADER -->
@@ -392,6 +392,8 @@
             <input id="scorerSearch" type="search" class="field-input squad-search" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" enterkeyhint="search" />
           </div>
 
+          <div id="specialCardsShowcase" class="special-cards-strip hidden" aria-label="Cartas Especiais da Temporada"></div>
+
           <div id="scorersFullList" class="scorers-scroll"></div>
         </article>
 
@@ -409,49 +411,62 @@
             </button>
           </div>
 
+          <!-- Seletor de raridade/edições do jogador (aparece quando o jogador tem cartas especiais) -->
+          <div id="cardEditionsBar" class="card-editions-bar hidden" role="tablist" aria-label="Edições da carta do jogador"></div>
+
           <div class="fut-card-wrap">
             <button id="cardPrevPlayerBtn" type="button" class="card-nav-btn prev" aria-label="Jogador anterior">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-          <div id="futCard" class="fut-card" aria-label="Card oficial individual do jogador">
-            <div class="fut-card-top">
-              <div style="text-align:center;">
-                <div id="cardGoalsBig" class="fut-metric-big tabular-nums">18</div>
-                <div id="cardMetricLabel" class="fut-metric-label">GOLS</div>
-                <div id="cardPosBadge" class="fut-pos-badge">CV 26</div>
+
+            <div id="futCard" class="fut-card fut-rarity-base" data-rarity="base" aria-label="Card oficial individual do jogador">
+              <img id="cardFrameImg" src="assets/cards/base.webp" alt="" aria-hidden="true" class="fut-frame-bg" />
+
+              <!-- Foto Dynamic Image (ocupa parte superior com degradê suave) -->
+              <div class="fut-dynamic-stage">
+                <img id="cardPhotoImg" src="" alt="Foto oficial do jogador" class="fut-photo-img hidden" />
+                <div id="cardPhotoPlaceholder" class="fut-placeholder">
+                  <div id="cardInitials" class="fut-initials">DA</div>
+                  <span class="fut-placeholder-note">Foto oficial em breve</span>
+                </div>
               </div>
-              <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="fut-crest" />
+
+              <!-- Coluna OVR + Posição + Escudo (canto superior esquerdo estilo EA FC) -->
+              <div class="fut-rating-col">
+                <div id="cardOvrBig" class="fut-ovr-big tabular-nums">91</div>
+                <div id="cardPosBadge" class="fut-pos-code">ATA</div>
+                <div class="fut-rating-sep" aria-hidden="true"></div>
+                <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="fut-crest-sm" />
+              </div>
+
+              <!-- Bloco inferior: Raridade + Nome + Subtítulo + Estatísticas Reais -->
+              <div class="fut-lower-block">
+                <div id="cardRarityPill" class="fut-rarity-pill">BASE 2026</div>
+                <div id="cardPlayerName" class="fut-name">DAVI</div>
+                <div id="cardPlayerSub" class="fut-sub">Artilheiro 2026 • 24,7% dos gols</div>
+
+                <div class="fut-stats-row tabular-nums">
+                  <div>
+                    <div id="cardStatGoals" class="fut-stat-val">18</div>
+                    <div class="fut-stat-cap">GOLS</div>
+                  </div>
+                  <div>
+                    <div id="cardStatGames" class="fut-stat-val">—</div>
+                    <div class="fut-stat-cap">JOGOS</div>
+                  </div>
+                  <div>
+                    <div id="cardStatAssists" class="fut-stat-val">—</div>
+                    <div class="fut-stat-cap">ASSIST</div>
+                  </div>
+                  <div>
+                    <div id="cardStatShare" class="fut-stat-val">24,7%</div>
+                    <div class="fut-stat-cap">% CV</div>
+                  </div>
+                </div>
+                <div id="cardFooterLine" class="fut-footer-line">Temporada 2026 • Código Verde</div>
+              </div>
             </div>
 
-            <div class="fut-photo-box">
-              <img id="cardPhotoImg" src="" alt="Foto oficial do jogador" class="fut-photo-img hidden" />
-              <div id="cardPhotoPlaceholder" class="fut-placeholder">
-                <div id="cardInitials" class="fut-initials">DA</div>
-                <span class="fut-placeholder-note">Foto oficial em breve</span>
-              </div>
-            </div>
-
-            <div class="fut-name-block">
-              <div id="cardPlayerName" class="fut-name">DAVI</div>
-              <div id="cardPlayerSub" class="fut-sub">Artilheiro 2026 • 24,7% dos gols</div>
-            </div>
-
-            <div class="fut-stats-row tabular-nums">
-              <div>
-                <div id="cardStatShare" class="fut-stat-val">24,7%</div>
-                <div class="fut-stat-cap">% Gols CV</div>
-              </div>
-              <div>
-                <div id="cardStatGames" class="fut-stat-val">—</div>
-                <div class="fut-stat-cap">Jogos</div>
-              </div>
-              <div>
-                <div id="cardStatAssists" class="fut-stat-val">—</div>
-                <div class="fut-stat-cap">Assist.</div>
-              </div>
-            </div>
-            <div id="cardFooterLine" class="fut-footer-line">Temporada 2026 • Código Verde</div>
-          </div>
             <button id="cardNextPlayerBtn" type="button" class="card-nav-btn next" aria-label="Próximo jogador">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>

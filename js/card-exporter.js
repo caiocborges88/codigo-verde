@@ -154,7 +154,7 @@
   }
 
   /**
-   * Exporta o Card Oficial do Jogador em PNG 1080 x 1440
+   * Exporta o Card Oficial do Jogador em PNG 1080 x 1440 (4 raridades com molduras IA + OVR + foto Dynamic Image)
    */
   async function exportPlayerCardPng(player, options) {
     const W = 1080;
@@ -168,174 +168,227 @@
       await document.fonts.ready;
     }
 
-    // Background outer backdrop
+    const rarity = (options.rarity || 'base').toLowerCase();
+    const isIcon = rarity === 'icon';
+    const season = options.season || 2026;
+    const framePath = options.framePath || `assets/cards/${['base', 'motm', 'tots', 'icon'].includes(rarity) ? rarity : 'base'}.webp`;
+
+    const palette = {
+      base: { glow: 'rgba(178, 217, 51, 0.25)', ovr: '#B2D933', accent: '#B2D933', pillBg: 'rgba(178, 217, 51, 0.18)', pillBorder: 'rgba(178, 217, 51, 0.55)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.82)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.68)', line: 'rgba(255,255,255,0.2)', footer: 'rgba(242,245,243,0.52)', badgeBg: 'rgba(6,10,8,0.62)', pos: '#F2F5F3' },
+      motm: { glow: 'rgba(245, 200, 66, 0.28)', ovr: '#F7D66D', accent: '#F7D66D', pillBg: 'rgba(245, 200, 66, 0.20)', pillBorder: 'rgba(245, 200, 66, 0.65)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.84)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.70)', line: 'rgba(245,200,66,0.28)', footer: 'rgba(242,245,243,0.55)', badgeBg: 'rgba(6,10,8,0.66)', pos: '#F2F5F3' },
+      tots: { glow: 'rgba(72, 132, 240, 0.30)', ovr: '#F6D56F', accent: '#F6D56F', pillBg: 'rgba(242, 201, 76, 0.20)', pillBorder: 'rgba(242, 201, 76, 0.68)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.84)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.72)', line: 'rgba(242,201,76,0.28)', footer: 'rgba(242,245,243,0.55)', badgeBg: 'rgba(8,16,34,0.66)', pos: '#F2F5F3' },
+      icon: { glow: 'rgba(235, 210, 150, 0.28)', ovr: '#2B200C', accent: '#5C4418', pillBg: 'rgba(92, 68, 24, 0.14)', pillBorder: 'rgba(92, 68, 24, 0.45)', name: '#1F1709', sub: '#5A441C', statVal: '#1F1709', statCap: '#6B5324', line: 'rgba(92,68,24,0.32)', footer: 'rgba(92,68,24,0.72)', badgeBg: 'rgba(255,250,236,0.84)', pos: '#5C4418' }
+    }[rarity] || {};
+
+    // Studio outer backdrop
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#070908');
     bgGrad.addColorStop(1, '#0e1410');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle lime corner ambient light
-    const glow = ctx.createRadialGradient(840, 220, 30, 840, 220, 560);
-    glow.addColorStop(0, 'rgba(178, 217, 51, 0.24)');
-    glow.addColorStop(1, 'rgba(178, 217, 51, 0)');
-    ctx.fillStyle = glow;
+    const ambient = ctx.createRadialGradient(W / 2, H * 0.38, 60, W / 2, H * 0.38, 640);
+    ambient.addColorStop(0, palette.glow);
+    ambient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ambient;
     ctx.fillRect(0, 0, W, H);
 
-    // Card frame
-    const pad = 74;
-    const cw = W - pad * 2;
-    const ch = H - pad * 2;
-    ctx.save();
-    roundRectPath(ctx, pad, pad, cw, ch, { tl: 64, tr: 64, br: 108, bl: 108 });
-    const cardGrad = ctx.createLinearGradient(pad, pad, pad + cw, pad + ch);
-    cardGrad.addColorStop(0, '#202c22');
-    cardGrad.addColorStop(0.45, '#111713');
-    cardGrad.addColorStop(1, '#090c0a');
-    ctx.fillStyle = cardGrad;
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(178, 217, 51, 0.65)';
-    ctx.stroke();
+    // Shield frame bounding box inside 1080x1440
+    const cardW = 940;
+    const cardH = 1254;
+    const cardX = (W - cardW) / 2;
+    const cardY = (H - cardH) / 2;
 
-    // Inner top sheen
-    ctx.clip();
-    const innerGlow = ctx.createRadialGradient(pad + cw * 0.82, pad + 110, 10, pad + cw * 0.82, pad + 110, 420);
-    innerGlow.addColorStop(0, 'rgba(178, 217, 51, 0.26)');
-    innerGlow.addColorStop(1, 'rgba(178, 217, 51, 0)');
-    ctx.fillStyle = innerGlow;
-    ctx.fillRect(pad, pad, cw, ch);
-    ctx.restore();
-
-    // Top-left big stat + position badge
-    const leftX = pad + 82;
-    const topY = pad + 92;
-    const hasGoals = player.goals > 0;
-    const primaryValue = hasGoals ? String(player.goals) : (player.games ? String(player.games) : '0');
-    const primaryLabel = hasGoals ? (player.goals === 1 ? 'GOL' : 'GOLS') : (player.games ? 'JOGOS' : 'GOLS');
-
-    ctx.fillStyle = '#B2D933';
-    ctx.font = '700 132px "Chakra Petch", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(primaryValue, leftX + 54, topY + 104);
-
-    ctx.fillStyle = '#9AABA0';
-    ctx.font = '800 30px "Inter", sans-serif';
-    ctx.fillText(primaryLabel, leftX + 54, topY + 148);
-
-    // Pos badge
-    const posText = (player.pos || 'CV 26').toUpperCase();
-    roundRectPath(ctx, leftX - 18, topY + 174, 144, 52, 14);
-    ctx.fillStyle = 'rgba(178, 217, 51, 0.16)';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(178, 217, 51, 0.52)';
-    ctx.stroke();
-    ctx.fillStyle = '#B2D933';
-    ctx.font = '700 28px "Chakra Petch", sans-serif';
-    ctx.fillText(posText, leftX + 54, topY + 210);
-
-    // Top-right official crest
+    // 1. Draw AI Shield Frame
     try {
-      const crest = await loadImage(options.crestPath || 'assets/escudo-cv.png');
-      ctx.drawImage(crest, pad + cw - 230, pad + 72, 168, 168);
+      const frameImg = await loadImage(framePath);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetY = 20;
+      ctx.drawImage(frameImg, cardX, cardY, cardW, cardH);
+      ctx.restore();
     } catch (e) {
-      // ignore if crest fails
+      // Fallback card rectangle if frame fails to load
+      ctx.save();
+      roundRectPath(ctx, cardX + 40, cardY + 40, cardW - 80, cardH - 80, 64);
+      ctx.fillStyle = '#121814';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = palette.ovr;
+      ctx.stroke();
+      ctx.restore();
     }
 
-    // Center player photo box
-    const photoSize = 440;
-    const px = (W - photoSize) / 2;
-    const py = pad + 305;
-
-    ctx.save();
-    roundRectPath(ctx, px, py, photoSize, photoSize, 44);
-    const pGrad = ctx.createLinearGradient(px, py, px, py + photoSize);
-    pGrad.addColorStop(0, '#18221a');
-    pGrad.addColorStop(1, '#0b0e0c');
-    ctx.fillStyle = pGrad;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    ctx.stroke();
-    ctx.clip();
+    // 2. Dynamic Photo Stage (with smooth bottom alpha gradient fade via offscreen canvas)
+    const stX = Math.round(cardX + cardW * 0.14);
+    const stY = Math.round(cardY + cardH * 0.095);
+    const stW = Math.round(cardW * 0.72);
+    const stH = Math.round(cardH * 0.49);
 
     if (player.photoDataUrl) {
       try {
         const photoImg = await loadImage(player.photoDataUrl);
-        drawCoverImage(ctx, photoImg, px, py, photoSize, photoSize);
+        const off = document.createElement('canvas');
+        off.width = stW;
+        off.height = stH;
+        const octx = off.getContext('2d');
+        roundRectPath(octx, 0, 0, stW, stH, { tl: 44, tr: 44, br: 0, bl: 0 });
+        octx.clip();
+        // Cover aligned toward top (keeps player face & upper torso framed!)
+        const imgRatio = photoImg.width / photoImg.height;
+        const boxRatio = stW / stH;
+        let dw, dh, dx, dy;
+        if (imgRatio > boxRatio) {
+          dh = stH;
+          dw = dh * imgRatio;
+          dx = (stW - dw) / 2;
+          dy = 0;
+        } else {
+          dw = stW;
+          dh = dw / imgRatio;
+          dx = 0;
+          dy = Math.min(0, (stH - dh) * 0.18);
+        }
+        octx.drawImage(photoImg, dx, dy, dw, dh);
+        // Apply smooth bottom transparency fade
+        octx.globalCompositeOperation = 'destination-in';
+        const fade = octx.createLinearGradient(0, 0, 0, stH);
+        fade.addColorStop(0, 'rgba(0,0,0,1)');
+        fade.addColorStop(0.66, 'rgba(0,0,0,1)');
+        fade.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = fade;
+        octx.fillRect(0, 0, stW, stH);
+        ctx.drawImage(off, stX, stY);
       } catch (e) {
-        // fallback to initials below
+        // Fallback initials drawn below
       }
     } else {
+      const cx = stX + stW / 2;
+      const cy = stY + stH * 0.46;
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(W / 2, py + photoSize / 2 - 22, 102, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(178, 217, 51, 0.14)';
+      ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+      ctx.fillStyle = isIcon ? 'rgba(255,248,230,0.82)' : 'rgba(8,12,9,0.62)';
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(178, 217, 51, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = palette.pillBorder;
       ctx.stroke();
 
-      ctx.fillStyle = '#B2D933';
-      ctx.font = '700 84px "Chakra Petch", sans-serif';
+      ctx.fillStyle = palette.ovr;
+      ctx.font = '700 94px "Chakra Petch", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(options.initials || 'CV', W / 2, py + photoSize / 2 + 6);
+      ctx.fillText(options.initials || 'CV', cx, cy + 32);
 
-      ctx.fillStyle = '#6C7D72';
-      ctx.font = '700 22px "Inter", sans-serif';
-      ctx.fillText('ELENCO OFICIAL 2026', W / 2, py + photoSize - 56);
+      ctx.fillStyle = palette.sub;
+      ctx.font = '700 24px "Inter", sans-serif';
+      ctx.fillText(`ELENCO OFICIAL ${season}`, cx, cy + 166);
+      ctx.restore();
     }
-    ctx.restore();
 
-    // Divider line
-    const nameY = py + photoSize + 72;
-    drawRailTrack(ctx, pad + 90, nameY - 40, cw - 180, 14);
+    // 3. Top-left OVR + Position + Club Crest column
+    const colX = Math.round(cardX + cardW * 0.12);
+    const colY = Math.round(cardY + cardH * 0.125);
+    const colW = 166;
+    const colH = 304;
+    ctx.save();
+    roundRectPath(ctx, colX, colY, colW, colH, 32);
+    ctx.fillStyle = palette.badgeBg;
+    ctx.fill();
 
-    // Player Name
-    ctx.fillStyle = '#F2F5F3';
-    ctx.font = '700 72px "Chakra Petch", sans-serif';
+    const colCx = colX + colW / 2;
     ctx.textAlign = 'center';
-    ctx.fillText(player.name.toUpperCase(), W / 2, nameY + 42);
+    ctx.fillStyle = palette.ovr;
+    ctx.font = '700 108px "Chakra Petch", sans-serif';
+    ctx.fillText(String(options.ovr || 80), colCx, colY + 104);
 
-    ctx.fillStyle = '#B2D933';
-    ctx.font = '700 28px "Inter", sans-serif';
-    ctx.fillText(options.subtitle.toUpperCase(), W / 2, nameY + 90);
+    ctx.fillStyle = palette.pos;
+    ctx.font = '700 36px "Chakra Petch", sans-serif';
+    ctx.fillText((player.pos || 'CV').toUpperCase(), colCx, colY + 150);
 
-    // 3 Real Stats Grid
-    const statsY = nameY + 154;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(pad + 90, statsY - 22);
-    ctx.lineTo(pad + cw - 90, statsY - 22);
+    ctx.moveTo(colCx - 40, colY + 172);
+    ctx.lineTo(colCx + 40, colY + 172);
     ctx.stroke();
 
-    const pct = ((player.goals / options.totalGoals) * 100).toFixed(1).replace('.', ',') + '%';
+    try {
+      const crest = await loadImage(options.crestPath || 'assets/escudo-cv.png');
+      ctx.drawImage(crest, colCx - 46, colY + 190, 92, 92);
+    } catch (e) {}
+    ctx.restore();
+
+    // 4. Lower Info & 4 Real Stats Block
+    const lowerCenterX = W / 2;
+    const pillY = Math.round(cardY + cardH * 0.618);
+    const rarityLabel = (options.rarityLabel || `BASE ${season}`).toUpperCase();
+
+    ctx.save();
+    ctx.font = '800 26px "Inter", sans-serif';
+    const pillTextW = ctx.measureText(rarityLabel).width;
+    const pillW = Math.min(cardW * 0.68, pillTextW + 56);
+    const pillH = 48;
+    roundRectPath(ctx, lowerCenterX - pillW / 2, pillY, pillW, pillH, 24);
+    ctx.fillStyle = palette.pillBg;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = palette.pillBorder;
+    ctx.stroke();
+    ctx.fillStyle = palette.accent;
+    ctx.textAlign = 'center';
+    ctx.fillText(rarityLabel, lowerCenterX, pillY + 33);
+
+    // Player Name
+    ctx.fillStyle = palette.name;
+    ctx.font = '700 74px "Chakra Petch", sans-serif';
+    ctx.fillText(player.name.toUpperCase(), lowerCenterX, pillY + 124);
+
+    // Subtitle
+    ctx.fillStyle = palette.sub;
+    ctx.font = '700 27px "Inter", sans-serif';
+    ctx.fillText((options.subtitle || `Temporada ${season}`).toUpperCase(), lowerCenterX, pillY + 168);
+
+    // Divider + 4 Real Stats
+    const statsTopY = pillY + 206;
+    const statsLeft = cardX + cardW * 0.14;
+    const statsWidth = cardW * 0.72;
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(statsLeft, statsTopY);
+    ctx.lineTo(statsLeft + statsWidth, statsTopY);
+    ctx.stroke();
+
+    const pct = options.totalGoals ? ((player.goals / options.totalGoals) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
     const statItems = [
-      { val: pct, label: '% GOLS CV' },
+      { val: String(player.goals ?? 0), label: 'GOLS' },
       { val: player.games ? String(player.games) : '—', label: 'JOGOS' },
-      { val: player.assists ? String(player.assists) : '—', label: 'ASSIST.' }
+      { val: player.assists ? String(player.assists) : '—', label: 'ASSIST' },
+      { val: pct, label: '% CV' }
     ];
 
-    const colW = (cw - 160) / 3;
+    const colStep = statsWidth / 4;
     statItems.forEach((item, idx) => {
-      const cx = pad + 80 + colW * idx + colW / 2;
-      ctx.fillStyle = '#F2F5F3';
-      ctx.font = '700 50px "Chakra Petch", sans-serif';
-      ctx.fillText(item.val, cx, statsY + 46);
-      ctx.fillStyle = '#6C7D72';
-      ctx.font = '700 22px "Inter", sans-serif';
-      ctx.fillText(item.label, cx, statsY + 84);
+      const cx = statsLeft + colStep * idx + colStep / 2;
+      ctx.fillStyle = palette.statVal;
+      ctx.font = '700 46px "Chakra Petch", sans-serif';
+      ctx.fillText(item.val, cx, statsTopY + 60);
+      ctx.fillStyle = palette.statCap;
+      ctx.font = '700 21px "Inter", sans-serif';
+      ctx.fillText(item.label, cx, statsTopY + 94);
     });
 
-    // Footer
-    ctx.fillStyle = '#6C7D72';
-    ctx.font = '700 24px "Chakra Petch", sans-serif';
-    ctx.fillText('TEMPORADA 2026  •  CÓDIGO VERDE  •  ALÉM DOS NÚMEROS', W / 2, pad + ch - 46);
+    // Footer inside shield
+    ctx.fillStyle = palette.footer;
+    ctx.font = '700 22px "Chakra Petch", sans-serif';
+    ctx.fillText(`TEMPORADA ${season}  •  CÓDIGO VERDE`, lowerCenterX, cardY + cardH * 0.895);
+    ctx.restore();
 
-    return deliverPng(canvas, `card-cv-2026-${slugify(player.name)}.png`, {
-      title: `Card Oficial — ${player.name}`,
-      text: `Meu card oficial do Código Verde 2026 ⚽🟢`
+    const fileTag = rarity === 'base' ? `card-cv-${season}-${slugify(player.name)}.png` : `card-cv-${season}-${rarity}-${slugify(player.name)}.png`;
+    return deliverPng(canvas, fileTag, {
+      title: `Card ${rarityLabel} — ${player.name}`,
+      text: `Card ${rarityLabel} do ${player.name} (OVR ${options.ovr || 80}) — Código Verde ${season} ⚽🟢`
     });
   }
 
