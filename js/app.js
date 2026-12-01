@@ -14,7 +14,6 @@
 
   let activeTab = 'overview';
   let wrappedIndex = 0;
-  let wrappedTimer = null;
   let evolutionChartInstance = null;
   let compChartInstance = null;
 
@@ -75,6 +74,87 @@
     toastTimeout = setTimeout(() => el.classList.add('hidden'), 3000);
   }
 
+  // ==================== MOBILE HELPERS ====================
+  const mqMobile = window.matchMedia('(max-width: 767px)');
+  const mqSheet = window.matchMedia('(max-width: 1023px)');
+  function isMobile() { return mqMobile.matches; }
+  function isSheetLayout() { return mqSheet.matches; }
+
+  function haptic(ms = 8) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+
+  // Overlays (Wrapped tela cheia, card em sheet) integrados ao botão "voltar" do celular
+  const openOverlays = [];
+  const overlayClosers = {};
+
+  function registerOverlay(name, closeFn) {
+    overlayClosers[name] = closeFn;
+  }
+
+  function pushOverlay(name) {
+    if (openOverlays.includes(name)) return;
+    openOverlays.push(name);
+    document.body.classList.add('overlay-lock');
+    try { history.pushState({ cvOverlay: name }, '', window.location.hash || '#' + activeTab); } catch (e) {}
+  }
+
+  function popOverlay(name, fromHistory) {
+    const idx = openOverlays.indexOf(name);
+    if (idx === -1) return;
+    openOverlays.splice(idx, 1);
+    if (!openOverlays.length) document.body.classList.remove('overlay-lock');
+    if (!fromHistory && history.state && history.state.cvOverlay === name) {
+      suppressPop = Math.max(suppressPop, 1);
+      try { history.back(); } catch (e) { suppressPop = 0; }
+    }
+  }
+
+  let suppressPop = 0;
+  let afterPopCallback = null;
+  window.addEventListener('popstate', () => {
+    if (suppressPop > 0) {
+      suppressPop--;
+      if (suppressPop === 0 && afterPopCallback) {
+        const cb = afterPopCallback;
+        afterPopCallback = null;
+        cb();
+      }
+      return;
+    }
+    const top = openOverlays[openOverlays.length - 1];
+    if (top && overlayClosers[top]) overlayClosers[top](true);
+  });
+
+  // Resultado da entrega do PNG (compartilhar no celular / baixar no computador)
+  function handleExportResult(result, label) {
+    if (result === 'shared') showToast(`${label} compartilhado! 🚀`);
+    else if (result === 'downloaded') showToast(`${label} salvo em PNG!`);
+    else if (result === 'pending') { /* o prompt "Imagem pronta" assume */ }
+  }
+
+  let pendingShare = null;
+  function showShareReady(detail) {
+    pendingShare = detail;
+    document.getElementById('shareReadyName').textContent = detail.title || 'Toque para enviar';
+    document.getElementById('shareReady').classList.remove('hidden');
+  }
+  function hideShareReady() {
+    pendingShare = null;
+    document.getElementById('shareReady').classList.add('hidden');
+  }
+
+  function applyShareLabels() {
+    const native = window.CVExporter && window.CVExporter.shouldUseNativeShare();
+    document.body.classList.toggle('can-native-share', Boolean(native));
+    if (!native) return;
+    document.querySelectorAll('.export-label[data-share-label]').forEach((el) => {
+      el.textContent = el.dataset.shareLabel;
+    });
+    const hint = document.querySelector('.share-copy-hint');
+    if (hint) hint.textContent = 'compartilhe direto no WhatsApp ou Stories';
+  }
+
   function copyText(text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text)
@@ -117,7 +197,26 @@
 
   // ==================== NAVIGATION ====================
   function switchTab(tabName, updateHash = true) {
+    // Se houver overlay aberto (Wrapped tela cheia / card), fecha e volta o histórico antes de trocar
+    if (openOverlays.length) {
+      const n = openOverlays.length;
+      [...openOverlays].reverse().forEach((name) => overlayClosers[name] && overlayClosers[name](true));
+      suppressPop = 1;
+      afterPopCallback = () => switchTab(tabName, updateHash);
+      history.go(-n);
+      setTimeout(() => {
+        if (afterPopCallback) {
+          suppressPop = 0;
+          const cb = afterPopCallback;
+          afterPopCallback = null;
+          cb();
+        }
+      }, 450);
+      return;
+    }
+
     if (!VALID_TABS.includes(tabName)) tabName = 'overview';
+    const wasSameTab = activeTab === tabName;
     activeTab = tabName;
 
     VALID_TABS.forEach((t) => {
@@ -131,8 +230,6 @@
       btn.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
 
-    document.getElementById('mobileNav').classList.add('hidden');
-
     if (tabName !== 'wrapped') stopWrappedAutoplay();
     if (tabName === 'overview') renderEvolutionChart();
     if (tabName === 'stats') renderCompChart();
@@ -141,7 +238,14 @@
     if (updateHash && window.location.hash !== '#' + tabName) {
       history.replaceState(null, '', '#' + tabName);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!wasSameTab || tabName !== 'wrapped') {
+      window.scrollTo({ top: 0, behavior: isMobile() ? 'auto' : 'smooth' });
+    }
+
+    // No celular, tocar em "Wrapped" já abre a experiência em tela cheia (estilo Stories)
+    if (tabName === 'wrapped' && updateHash && isMobile()) {
+      openWrappedImmersive();
+    }
   }
 
   // ==================== SEASON BOOTSTRAP & RENDER ALL ====================
@@ -254,9 +358,11 @@
     document.getElementById('duoStats').textContent = `${analytics.topDuo.goals} gols (${fmtDec(analytics.topDuo.pct)}% do time)`;
 
     document.getElementById('wrappedHeading').textContent = `CV Wrapped ${yr}`;
+    const coverTitle = document.getElementById('wrappedCoverTitle');
+    if (coverTitle) coverTitle.innerHTML = `CV Wrapped <span class="accent">${yr}</span>`;
     document.getElementById('squadHeading').textContent = `Artilharia & Elenco ${yr}`;
     const ownG = currentSeason.ownGoals || 0;
-    document.getElementById('squadSubtitle').textContent = `${analytics.scorers.length} goleadores confirmados${ownG ? ` (+ ${ownG} gols contra)` : ''} — clique em um jogador para visualizar e baixar o card oficial`;
+    document.getElementById('squadSubtitle').textContent = `${analytics.scorers.length} goleadores confirmados${ownG ? ` (+ ${ownG} gols contra)` : ''} — toque em um jogador para ver o card oficial`;
     document.getElementById('cardFooterLine').textContent = `Temporada ${yr} • ${currentSeason.clubName}`;
     document.getElementById('awardsHeading').textContent = `${currentSeason.clubName} Awards ${yr}`;
 
@@ -705,33 +811,42 @@
     ];
   }
 
+  // Duração de cada story no autoplay (ms)
+  const STORY_MS = 5500;
+  let wrappedAutoplay = false;
+  let wrappedPaused = false;
+  let wrappedImmersive = false;
+  let suppressTapUntil = 0;
+
   function renderWrappedSlide() {
     if (!wrappedSlides.length) return;
+    if (wrappedIndex >= wrappedSlides.length) wrappedIndex = 0;
     const slide = wrappedSlides[wrappedIndex];
     const stage = document.getElementById('wrappedStage');
     const frame = document.getElementById('wrappedSlideContent');
     const bars = document.getElementById('wrappedProgressBars');
     const num = document.getElementById('wrappedSlideNum');
+    const total = document.getElementById('wrappedSlideTotal');
     const tag = document.getElementById('wrappedTag');
 
     stage.style.background = slide.bg;
     num.textContent = String(wrappedIndex + 1).padStart(2, '0');
+    if (total) total.textContent = String(wrappedSlides.length).padStart(2, '0');
     tag.textContent = slide.tag;
 
     bars.innerHTML = wrappedSlides.map((_, i) => {
-      const doneClass = i < wrappedIndex || (i === wrappedIndex && !wrappedTimer) ? 'done' : '';
+      const doneClass = i < wrappedIndex || (i === wrappedIndex && !wrappedAutoplay) ? 'done' : '';
+      const activeClass = i === wrappedIndex && wrappedAutoplay ? 'autoplay-active' : '';
       return `
         <button type="button" data-slide="${i}" class="story-bar-btn" aria-label="Ir para slide ${i + 1}">
-          <div class="story-bar-fill ${doneClass}"></div>
+          <div class="story-bar-fill ${doneClass} ${activeClass}" style="--story-ms:${STORY_MS}ms"></div>
         </button>
       `;
     }).join('');
 
-    if (wrappedTimer) {
-      requestAnimationFrame(() => {
-        const currentBar = bars.querySelectorAll('.story-bar-fill')[wrappedIndex];
-        if (currentBar) currentBar.classList.add('autoplay-active');
-      });
+    if (wrappedAutoplay) {
+      const currentBar = bars.querySelectorAll('.story-bar-fill')[wrappedIndex];
+      if (currentBar) currentBar.addEventListener('animationend', onStoryBarEnd, { once: true });
     }
 
     bars.querySelectorAll('.story-bar-btn').forEach((b) => {
@@ -754,72 +869,213 @@
     const copyBtn = document.getElementById('wrappedCopyBtn');
     if (copyBtn) copyBtn.addEventListener('click', shareWhatsAppSummary);
 
+    stage.classList.toggle('paused', wrappedAutoplay && wrappedPaused);
+    updateWrappedControlsUI();
+
     if (wrappedIndex === wrappedSlides.length - 1 && typeof confetti === 'function') {
-      confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 }, colors: ['#B2D933', '#C8F048', '#FFFFFF'] });
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 }, colors: ['#B2D933', '#C8F048', '#FFFFFF'], zIndex: 120 });
+    }
+  }
+
+  function onStoryBarEnd() {
+    if (!wrappedAutoplay) return;
+    if (wrappedIndex < wrappedSlides.length - 1) {
+      wrappedIndex++;
+      renderWrappedSlide();
+    } else {
+      stopWrappedAutoplay();
+    }
+  }
+
+  function updateWrappedControlsUI() {
+    const lbl = document.getElementById('wrappedAutoplayLabel');
+    if (lbl) lbl.textContent = wrappedAutoplay ? 'Pausar' : 'Autoplay';
+    const pauseBtn = document.getElementById('storyPauseBtn');
+    if (pauseBtn) {
+      const playing = wrappedAutoplay && !wrappedPaused;
+      pauseBtn.innerHTML = playing
+        ? '<svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+        : '<svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+      pauseBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
     }
   }
 
   function nextWrapped() {
+    if (wrappedImmersive && wrappedIndex === wrappedSlides.length - 1) {
+      closeWrappedImmersive();
+      return;
+    }
     wrappedIndex = (wrappedIndex + 1) % wrappedSlides.length;
+    wrappedPaused = false;
     renderWrappedSlide();
   }
 
   function prevWrapped() {
     if (wrappedIndex > 0) {
       wrappedIndex--;
+      wrappedPaused = false;
       renderWrappedSlide();
     }
+  }
+
+  function startWrappedAutoplay() {
+    if (wrappedIndex === wrappedSlides.length - 1) wrappedIndex = 0;
+    wrappedAutoplay = true;
+    wrappedPaused = false;
+    renderWrappedSlide();
   }
 
   function toggleWrappedAutoplay() {
-    if (wrappedTimer) {
-      stopWrappedAutoplay();
-    } else {
-      document.getElementById('wrappedAutoplayLabel').textContent = 'Pausar';
-      wrappedTimer = setInterval(() => {
-        if (wrappedIndex < wrappedSlides.length - 1) {
-          wrappedIndex++;
-          renderWrappedSlide();
-        } else {
-          stopWrappedAutoplay();
-        }
-      }, 4500);
-      renderWrappedSlide();
-    }
+    if (wrappedAutoplay) stopWrappedAutoplay();
+    else startWrappedAutoplay();
   }
 
   function stopWrappedAutoplay() {
-    if (wrappedTimer) {
-      clearInterval(wrappedTimer);
-      wrappedTimer = null;
+    wrappedAutoplay = false;
+    wrappedPaused = false;
+    const stage = document.getElementById('wrappedStage');
+    if (stage) stage.classList.remove('paused');
+    document.querySelectorAll('#wrappedProgressBars .story-bar-fill.autoplay-active').forEach((el) => {
+      el.classList.remove('autoplay-active');
+      el.classList.add('done');
+    });
+    updateWrappedControlsUI();
+  }
+
+  function setWrappedPaused(paused) {
+    if (!wrappedAutoplay) return;
+    wrappedPaused = paused;
+    document.getElementById('wrappedStage').classList.toggle('paused', paused);
+    updateWrappedControlsUI();
+  }
+
+  // ---------- Wrapped em tela cheia (celular) ----------
+  function openWrappedImmersive() {
+    if (wrappedImmersive || !wrappedSlides.length) return;
+    wrappedImmersive = true;
+    document.body.classList.add('wrapped-immersive');
+    pushOverlay('wrapped');
+    if (wrappedIndex === wrappedSlides.length - 1) wrappedIndex = 0;
+    wrappedAutoplay = true;
+    wrappedPaused = false;
+    renderWrappedSlide();
+  }
+
+  function closeWrappedImmersive(fromHistory) {
+    if (!wrappedImmersive) return;
+    wrappedImmersive = false;
+    document.body.classList.remove('wrapped-immersive');
+    const stage = document.getElementById('wrappedStage');
+    if (stage) stage.style.transform = '';
+    stopWrappedAutoplay();
+    popOverlay('wrapped', fromHistory === true);
+  }
+
+  async function exportCurrentStory() {
+    const wasPlaying = wrappedAutoplay && !wrappedPaused;
+    if (wasPlaying) setWrappedPaused(true);
+    try {
+      const res = await window.CVExporter.exportWrappedSlidePng(wrappedIndex, wrappedSlides[wrappedIndex], currentSeason.crestPath);
+      handleExportResult(res, `Story #${String(wrappedIndex + 1).padStart(2, '0')}`);
+    } catch (e) {
+      showToast('Erro ao gerar PNG do Story.');
     }
-    const lbl = document.getElementById('wrappedAutoplayLabel');
-    if (lbl) lbl.textContent = 'Autoplay';
+    if (wasPlaying) setWrappedPaused(false);
   }
 
   function bindWrappedGestures() {
     const stage = document.getElementById('wrappedStage');
-    let touchStartX = 0;
-    let touchStartY = 0;
+    let sx = 0;
+    let sy = 0;
+    let holdTimer = null;
+    let held = false;
+    let dragging = false;
+
+    const resetDrag = () => {
+      dragging = false;
+      stage.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      stage.style.transform = '';
+    };
 
     stage.addEventListener('touchstart', (e) => {
       if (!e.touches.length) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      held = false;
+      clearTimeout(holdTimer);
+      if (e.target.closest('.story-icon-btns, .story-body button, .story-body a, .story-progress')) return;
+      holdTimer = setTimeout(() => {
+        held = true;
+        if (wrappedAutoplay && !wrappedPaused) setWrappedPaused(true);
+      }, 230);
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (!e.touches.length) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(holdTimer);
+      if (wrappedImmersive && dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        dragging = true;
+        stage.style.transition = 'none';
+        stage.style.transform = `translateY(${dy * 0.55}px) scale(${1 - Math.min(dy, 320) / 2400})`;
+      }
     }, { passive: true });
 
     stage.addEventListener('touchend', (e) => {
+      clearTimeout(holdTimer);
       if (!e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+
+      if (dragging) {
+        suppressTapUntil = Date.now() + 400;
+        resetDrag();
+        if (dy > 110) closeWrappedImmersive();
+        return;
+      }
+      if (held) {
+        held = false;
+        suppressTapUntil = Date.now() + 400;
+        if (wrappedAutoplay && wrappedPaused) setWrappedPaused(false);
+        return;
+      }
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        suppressTapUntil = Date.now() + 400;
         if (dx < 0) nextWrapped();
         else prevWrapped();
       }
     }, { passive: true });
 
-    document.getElementById('tapZonePrev').addEventListener('click', prevWrapped);
-    document.getElementById('tapZoneNext').addEventListener('click', nextWrapped);
+    stage.addEventListener('touchcancel', () => {
+      clearTimeout(holdTimer);
+      if (held && wrappedAutoplay) setWrappedPaused(false);
+      held = false;
+      if (dragging) resetDrag();
+    }, { passive: true });
+
+    // Evita o menu de "pressionar e segurar" do celular durante os Stories
+    stage.addEventListener('contextmenu', (e) => {
+      if (wrappedImmersive) e.preventDefault();
+    });
+
+    document.getElementById('tapZonePrev').addEventListener('click', () => {
+      if (Date.now() < suppressTapUntil) return;
+      prevWrapped();
+    });
+    document.getElementById('tapZoneNext').addEventListener('click', () => {
+      if (Date.now() < suppressTapUntil) return;
+      nextWrapped();
+    });
+
+    document.getElementById('storyPauseBtn').addEventListener('click', () => {
+      if (!wrappedAutoplay) startWrappedAutoplay();
+      else setWrappedPaused(!wrappedPaused);
+      haptic();
+    });
+    document.getElementById('storyShareBtn').addEventListener('click', exportCurrentStory);
+    document.getElementById('storyCloseBtn').addEventListener('click', () => closeWrappedImmersive());
+    document.getElementById('wrappedCoverPlayBtn').addEventListener('click', openWrappedImmersive);
   }
 
   // ==================== TAB 3: JOGOS & TORNEIOS ====================
@@ -850,13 +1106,42 @@
       </tr>
     `).join('');
 
-    tbody.querySelectorAll('[data-comp-row]').forEach((tr) => {
-      tr.addEventListener('click', () => {
+    const cards = document.getElementById('competitionsCards');
+    if (cards) {
+      cards.innerHTML = rows.map((r) => {
+        const sgStr = r.sg >= 0 ? '+' + r.sg : r.sg;
+        const sgCls = r.sg >= 0 ? 'pos' : 'neg';
+        const inv = r.d === 0 && r.j > 1 ? '<span class="comp-card-inv">Invicto</span>' : '';
+        const barW = Math.max(4, Math.min(100, Math.round(r.aprov)));
+        return `
+          <button type="button" data-comp-row="${r.comp}" class="comp-card ${activeComp === r.comp ? 'selected-comp' : ''}">
+            <div class="comp-card-top">
+              <div class="comp-card-name"><strong>${r.comp}</strong>${inv}</div>
+              <span class="comp-card-aprov tabular-nums">${fmtDec(r.aprov)}%</span>
+            </div>
+            <div class="comp-card-bar"><div style="width:${barW}%"></div></div>
+            <div class="comp-card-stats tabular-nums">
+              <span>${r.j}J</span>
+              <span class="win">${r.v}V</span>
+              <span class="draw">${r.e}E</span>
+              <span class="loss">${r.d}D</span>
+              <span class="sep">•</span>
+              <span>GP ${r.gp} · GC ${r.gc}</span>
+              <span class="sg ${sgCls}">SG ${sgStr}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#competitionsTableBody [data-comp-row], #competitionsCards [data-comp-row]').forEach((el) => {
+      el.addEventListener('click', () => {
         const current = document.getElementById('filterComp').value;
-        const target = current === tr.dataset.compRow ? 'ALL' : tr.dataset.compRow;
+        const target = current === el.dataset.compRow ? 'ALL' : el.dataset.compRow;
         document.getElementById('filterComp').value = target;
         renderCompetitionsTable();
         renderMatchesList();
+        haptic();
         showToast(target === 'ALL' ? 'Filtro de competição removido' : `Filtrado por: ${target}`);
       });
     });
@@ -916,6 +1201,10 @@
     const compVal = document.getElementById('filterComp').value;
     const resVal = document.getElementById('filterResult').value;
     const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+    document.querySelectorAll('#resultPills .filter-pill').forEach((pill) => {
+      pill.classList.toggle('active', pill.dataset.result === resVal);
+    });
 
     const filtered = currentSeason.matches.filter((m) => {
       if (compVal !== 'ALL' && m.comp !== compVal) return false;
@@ -1027,9 +1316,84 @@
         document.getElementById('cardPlayerSelect').value = name;
         updatePlayerCard(name);
         renderScorersFullList();
-        showToast(`Card atualizado: ${name}`);
+        haptic();
+        if (isSheetLayout()) {
+          openCardSheet();
+        } else {
+          showToast(`Card atualizado: ${name}`);
+        }
       });
     });
+  }
+
+  let cardSheetOpen = false;
+  function openCardSheet() {
+    if (cardSheetOpen) return;
+    cardSheetOpen = true;
+    document.body.classList.add('card-sheet-open');
+    pushOverlay('card');
+  }
+
+  function closeCardSheet(fromHistory) {
+    if (!cardSheetOpen) return;
+    cardSheetOpen = false;
+    document.body.classList.remove('card-sheet-open');
+    const panel = document.getElementById('cardPanel');
+    if (panel) panel.style.transform = '';
+    popOverlay('card', fromHistory === true);
+  }
+
+  function stepPlayer(delta) {
+    const sel = document.getElementById('cardPlayerSelect');
+    const opts = [...sel.options];
+    if (!opts.length) return;
+    const cur = Math.max(0, opts.findIndex((o) => o.value === sel.value));
+    const next = (cur + delta + opts.length) % opts.length;
+    sel.value = opts[next].value;
+    updatePlayerCard(sel.value);
+    renderScorersFullList();
+    haptic();
+  }
+
+  function bindCardSheetGestures() {
+    const panel = document.getElementById('cardPanel');
+    let sx = 0;
+    let sy = 0;
+    let dragging = false;
+
+    panel.addEventListener('touchstart', (e) => {
+      if (!cardSheetOpen || !e.touches.length) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      dragging = false;
+    }, { passive: true });
+
+    panel.addEventListener('touchmove', (e) => {
+      if (!cardSheetOpen || !e.touches.length) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (panel.scrollTop <= 0 && dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        dragging = true;
+        panel.style.transition = 'none';
+        panel.style.transform = `translateY(${dy}px)`;
+      }
+    }, { passive: true });
+
+    panel.addEventListener('touchend', (e) => {
+      if (!cardSheetOpen || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (dragging) {
+        panel.style.transition = '';
+        panel.style.transform = '';
+        dragging = false;
+        if (dy > 95) closeCardSheet();
+        return;
+      }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && !e.target.closest('select')) {
+        stepPlayer(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
   }
 
   function populatePlayerSelect(keepName) {
@@ -1223,6 +1587,10 @@
     const pct = activeCats.length ? Math.round((filled / activeCats.length) * 100) : 0;
     document.getElementById('awardsProgressText').textContent = `${filled}/${activeCats.length}`;
     document.getElementById('awardsProgressBar').style.width = pct + '%';
+    const miniTxt = document.getElementById('awardsProgressMini');
+    const miniBar = document.getElementById('awardsProgressBarMini');
+    if (miniTxt) miniTxt.textContent = `${filled}/${activeCats.length}`;
+    if (miniBar) miniBar.style.width = pct + '%';
   }
 
   function buildBallotText() {
@@ -1423,7 +1791,7 @@
 
         ${winnerName ? `
           <button type="button" id="downloadAwardWinnerPngBtn" class="btn btn-primary btn-sm">
-            Baixar Card do Vencedor (PNG 1080×1350)
+            ${window.CVExporter && window.CVExporter.shouldUseNativeShare() ? 'Compartilhar Card do Vencedor' : 'Baixar Card do Vencedor (PNG 1080×1350)'}
           </button>
         ` : ''}
       `}
@@ -1454,7 +1822,7 @@
     if (dlBtn) {
       dlBtn.addEventListener('click', async () => {
         try {
-          await window.CVExporter.exportAwardWinnerPng(
+          const res = await window.CVExporter.exportAwardWinnerPng(
             {
               categoryTitle: cat.title,
               winner: winnerName,
@@ -1467,7 +1835,7 @@
               season: currentSeason.season
             }
           );
-          showToast(`Card oficial de ${cat.title} salvo em PNG!`);
+          handleExportResult(res, `Card de ${cat.title}`);
         } catch (err) {
           showToast('Erro ao gerar PNG do vencedor.');
         }
@@ -1516,7 +1884,7 @@
     }).join('');
   }
 
-  function shareWhatsAppSummary() {
+  async function shareWhatsAppSummary() {
     const yr = currentSeason.season;
     const o = analytics.overall;
     const s = analytics.scorers;
@@ -1536,11 +1904,43 @@
       '',
       `🔥 *Maiores Goleadas:* ${bw}`
     ].join('\n');
+
+    if (isMobile() && navigator.share) {
+      try {
+        await navigator.share({ title: `CV ${yr} — Além dos Números`, text: txt });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
     copyText(txt, `Resumo ${yr} copiado para o WhatsApp!`);
   }
 
   // ==================== INIT ====================
   document.addEventListener('DOMContentLoaded', async () => {
+    registerOverlay('wrapped', closeWrappedImmersive);
+    registerOverlay('card', closeCardSheet);
+    applyShareLabels();
+
+    window.addEventListener('cv:share-ready', (e) => showShareReady(e.detail));
+    document.getElementById('shareReadyBtn').addEventListener('click', async () => {
+      if (!pendingShare) return;
+      const d = pendingShare;
+      hideShareReady();
+      try {
+        await window.CVExporter.shareFile(d.file, d.title, d.text);
+        showToast('Compartilhado! 🚀');
+      } catch (_) {}
+    });
+    document.getElementById('shareReadyClose').addEventListener('click', hideShareReady);
+
+    mqMobile.addEventListener('change', (e) => {
+      if (!e.matches && wrappedImmersive) closeWrappedImmersive();
+    });
+    mqSheet.addEventListener('change', (e) => {
+      if (!e.matches && cardSheetOpen) closeCardSheet();
+    });
+
     seasonsRegistry = await Loader.loadSeasonsRegistry();
 
     const seasonSel = document.getElementById('seasonSelector');
@@ -1554,43 +1954,54 @@
 
     // Tabs & nav
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        haptic();
+        switchTab(btn.dataset.tab);
+      });
     });
     document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('overview'));
     document.getElementById('openWrappedHeroBtn').addEventListener('click', () => switchTab('wrapped'));
     document.getElementById('openAwardsHeroBtn').addEventListener('click', () => switchTab('awards'));
     document.getElementById('goToSquadBtn').addEventListener('click', () => switchTab('squad'));
     document.getElementById('shareSummaryBtn').addEventListener('click', shareWhatsAppSummary);
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('mobileNav').classList.toggle('hidden');
-    });
 
     // Wrapped controls + swipe + PNG export
     document.getElementById('wrappedNextBtn').addEventListener('click', nextWrapped);
     document.getElementById('wrappedPrevBtn').addEventListener('click', prevWrapped);
     document.getElementById('wrappedAutoplayBtn').addEventListener('click', toggleWrappedAutoplay);
-    document.getElementById('wrappedDownloadBtn').addEventListener('click', async () => {
-      try {
-        await window.CVExporter.exportWrappedSlidePng(wrappedIndex, wrappedSlides[wrappedIndex], currentSeason.crestPath);
-        showToast(`Story #${String(wrappedIndex + 1).padStart(2, '0')} salvo em PNG (1080×1920)!`);
-      } catch (e) {
-        showToast('Erro ao gerar PNG do Story.');
-      }
-    });
+    document.getElementById('wrappedDownloadBtn').addEventListener('click', exportCurrentStory);
     bindWrappedGestures();
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (wrappedImmersive) return closeWrappedImmersive();
+        if (cardSheetOpen) return closeCardSheet();
+      }
+      if (activeTab === 'squad' && cardSheetOpen) {
+        if (e.key === 'ArrowRight') stepPlayer(1);
+        if (e.key === 'ArrowLeft') stepPlayer(-1);
+        return;
+      }
       if (activeTab !== 'wrapped') return;
       if (e.key === 'ArrowRight') nextWrapped();
       if (e.key === 'ArrowLeft') prevWrapped();
     });
 
-    // Stats filters
+    // Stats filters + quick result pills
     document.getElementById('filterComp').addEventListener('change', () => {
       renderCompetitionsTable();
       renderMatchesList();
     });
     document.getElementById('filterResult').addEventListener('change', renderMatchesList);
+    document.querySelectorAll('#resultPills .filter-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const sel = document.getElementById('filterResult');
+        const next = sel.value === pill.dataset.result && pill.dataset.result !== 'ALL' ? 'ALL' : pill.dataset.result;
+        sel.value = next;
+        haptic();
+        renderMatchesList();
+      });
+    });
     document.getElementById('filterSearch').addEventListener('input', renderMatchesList);
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       document.getElementById('filterComp').value = 'ALL';
@@ -1600,19 +2011,24 @@
       renderMatchesList();
     });
 
-    // Squad & Card viewer (read-only + PNG export)
+    // Squad & Card viewer (read-only + PNG export + mobile sheet)
     document.getElementById('cardPlayerSelect').addEventListener('change', (e) => {
       updatePlayerCard(e.target.value);
       renderScorersFullList();
     });
     document.getElementById('scorerSearch').addEventListener('input', renderScorersFullList);
+    document.getElementById('cardSheetCloseBtn').addEventListener('click', () => closeCardSheet());
+    document.getElementById('cardSheetBackdrop').addEventListener('click', () => closeCardSheet());
+    document.getElementById('cardPrevPlayerBtn').addEventListener('click', () => stepPlayer(-1));
+    document.getElementById('cardNextPlayerBtn').addEventListener('click', () => stepPlayer(1));
+    bindCardSheetGestures();
 
     document.getElementById('downloadCardBtn').addEventListener('click', async () => {
       const raw = getSelectedPlayer();
       const player = getPlayerMerged(raw);
       const pct = analytics.totalGoals ? fmtDec((player.goals / analytics.totalGoals) * 100) : '0,0';
       try {
-        await window.CVExporter.exportPlayerCardPng(
+        const res = await window.CVExporter.exportPlayerCardPng(
           {
             name: player.name,
             goals: player.goals,
@@ -1628,7 +2044,7 @@
             totalGoals: analytics.totalGoals
           }
         );
-        showToast(`Card oficial de ${player.name} salvo em PNG!`);
+        handleExportResult(res, `Card de ${player.name}`);
       } catch (err) {
         showToast('Erro ao gerar PNG do card.');
       }
@@ -1724,6 +2140,106 @@
       renderCeremonyView();
       showToast('Envelopes lacrados novamente para a cerimônia.');
     });
+
+    // Overview mobile segmented switcher (Resumo | Evolução | Artilheiros)
+    function switchOverviewPane(pane) {
+      const ov = document.getElementById('tab-overview');
+      if (!ov) return;
+      ov.setAttribute('data-overview-pane', pane);
+      document.querySelectorAll('.overview-seg-btn').forEach((btn) => {
+        const active = btn.dataset.ovPane === pane;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (pane === 'evolution') {
+        requestAnimationFrame(() => renderEvolutionChart());
+      }
+    }
+
+    document.querySelectorAll('.overview-seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic();
+        switchOverviewPane(btn.dataset.ovPane);
+      });
+    });
+
+    // ==================== PWA: APP INSTALÁVEL DO CÓDIGO VERDE ====================
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById('pwaInstallBanner');
+    const installBtn = document.getElementById('pwaInstallBtn');
+    const installDismiss = document.getElementById('pwaInstallDismiss');
+    const iosModal = document.getElementById('iosInstallModal');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    function isInstallDismissed() {
+      try {
+        const ts = Number(localStorage.getItem('cv_pwa_dismiss_v1') || 0);
+        return ts && (Date.now() - ts) < 7 * 24 * 60 * 60 * 1000;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function maybeShowInstallBanner() {
+      if (!installBanner || isStandalone || !isMobile() || isInstallDismissed()) return;
+      if (deferredInstallPrompt || isIos) {
+        installBanner.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      maybeShowInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBanner) installBanner.classList.add('hidden');
+      showToast('App do Código Verde instalado! ⚽💚');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        haptic();
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            installBanner.classList.add('hidden');
+          }
+        } else if (iosModal) {
+          iosModal.classList.remove('hidden');
+        }
+      });
+    }
+
+    if (installDismiss) {
+      installDismiss.addEventListener('click', () => {
+        installBanner.classList.add('hidden');
+        try { localStorage.setItem('cv_pwa_dismiss_v1', String(Date.now())); } catch (e) {}
+      });
+    }
+
+    const closeIosModal = () => iosModal && iosModal.classList.add('hidden');
+    const iosCloseBtn = document.getElementById('iosInstallClose');
+    const iosOkBtn = document.getElementById('iosInstallOk');
+    if (iosCloseBtn) iosCloseBtn.addEventListener('click', closeIosModal);
+    if (iosOkBtn) iosOkBtn.addEventListener('click', closeIosModal);
+    if (iosModal) {
+      iosModal.addEventListener('click', (e) => {
+        if (e.target === iosModal) closeIosModal();
+      });
+    }
+
+    // No iPhone/iPad Safari não existe beforeinstallprompt — mostra o banner discreto com o passo a passo
+    if (isIos) maybeShowInstallBanner();
 
     // Boot default season
     await loadAndRenderSeason(seasonsRegistry.defaultSeason);

@@ -67,6 +67,65 @@
     document.body.removeChild(link);
   }
 
+  // ---------- Compartilhamento nativo (celular) ----------
+  function isTouchDevice() {
+    return window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  }
+
+  function canShareFiles() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File === 'undefined') return false;
+      const probe = new File([new Blob(['x'], { type: 'image/png' })], 'probe.png', { type: 'image/png' });
+      return navigator.canShare({ files: [probe] });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function shouldUseNativeShare() {
+    return isTouchDevice() && canShareFiles();
+  }
+
+  function canvasToFile(canvas, filename) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) return reject(new Error('toBlob falhou'));
+        resolve(new File([blob], filename, { type: 'image/png' }));
+      }, 'image/png');
+    });
+  }
+
+  async function shareFile(file, title, text) {
+    await navigator.share({ files: [file], title: title || 'Código Verde', text: text || '' });
+  }
+
+  /**
+   * Entrega o PNG: compartilha nativamente no celular (WhatsApp, Instagram, etc.)
+   * ou baixa o arquivo no computador.
+   * Retorna 'shared' | 'downloaded' | 'cancelled' | 'pending'.
+   */
+  async function deliverPng(canvas, filename, meta) {
+    meta = meta || {};
+    if (!shouldUseNativeShare()) {
+      triggerDownload(canvas, filename);
+      return 'downloaded';
+    }
+    const file = await canvasToFile(canvas, filename);
+    try {
+      await shareFile(file, meta.title, meta.text);
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'cancelled';
+      if (err && err.name === 'NotAllowedError') {
+        // O navegador exigiu um novo toque (gesto expirou enquanto a imagem era gerada).
+        window.dispatchEvent(new CustomEvent('cv:share-ready', { detail: { file, title: meta.title, text: meta.text } }));
+        return 'pending';
+      }
+      triggerDownload(canvas, filename);
+      return 'downloaded';
+    }
+  }
+
   function slugify(text) {
     return text
       .normalize('NFD')
@@ -274,7 +333,10 @@
     ctx.font = '700 24px "Chakra Petch", sans-serif';
     ctx.fillText('TEMPORADA 2026  •  CÓDIGO VERDE  •  ALÉM DOS NÚMEROS', W / 2, pad + ch - 46);
 
-    triggerDownload(canvas, `card-cv-2026-${slugify(player.name)}.png`);
+    return deliverPng(canvas, `card-cv-2026-${slugify(player.name)}.png`, {
+      title: `Card Oficial — ${player.name}`,
+      text: `Meu card oficial do Código Verde 2026 ⚽🟢`
+    });
   }
 
   /**
@@ -391,7 +453,10 @@
     ctx.font = '600 24px "Inter", sans-serif';
     ctx.fillText('35 jogos  •  18V 11E 6D  •  73 GP  •  38 GC  •  SG +35', cx, 1858);
 
-    triggerDownload(canvas, `cv-wrapped-2026-slide-${String(slideIndex + 1).padStart(2, '0')}.png`);
+    return deliverPng(canvas, `cv-wrapped-2026-slide-${String(slideIndex + 1).padStart(2, '0')}.png`, {
+      title: 'CV Wrapped 2026',
+      text: 'CV Wrapped 2026 — Código Verde 🟢⚫'
+    });
   }
 
   /**
@@ -509,12 +574,18 @@
     ctx.font = '700 24px "Chakra Petch", sans-serif';
     ctx.fillText(`CV ${options.season || 2026} — ALÉM DOS NÚMEROS  •  CÓDIGO VERDE`, W / 2, H - 106);
 
-    triggerDownload(canvas, `cv-awards-${options.season || 2026}-${slugify(awardInfo.categoryTitle)}.png`);
+    return deliverPng(canvas, `cv-awards-${options.season || 2026}-${slugify(awardInfo.categoryTitle)}.png`, {
+      title: `CV Awards — ${awardInfo.categoryTitle}`,
+      text: `🏆 ${awardInfo.categoryTitle}: ${awardInfo.winner}`
+    });
   }
 
   window.CVExporter = {
     exportPlayerCardPng,
     exportWrappedSlidePng,
-    exportAwardWinnerPng
+    exportAwardWinnerPng,
+    shouldUseNativeShare,
+    canShareFiles,
+    shareFile
   };
 })();
