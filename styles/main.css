@@ -3403,25 +3403,25 @@ body.overlay-lock {
 /* Upper Dynamic Photo Stage */
 .fut-dynamic-stage {
   position: absolute;
-  top: 9.5%;
-  left: 14%;
-  right: 14%;
-  height: 49%;
+  top: 8.5%;
+  left: 14.5%;
+  right: 14.5%;
+  height: 47%;
   z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  border-radius: 16px 16px 0 0;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 66%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 66%, transparent 100%);
+  border-radius: 18px 18px 0 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000 68%, transparent 100%);
 }
 
 .fut-dynamic-stage .fut-photo-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center top;
 }
 
 .fut-dynamic-stage .fut-placeholder {
@@ -3431,19 +3431,19 @@ body.overlay-lock {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding-bottom: 14px;
+  gap: 5px;
+  padding-bottom: 32px;
 }
 
 .fut-dynamic-stage .fut-initials {
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--cv-lime);
   background: rgba(8, 12, 9, 0.62);
@@ -3452,11 +3452,11 @@ body.overlay-lock {
 }
 
 .fut-dynamic-stage .fut-placeholder-note {
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(242, 245, 243, 0.65);
+  color: rgba(242, 245, 243, 0.62);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
@@ -3598,11 +3598,12 @@ body.overlay-lock {
 }
 
 .fut-lower-block .fut-footer-line {
-  margin-top: 7px;
-  font-size: 8px;
+  margin-top: 6px;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: rgba(242, 245, 243, 0.5);
 }
 
