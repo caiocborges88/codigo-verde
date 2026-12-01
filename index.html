@@ -14,20 +14,20 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/escudo-cv.png" />
   <meta name="theme-color" content="#080a09" />
-  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <link rel="manifest" href="manifest.webmanifest?v=3" />
   <link rel="icon" type="image/png" href="assets/escudo-cv.png" />
   <link rel="apple-touch-icon" href="assets/escudo-cv.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=2" />
+  <link rel="stylesheet" href="styles/main.css?v=3" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script src="js/data-2026.js?v=2" defer></script>
-  <script src="js/data-loader.js?v=2" defer></script>
-  <script src="js/card-exporter.js?v=2" defer></script>
-  <script src="js/awards-engine.js?v=2" defer></script>
-  <script src="js/app.js?v=2" defer></script>
+  <script src="js/data-2026.js?v=3" defer></script>
+  <script src="js/data-loader.js?v=3" defer></script>
+  <script src="js/card-exporter.js?v=3" defer></script>
+  <script src="js/awards-engine.js?v=3" defer></script>
+  <script src="js/app.js?v=3" defer></script>
 </head>
 <body>
   <!-- HEADER -->
@@ -68,13 +68,26 @@
   <main class="container main-content">
 
     <!-- ==================== TAB 1: VISÃO GERAL ==================== -->
-    <section id="tab-overview" class="tab-section" aria-label="Visão Geral da Temporada">
+    <section id="tab-overview" class="tab-section" data-overview-pane="summary" aria-label="Visão Geral da Temporada">
+      <!-- Banner discreto para instalar o App do Código Verde no celular -->
+      <div id="pwaInstallBanner" class="pwa-install-banner hidden" role="region" aria-label="Instalar aplicativo">
+        <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="pwa-install-icon" />
+        <div class="pwa-install-copy">
+          <strong>App do Código Verde</strong>
+          <span>Instale na tela inicial para abrir em tela cheia</span>
+        </div>
+        <button id="pwaInstallBtn" type="button" class="btn btn-primary btn-sm">Instalar</button>
+        <button id="pwaInstallDismiss" type="button" class="pwa-install-close" aria-label="Dispensar aviso de instalação">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
       <!-- Hero Banner -->
       <div class="hero-banner">
         <div class="hero-layout">
           <div class="hero-identity">
             <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="hero-crest" />
-            <div>
+            <div class="hero-copy">
               <p id="heroKicker" class="hero-kicker">Retrospectiva Oficial • Temporada 2026</p>
               <h1 id="heroHeading" class="hero-heading">
                 CV 2026 — <span class="accent">Além dos Números</span>
@@ -87,10 +100,12 @@
                   <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
                   </svg>
-                  Iniciar CV Wrapped
+                  <span class="lbl-full">Iniciar CV Wrapped</span>
+                  <span class="lbl-short">CV Wrapped</span>
                 </button>
                 <button id="openAwardsHeroBtn" type="button" class="btn btn-secondary">
-                  Votar no CV Awards
+                  <span class="lbl-full">Votar no CV Awards</span>
+                  <span class="lbl-short">🏆 CV Awards</span>
                 </button>
               </div>
             </div>
@@ -123,8 +138,15 @@
         <div class="rail-divider" aria-hidden="true"></div>
       </div>
 
+      <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
+      <div class="overview-seg-bar" role="tablist" aria-label="Seções da Visão Geral">
+        <button type="button" class="overview-seg-btn active" data-ov-pane="summary" role="tab" aria-selected="true">📊 Resumo</button>
+        <button type="button" class="overview-seg-btn" data-ov-pane="evolution" role="tab" aria-selected="false">📈 Evolução</button>
+        <button type="button" class="overview-seg-btn" data-ov-pane="scorers" role="tab" aria-selected="false">⚽ Artilheiros</button>
+      </div>
+
       <!-- 4 Main KPIs -->
-      <div class="kpi-grid">
+      <div class="kpi-grid" data-ov-section="summary">
         <article class="kpi-card">
           <div class="kpi-head"><span>Partidas</span></div>
           <div id="kpiMatches" class="kpi-value tabular-nums">35</div>
@@ -152,7 +174,7 @@
 
       <!-- Evolution Chart + Top 5 Scorers -->
       <div class="overview-grid">
-        <article class="surface-card">
+        <article id="overviewEvolutionCard" class="surface-card" data-ov-section="evolution">
           <div class="section-header">
             <div>
               <h2 id="evolutionTitle" class="section-title">Evolução na Temporada (Jogos #1 a #35)</h2>
@@ -168,7 +190,7 @@
           </div>
         </article>
 
-        <article class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <article id="overviewScorersCard" class="surface-card" data-ov-section="scorers" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div class="section-header">
               <h2 class="section-title">Top Artilheiros</h2>
@@ -183,14 +205,15 @@
         </article>
       </div>
 
-      <!-- Records & Resenha (dinamicamente calculados a partir dos dados da temporada) -->
-      <div>
+      <!-- Records & Resenha (carrossel horizontal no celular, grade no desktop) -->
+      <div id="recordsSection" data-ov-section="summary">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Recordes &amp; Marcas da Temporada</h2>
+            <h2 class="section-title">Recordes &amp; Marcas</h2>
             <p class="section-subtitle">Indicadores calculados automaticamente a partir da base oficial</p>
           </div>
-          <span style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
+          <span class="records-hint-desktop" style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
+          <span class="records-hint-mobile">Deslize →</span>
         </div>
         <div id="recordsGrid" class="records-grid"></div>
       </div>
@@ -625,6 +648,30 @@
     <button id="shareReadyClose" type="button" class="sheet-close-btn" aria-label="Fechar">
       <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
+  </div>
+
+  <!-- MODAL DE INSTALAÇÃO NO IPHONE / SAFARI -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-panel ios-install-panel">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="assets/escudo-cv.png" alt="" aria-hidden="true" style="width:36px;height:36px;object-fit:contain;" />
+          <div>
+            <h3 id="iosInstallTitle" class="section-title" style="font-size:17px;">Instalar App do Código Verde</h3>
+            <p class="section-subtitle" style="margin-top:2px;">Abre em tela cheia com o escudo oficial</p>
+          </div>
+        </div>
+        <button id="iosInstallClose" type="button" class="sheet-close-btn" style="display:inline-flex;" aria-label="Fechar">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <ol id="installStepsList" class="install-steps">
+        <li>Toque no ícone <strong>Compartilhar</strong> (quadrado com seta para cima) na barra do navegador.</li>
+        <li>Role as opções e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Toque em <strong>Adicionar</strong> — pronto! O app do Código Verde aparece junto dos seus aplicativos.</li>
+      </ol>
+      <button id="iosInstallOk" type="button" class="btn btn-primary" style="width:100%;">Entendi!</button>
+    </div>
   </div>
 
   <!-- TOAST -->

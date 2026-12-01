@@ -1,18 +1,28 @@
 {
-  "name": "Código Verde — Central Histórica",
-  "short_name": "CV 2026",
-  "description": "Retrospectiva Oficial do Código Verde — CV Wrapped, estatísticas, cards oficiais e CV Awards.",
+  "id": "./",
+  "name": "Código Verde — App Oficial",
+  "short_name": "Código Verde",
+  "description": "App Oficial do Código Verde — CV Wrapped, jogos, estatísticas, cards do elenco e CV Awards.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#080a09",
   "theme_color": "#080a09",
   "lang": "pt-BR",
+  "categories": ["sports", "entertainment"],
   "icons": [
+    {
+      "src": "assets/escudo-cv.png",
+      "sizes": "306x320",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "assets/escudo-cv.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
     }
   ]
 }
