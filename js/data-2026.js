@@ -52,7 +52,7 @@ window.SEASON_2026 = {
   // Elenco base inicial (os 20 artilheiros oficiais + suporte a inclusão de goleiros/linha sem gols)
   squad: [
     { id: 'davi',          name: 'Davi',          goals: 18, pos: '', games: null, assists: null, photo: null },
-    { id: 'peixinho',      name: 'Peixinho',      goals: 15, pos: '', games: null, assists: null, photo: null },
+    { id: 'peixinho',      name: 'Vini Peixinho',      goals: 15, pos: '', games: null, assists: null, photo: null },
     { id: 'costinha',      name: 'Costinha',      goals: 6,  pos: '', games: null, assists: null, photo: null },
     { id: 'caue',          name: 'Cauê',          goals: 4,  pos: '', games: null, assists: null, photo: null },
     { id: 'chico',         name: 'Chico',         goals: 4,  pos: '', games: null, assists: null, photo: null },

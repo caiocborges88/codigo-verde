@@ -1,0 +1,488 @@
+{
+  "season": 2024,
+  "clubName": "Código Verde",
+  "shortName": "CV",
+  "title": "CV 2024 — O Salto de Qualidade",
+  "kicker": "Arquivo Histórico • Temporada 2024",
+  "heroLead": "32 jogos, 15 vitórias, 64 gols marcados e um salto de 36% para 53,1% de aproveitamento. O ano em que Davi e Vini Peixinho começaram a empilhar gols pelo Código Verde.",
+  "crestPath": "assets/escudo-cv.png",
+  "ownGoals": 1,
+  "awardsWebhookUrl": "",
+  "matches": [
+    {
+      "id": 1,
+      "comp": "A definir",
+      "gf": 4,
+      "ga": 4,
+      "opp": "Formigueiro 35+",
+      "pen": null
+    },
+    {
+      "id": 2,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 2,
+      "opp": "Centenário",
+      "pen": null
+    },
+    {
+      "id": 3,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 0,
+      "opp": "União Lapa",
+      "pen": null
+    },
+    {
+      "id": 4,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 0,
+      "opp": "Punho Cerrado",
+      "pen": null
+    },
+    {
+      "id": 5,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 7,
+      "opp": "Formigueiro E",
+      "pen": null
+    },
+    {
+      "id": 6,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 1,
+      "opp": "CDC",
+      "pen": null
+    },
+    {
+      "id": 7,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Ursal",
+      "pen": null
+    },
+    {
+      "id": 8,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Punho Cerrado",
+      "pen": null
+    },
+    {
+      "id": 9,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 1,
+      "opp": "Formigueiro Veterano",
+      "pen": null
+    },
+    {
+      "id": 10,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Rayo Proletário",
+      "pen": null
+    },
+    {
+      "id": 11,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 1,
+      "opp": "Arapuca",
+      "pen": null
+    },
+    {
+      "id": 12,
+      "comp": "A definir",
+      "gf": 4,
+      "ga": 2,
+      "opp": "Proletariado Alviverde",
+      "pen": null
+    },
+    {
+      "id": 13,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 1,
+      "opp": "Autônomos",
+      "pen": null
+    },
+    {
+      "id": 14,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 5,
+      "opp": "Libertários",
+      "pen": null
+    },
+    {
+      "id": 15,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 0,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 16,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 2,
+      "opp": "Clandestinos",
+      "pen": null
+    },
+    {
+      "id": 17,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 1,
+      "opp": "TAP",
+      "pen": null
+    },
+    {
+      "id": 18,
+      "comp": "A definir",
+      "gf": 4,
+      "ga": 1,
+      "opp": "Libertários",
+      "pen": null
+    },
+    {
+      "id": 19,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 2,
+      "opp": "Rayo Proletário",
+      "pen": null
+    },
+    {
+      "id": 20,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Intocáveis",
+      "pen": null
+    },
+    {
+      "id": 21,
+      "comp": "A definir",
+      "gf": 2,
+      "ga": 6,
+      "opp": "Garguelados",
+      "pen": null
+    },
+    {
+      "id": 22,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 3,
+      "opp": "TAP",
+      "pen": null
+    },
+    {
+      "id": 23,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Punho Cerrado",
+      "pen": null
+    },
+    {
+      "id": 24,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 5,
+      "opp": "Kaenas",
+      "pen": null
+    },
+    {
+      "id": 25,
+      "comp": "A definir",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Catadão",
+      "pen": null
+    },
+    {
+      "id": 26,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Ponto de Encontro",
+      "pen": null
+    },
+    {
+      "id": 27,
+      "comp": "A definir",
+      "gf": 2,
+      "ga": 1,
+      "opp": "Futantã",
+      "pen": null
+    },
+    {
+      "id": 28,
+      "comp": "A definir",
+      "gf": 4,
+      "ga": 0,
+      "opp": "Clandestinos",
+      "pen": null
+    },
+    {
+      "id": 29,
+      "comp": "A definir",
+      "gf": 0,
+      "ga": 3,
+      "opp": "Rayo Proletário",
+      "pen": null
+    },
+    {
+      "id": 30,
+      "comp": "A definir",
+      "gf": 3,
+      "ga": 2,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 31,
+      "comp": "A definir",
+      "gf": 4,
+      "ga": 2,
+      "opp": "TAP",
+      "pen": null
+    },
+    {
+      "id": 32,
+      "comp": "A definir",
+      "gf": 2,
+      "ga": 4,
+      "opp": "Proletariado Alviverde",
+      "pen": null
+    }
+  ],
+  "squad": [
+    {
+      "id": "davi",
+      "name": "Davi",
+      "goals": 12,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "vini-peixinho",
+      "name": "Vini Peixinho",
+      "goals": 9,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "costinha",
+      "name": "Costinha",
+      "goals": 8,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "diogenes",
+      "name": "Diógenes",
+      "goals": 8,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "jovaine",
+      "name": "Jovaine",
+      "goals": 4,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus",
+      "goals": 3,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "danilo",
+      "name": "Danilo",
+      "goals": 3,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "guarnieri",
+      "name": "Guarnieri",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "renato",
+      "name": "Renato",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "nicolau",
+      "name": "Nicolau",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "wilton",
+      "name": "Wilton",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "kaio",
+      "name": "Kaio",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "fallara",
+      "name": "Fallara",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "borges",
+      "name": "Borges",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "juninho",
+      "name": "Juninho",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "anderson",
+      "name": "Anderson",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "bocalini",
+      "name": "Bocalini",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "inacio",
+      "name": "Inácio",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    }
+  ],
+  "awardsCategories": [
+    {
+      "id": "craque",
+      "title": "Bola de Ouro",
+      "desc": "Melhor jogador do Código Verde em 2024"
+    },
+    {
+      "id": "artilheiro",
+      "title": "Chuteira de Ouro",
+      "desc": "Artilheiro da temporada (definido em campo)",
+      "lockedWinner": "Davi (12 gols)"
+    },
+    {
+      "id": "goleiro",
+      "title": "Muralha Verde",
+      "desc": "Melhor goleiro da temporada 2024"
+    },
+    {
+      "id": "defensor",
+      "title": "Xerife da Zaga",
+      "desc": "Melhor zagueiro / defensor do ano"
+    },
+    {
+      "id": "motorzinho",
+      "title": "Motorzinho do Time",
+      "desc": "Quem correu os 90 minutos sem parar"
+    },
+    {
+      "id": "revelacao",
+      "title": "Revelação / Evolução",
+      "desc": "Maior evolução individual em 2024"
+    },
+    {
+      "id": "golaco",
+      "title": "Prêmio Puskás CV",
+      "desc": "Autor do gol mais bonito do ano"
+    },
+    {
+      "id": "jogo_ano",
+      "title": "Jogo do Ano",
+      "desc": "A partida mais épica de 2024",
+      "freeTextPlaceholder": "Ex: Vitória marcante do ano"
+    },
+    {
+      "id": "resenha",
+      "title": "Rei da Resenha",
+      "desc": "MVP absoluto do pós-jogo e do grupo no WhatsApp"
+    },
+    {
+      "id": "bagre",
+      "title": "Bagre de Ouro",
+      "desc": "Categoria zoeira opcional — quem perdeu o gol mais feito do ano",
+      "humorous": true
+    }
+  ]
+}

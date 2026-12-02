@@ -3,24 +3,29 @@
  * Permite instalar o site como app nativo no Android/iOS e mantém
  * os dados sempre atualizados (network-first para páginas/API, cache-first para assets).
  */
-const CACHE_NAME = 'cv-2026-v4';
+const CACHE_NAME = 'cv-2026-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest?v=4',
-  './styles/main.css?v=4',
-  './js/data-2026.js?v=4',
-  './js/data-loader.js?v=4',
-  './js/card-exporter.js?v=4',
-  './js/awards-engine.js?v=4',
-  './js/app.js?v=4',
+  './manifest.webmanifest?v=6',
+  './styles/main.css?v=6',
+  './js/data-2026.js?v=6',
+  './js/data-loader.js?v=6',
+  './js/card-exporter.js?v=6',
+  './js/awards-engine.js?v=6',
+  './js/app.js?v=6',
   './assets/escudo-cv.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './assets/cards/base.webp',
   './assets/cards/motm.webp',
   './assets/cards/tots.webp',
   './assets/cards/icon.webp',
   './data/seasons.json',
-  './data/2026.json'
+  './data/2026.json',
+  './data/2025.json',
+  './data/2024.json',
+  './data/2023.json'
 ];
 
 self.addEventListener('install', (event) => {

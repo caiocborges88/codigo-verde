@@ -308,6 +308,7 @@
     populateCompFilter();
     renderCompetitionsTable();
     renderMatchesList();
+    renderRachoesSection();
     populatePlayerSelect();
     renderScorersFullList();
     renderSpecialCardsShowcase();
@@ -1273,6 +1274,51 @@
         if (card) openSpecialCard(card);
       });
     });
+  }
+
+  function renderRachoesSection() {
+    const sec = document.getElementById('rachoesSection');
+    if (!sec) return;
+    const r = currentSeason.rachoes;
+    if (!r || !Array.isArray(r.matches) || !r.matches.length) {
+      sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+    document.getElementById('rachoesTitle').textContent = r.title || `Rachões do Código Verde ${currentSeason.season}`;
+    document.getElementById('rachoesSubtitle').textContent = r.subtitle || 'Contabilizados separadamente dos jogos oficiais';
+    document.getElementById('rachoesCountBadge').textContent = `${r.matches.length} ${r.matches.length === 1 ? 'Rachão' : 'Rachões'}`;
+
+    document.getElementById('rachoesMatchesList').innerHTML = r.matches.map((m) => `
+      <article class="match-card">
+        <div style="min-width:0;">
+          <div class="match-meta">
+            <span class="comp-pill">${m.label || 'Rachão #' + m.id}</span>
+            <span style="color:var(--text-muted)">Interno</span>
+          </div>
+          <div class="match-scoreline">
+            ${m.teamA || 'Preto'} <span class="score tabular-nums">${m.scoreA} x ${m.scoreB}</span> ${m.teamB || 'Branco'}
+          </div>
+        </div>
+        <span class="comp-pill" style="font-weight:800;color:var(--cv-lime);">Rachão</span>
+      </article>
+    `).join('');
+
+    const scWrap = document.getElementById('rachoesScorersWrap');
+    if (Array.isArray(r.scorers) && r.scorers.length) {
+      const totalG = r.scorers.reduce((acc, s) => acc + (Number(s.goals) || 0), 0);
+      scWrap.innerHTML = `
+        <div class="rachoes-scorers-head">
+          <strong>Artilharia dos Rachões</strong>
+          <span class="tabular-nums">${totalG} gols • ${r.scorers.length} jogadores</span>
+        </div>
+        <div class="rachoes-scorers-pills">
+          ${r.scorers.map((s) => `<span class="rachao-scorer-pill tabular-nums">${s.name} <strong>${s.goals}</strong></span>`).join('')}
+        </div>
+      `;
+    } else {
+      scWrap.innerHTML = '';
+    }
   }
 
   // ==================== TAB 4: ARTILHARIA & CARDS ====================

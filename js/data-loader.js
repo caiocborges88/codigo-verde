@@ -237,9 +237,19 @@
       try {
         const remote = await fetchJsonWithTimeout(buildSheetsEndpoint(sheetsUrl, { action: 'seasons' }), 6500);
         if (remote && Array.isArray(remote.seasons) && remote.seasons.length) {
+          // Mescla temporadas locais (ex.: arquivo histórico 2023-2025) com as da Planilha Google
+          const byYear = new Map();
+          (localRegistry.seasons || []).forEach((s) => byYear.set(Number(s.year), s));
+          remote.seasons.forEach((s) => {
+            const yr = Number(s.year);
+            const prev = byYear.get(yr) || {};
+            byYear.set(yr, { ...prev, ...s, year: yr, file: prev.file || `data/${yr}.json` });
+          });
+          const mergedSeasons = Array.from(byYear.values()).sort((a, b) => b.year - a.year);
           return {
             ...localRegistry,
             ...remote,
+            seasons: mergedSeasons,
             sheetsApiUrl: sheetsUrl,
             _registrySource: 'google-sheets'
           };
@@ -257,11 +267,11 @@
     const cacheKey = `cv_sheets_cache_${year}_v1`;
     const sheetsUrl = getActiveSheetsUrl(registry);
 
-    // 1. Tenta buscar ao vivo na Planilha Privada (Google Apps Script) se configurada
+    // 1. Tenta buscar ao vivo na Planilha Privada (Google Apps Script) se configurada e se tiver jogos daquele ano
     if (sheetsUrl) {
       try {
         const live = await fetchJsonWithTimeout(buildSheetsEndpoint(sheetsUrl, { season: year }), 7000);
-        if (live && !live.error && Array.isArray(live.matches)) {
+        if (live && !live.error && Array.isArray(live.matches) && live.matches.length > 0) {
           live.squad = (live.squad || []).map((p) => ({
             ...p,
             photo: p.photo ? normalizeDrivePhotoUrl(p.photo) : null

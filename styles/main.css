@@ -3697,3 +3697,48 @@ body.overlay-lock {
   .card-panel .fut-lower-block .fut-name { font-size: 19px; }
   .card-panel .fut-lower-block .fut-stat-val { font-size: 13px; }
 }
+
+/* ---------- Rachões internos (separados dos jogos oficiais) ---------- */
+.rachoes-scorers-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.rachoes-scorers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.rachoes-scorers-head span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rachoes-scorers-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rachao-scorer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rachao-scorer-pill strong {
+  color: var(--cv-lime);
+  font-family: var(--font-display);
+}
