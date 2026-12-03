@@ -1,0 +1,20 @@
+{
+  "name": "Código Verde — Painel Admin",
+  "short_name": "CV Admin",
+  "description": "Aplicativo oficial da comissão técnica do Código Verde — Súmula ao vivo, elenco, jogos e CV Awards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080a09",
+  "theme_color": "#080a09",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "../assets/escudo-cv.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
