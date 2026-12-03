@@ -1,0 +1,11 @@
+﻿season,id,title,desc,lockedWinner,humorous,freeTextPlaceholder
+2026,chuteira,Chuteira de Ouro,Artilheiro da temporada (definido em campo),Davi (18 gols),FALSE,
+2026,bola,Bola de Ouro,Melhor jogador do Código Verde em 2026,,FALSE,
+2026,muralha,Muralha Verde,Melhor goleiro (13 jogos sem sofrer gol!),,FALSE,
+2026,xerife,Xerife do Ano,Melhor defensor da temporada,,FALSE,
+2026,motorzinho,Motorzinho,Melhor meio-campista / pulmão do time,,FALSE,
+2026,revelacao,Revelação do Ano,Jogador que mais cresceu ou surpreendeu,,FALSE,
+2026,espirito,Espírito Código Verde,"Companheirismo, raça e dedicação ao grupo",,FALSE,
+2026,gol,Gol do Ano,Qual pintura merece o Puskás do CV?,,FALSE,Descreva o autor e o jogo (ex: Davi vs Rayo)
+2026,resenha,Craque da Resenha,A alma do pós-jogo e do grupo no WhatsApp,,FALSE,
+2026,bagre,Bagre de Ouro,Premiação humorística (com muito respeito),,TRUE,

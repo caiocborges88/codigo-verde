@@ -1,17 +1,16 @@
 {
-  "name": "Código Verde — Painel Admin",
-  "short_name": "CV Admin",
-  "description": "Aplicativo oficial da comissão técnica do Código Verde — Súmula ao vivo, elenco, jogos e CV Awards.",
-  "start_url": "./",
+  "name": "Código Verde — Central Histórica",
+  "short_name": "Código Verde",
+  "description": "App Oficial do Código Verde — Retrospectiva, CV Wrapped, estatísticas, cards oficiais e CV Awards.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#080a09",
   "theme_color": "#080a09",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "../assets/escudo-cv.png",
+      "src": "assets/escudo-cv.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

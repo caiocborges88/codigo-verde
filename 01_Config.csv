@@ -1,0 +1,9 @@
+﻿chave,valor,descricao
+clubName,Código Verde,Nome oficial do time
+shortName,CV,Sigla exibida nos placares
+defaultSeason,2026,Temporada padrão aberta no site
+title,CV 2026 — Além dos Números,Título principal da retrospectiva
+kicker,Retrospectiva Oficial • Temporada 2026,Subtítulo acima do título
+heroLead,"35 partidas, 73 gols e uma identidade nos trilhos. O balanço completo da temporada do Código Verde — rigor de clube profissional com a resenha de quem joga junto o ano inteiro.",Texto de apresentação no topo
+crestPath,assets/escudo-cv.png,Caminho do escudo no site
+ownGoals,2,Gols contra dos adversários
