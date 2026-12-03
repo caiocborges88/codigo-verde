@@ -160,7 +160,20 @@
     if (json && (json.ok === false || json.error)) {
       throw new Error(json.error || json.message || 'Erro retornado pela API.');
     }
+    if (adminAction !== 'login' && adminAction !== 'state' && window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'cv-admin-changed' }, window.location.origin); } catch (e) {}
+    }
     return json;
+  }
+
+  function returnToPublicApp() {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'cv-close-admin' }, window.location.origin);
+        return;
+      } catch (e) {}
+    }
+    window.location.href = '../index.html';
   }
 
   function saveStateCache(data) {
@@ -1853,11 +1866,11 @@
 
     root.innerHTML = `
       <div class="card card-accent">
-        <h2 class="card-title">📲 Instalar como Aplicativo</h2>
-        <p class="card-desc">Adicione o <strong>CV Admin</strong> na tela inicial do celular para abrir em tela cheia com o escudo do time e anotar jogos mesmo offline.</p>
+        <h2 class="card-title">📱 App Único — Código Verde</h2>
+        <p class="card-desc">O <strong>Modo ADM</strong> faz parte do aplicativo oficial do Código Verde (protegido por PIN). Os jogadores instalam o app normalmente sem acesso às edições.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="installPwaBtn" class="btn btn-primary btn-sm">Instalar App no Celular</button>
-          <a href="../index.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">🌐 Abrir Site Oficial</a>
+          <button type="button" id="backAppFromCfgBtn" class="btn btn-primary btn-sm">← Voltar ao App do Time</button>
+          <button type="button" id="installPwaBtn" class="btn btn-secondary btn-sm">Dica de Instalação</button>
         </div>
       </div>
 
@@ -1892,6 +1905,7 @@
       </div>
     `;
 
+    root.querySelector('#backAppFromCfgBtn').addEventListener('click', returnToPublicApp);
     root.querySelector('#installPwaBtn').addEventListener('click', async () => {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
@@ -2083,6 +2097,10 @@
     });
 
     // Topbar actions
+    const pinBackBtn = document.getElementById('pinBackToAppBtn');
+    if (pinBackBtn) pinBackBtn.addEventListener('click', returnToPublicApp);
+    const topBackBtn = document.getElementById('backToPublicAppBtn');
+    if (topBackBtn) topBackBtn.addEventListener('click', returnToPublicApp);
     document.getElementById('refreshBtn').addEventListener('click', () => refreshState());
     document.getElementById('seasonSelect').addEventListener('change', (e) => refreshState(Number(e.target.value)));
     document.getElementById('syncPendingBtn').addEventListener('click', syncPendingMatches);
@@ -2108,9 +2126,6 @@
   }
 
   async function init() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
     await resolveApiUrlFromSite();
     bindGlobalEvents();
     renderPinDots();

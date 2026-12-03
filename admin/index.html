@@ -7,8 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CV Admin" />
-  <title>Código Verde — Admin App</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Código Verde — Modo ADM</title>
   <link rel="icon" type="image/png" href="../assets/escudo-cv.png" />
   <link rel="apple-touch-icon" href="../assets/escudo-cv.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,6 +48,9 @@
       </div>
 
       <button type="button" id="pinManualToggle" class="pin-alt-link">Digitar PIN manualmente / Configurar API</button>
+      <div style="margin-top:8px;">
+        <button type="button" id="pinBackToAppBtn" class="btn btn-ghost btn-sm">← Voltar ao App do Time</button>
+      </div>
 
       <form id="pinManualForm" class="hidden" style="margin-top:12px;text-align:left;">
         <div class="field">
@@ -68,6 +70,11 @@
   <div id="appShell" class="app-shell hidden">
     <header class="topbar">
       <div class="topbar-brand">
+        <button id="backToPublicAppBtn" type="button" class="icon-btn" title="Voltar ao App do Time" aria-label="Voltar ao App do Time">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
         <img src="../assets/escudo-cv.png" alt="CV" class="topbar-crest" />
         <div style="min-width:0;">
           <div class="topbar-title">CV ADMIN</div>
