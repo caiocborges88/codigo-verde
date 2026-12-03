@@ -1,34 +1,20 @@
 {
-  "id": "./",
-  "name": "Código Verde — App Oficial",
-  "short_name": "Código Verde",
-  "description": "App Oficial do Código Verde — CV Wrapped, jogos, estatísticas, cards do elenco e CV Awards.",
-  "start_url": "./index.html",
+  "name": "Código Verde — Painel Admin",
+  "short_name": "CV Admin",
+  "description": "Aplicativo oficial da comissão técnica do Código Verde — Súmula ao vivo, elenco, jogos e CV Awards.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
   "background_color": "#080a09",
   "theme_color": "#080a09",
   "lang": "pt-BR",
-  "categories": ["sports", "entertainment"],
   "icons": [
     {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icon-512.png",
+      "src": "../assets/escudo-cv.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }

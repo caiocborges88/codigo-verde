@@ -1,87 +1,46 @@
-/**
- * Código Verde — Service Worker (PWA)
- * Permite instalar o site como app nativo no Android/iOS e mantém
- * os dados sempre atualizados (network-first para páginas/API, cache-first para assets).
- */
-const CACHE_NAME = 'cv-2026-v8';
-const CORE_ASSETS = [
+const CACHE_NAME = 'cv-admin-pwa-v1';
+const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=7',
-  './styles/main.css?v=7',
-  './js/data-2026.js?v=7',
-  './js/data-loader.js?v=7',
-  './js/card-exporter.js?v=7',
-  './js/awards-engine.js?v=7',
-  './js/app.js?v=8',
-  './assets/escudo-cv.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/cards/base.webp',
-  './assets/cards/motm.webp',
-  './assets/cards/tots.webp',
-  './assets/cards/icon.webp',
-  './data/seasons.json',
-  './data/2026.json',
-  './data/2025.json',
-  './data/2024.json',
-  './data/2023.json'
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  '../assets/escudo-cv.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  // Nunca intercepta chamadas ao Google Apps Script / planilhas externas
-  if (url.origin !== self.location.origin) return;
-
-  // Navegação e JSON: sempre tenta rede primeiro para pegar atualizações imediatamente
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.json')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
-    );
+  const url = new URL(event.request.url);
+  // Nunca faz cache de chamadas à API do Google Apps Script ou POSTs
+  if (event.request.method !== 'GET' || url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
     return;
   }
 
-  // CSS / JS / imagens locais: cache rápido com atualização em segundo plano (stale-while-revalidate)
+  // Network-first para HTML/JS/CSS, caindo pro cache se estiver offline no campo
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && url.origin === self.location.origin) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });
