@@ -3742,3 +3742,13 @@ body.overlay-lock {
   color: var(--cv-lime);
   font-family: var(--font-display);
 }
+
+/* Per-season breakdown line in Global All-Time scorers list */
+.scorer-seasons-line {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: -1px 0 6px 31px;
+}
+.scorer-seasons-line strong {
+  color: var(--text-secondary);
+}

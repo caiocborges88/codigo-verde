@@ -264,15 +264,23 @@
 
   function populateSeasonSelector() {
     const seasonSel = document.getElementById('seasonSelector');
-    const activeYear = currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason;
-    seasonSel.innerHTML = seasonsRegistry.seasons
-      .map((s) => `<option value="${s.year}" ${Number(s.year) === Number(activeYear) ? 'selected' : ''}>${s.year}</option>`)
+    const activeVal = currentSeason ? String(currentSeason.season) : String(seasonsRegistry.defaultSeason);
+    const hasMulti = (seasonsRegistry.seasons || []).length > 1;
+    const allOpt = hasMulti
+      ? `<option value="ALL" ${activeVal === 'ALL' ? 'selected' : ''}>Geral</option>`
+      : '';
+    seasonSel.innerHTML = allOpt + seasonsRegistry.seasons
+      .map((s) => `<option value="${s.year}" ${String(s.year) === activeVal ? 'selected' : ''}>${s.year}</option>`)
       .join('');
   }
 
   async function loadAndRenderSeason(year) {
-    const entry = seasonsRegistry.seasons.find((s) => Number(s.year) === Number(year)) || seasonsRegistry.seasons[0];
-    currentSeason = await Loader.loadSeasonData(entry, seasonsRegistry);
+    if (String(year) === 'ALL') {
+      currentSeason = await Loader.loadAllTimeSeasonData(seasonsRegistry);
+    } else {
+      const entry = seasonsRegistry.seasons.find((s) => Number(s.year) === Number(year)) || seasonsRegistry.seasons[0];
+      currentSeason = await Loader.loadSeasonData(entry, seasonsRegistry);
+    }
 
     votesState = loadJson(storageKey('votes', currentSeason.season), loadJson('cv2026_awards_votes', { voterName: '', includeBagre: true, picks: {} }));
     tallyState = loadJson(storageKey('tally', currentSeason.season), { rawText: '', result: null });
@@ -322,17 +330,20 @@
   }
 
   function renderSeasonShell() {
-    const yr = currentSeason.season;
+    const isAll = Boolean(currentSeason.isAllTime);
+    const yr = isAll ? currentSeason.seasonRange : currentSeason.season;
     const o = analytics.overall;
     const compsCount = analytics.competitions.length;
 
     document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
-    document.getElementById('brandSeasonSub').textContent = `Season Review ${yr}`;
+    document.getElementById('brandSeasonSub').textContent = isAll ? `Histórico ${yr}` : `Season Review ${yr}`;
     document.getElementById('heroKicker').textContent = currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`;
-    document.getElementById('heroHeading').innerHTML = `CV ${yr} — <span class="accent">Além dos Números</span>`;
+    document.getElementById('heroHeading').innerHTML = isAll
+      ? `CV <span class="accent">Geral (${yr})</span>`
+      : `CV ${yr} — <span class="accent">Além dos Números</span>`;
     document.getElementById('heroLead').textContent = currentSeason.heroLead || `${o.j} partidas, ${o.gp} gols e uma identidade nos trilhos.`;
 
-    document.getElementById('campaignBoxLabel').textContent = `Campanha ${yr}`;
+    document.getElementById('campaignBoxLabel').textContent = isAll ? `Campanha Geral ${yr}` : `Campanha ${yr}`;
     document.getElementById('heroWins').textContent = o.v;
     document.getElementById('heroDraws').textContent = o.e;
     document.getElementById('heroLosses').textContent = o.d;
@@ -345,28 +356,34 @@
     document.getElementById('heroPointsText').textContent = `${o.pts} de ${o.maxPts} pontos disputados`;
 
     document.getElementById('kpiMatches').textContent = o.j;
-    document.getElementById('kpiMatchesNote').textContent = `Em ${compsCount} frentes diferentes`;
+    document.getElementById('kpiMatchesNote').textContent = isAll
+      ? `Em ${compsCount} temporadas oficiais`
+      : `Em ${compsCount} frentes diferentes`;
     document.getElementById('kpiAprov').textContent = `${fmtDec(o.aprov)}%`;
-    document.getElementById('kpiAprovNote').textContent = `${fmtDec(analytics.secondHalf.aprov)}% na 2ª metade do ano`;
+    document.getElementById('kpiAprovNote').textContent = isAll
+      ? `${fmtDec(analytics.secondHalf.aprov)}% na 2ª metade da história`
+      : `${fmtDec(analytics.secondHalf.aprov)}% na 2ª metade do ano`;
     document.getElementById('kpiGoals').textContent = o.gp;
     document.getElementById('kpiGoalsNote').textContent = `Média de ${fmtDec(o.avgGF, 2)} por partida`;
     document.getElementById('kpiGoalDiff').textContent = o.sg >= 0 ? `+${o.sg}` : String(o.sg);
     document.getElementById('kpiGoalDiffNote').textContent = `${o.gc} sofridos • ${o.cleanSheets} jogos sem vazar`;
 
-    document.getElementById('evolutionTitle').textContent = `Evolução na Temporada (Jogos #1 a #${o.j})`;
+    document.getElementById('evolutionTitle').textContent = isAll
+      ? `Evolução Histórica (Jogos #1 a #${o.j})`
+      : `Evolução na Temporada (Jogos #1 a #${o.j})`;
     document.getElementById('half1Badge').innerHTML = `1ª metade: <strong style="color:var(--text-primary)">${fmtDec(analytics.firstHalf.aprov)}%</strong>`;
     document.getElementById('half2Badge').textContent = `2ª metade: ${fmtDec(analytics.secondHalf.aprov)}%`;
 
     document.getElementById('duoNames').textContent = `Dupla ${analytics.topDuo.names}`;
     document.getElementById('duoStats').textContent = `${analytics.topDuo.goals} gols (${fmtDec(analytics.topDuo.pct)}% do time)`;
 
-    document.getElementById('wrappedHeading').textContent = `CV Wrapped ${yr}`;
+    document.getElementById('wrappedHeading').textContent = isAll ? `CV Wrapped Histórico (${yr})` : `CV Wrapped ${yr}`;
     const coverTitle = document.getElementById('wrappedCoverTitle');
-    if (coverTitle) coverTitle.innerHTML = `CV Wrapped <span class="accent">${yr}</span>`;
-    document.getElementById('squadHeading').textContent = `Artilharia & Elenco ${yr}`;
+    if (coverTitle) coverTitle.innerHTML = isAll ? `CV Histórico <span class="accent">${yr}</span>` : `CV Wrapped <span class="accent">${yr}</span>`;
+    document.getElementById('squadHeading').textContent = isAll ? `Artilharia Global (${yr})` : `Artilharia & Elenco ${yr}`;
     const ownG = currentSeason.ownGoals || 0;
     document.getElementById('squadSubtitle').textContent = `${analytics.scorers.length} goleadores confirmados${ownG ? ` (+ ${ownG} gols contra)` : ''} — toque em um jogador para ver o card oficial`;
-    document.getElementById('cardFooterLine').textContent = `Temporada ${yr} • ${currentSeason.clubName}`;
+    document.getElementById('cardFooterLine').textContent = isAll ? `Histórico ${yr} • ${currentSeason.clubName}` : `Temporada ${yr} • ${currentSeason.clubName}`;
     document.getElementById('awardsHeading').textContent = `${currentSeason.clubName} Awards ${yr}`;
 
     if (analytics.bestComp) {
@@ -375,7 +392,7 @@
       document.getElementById('bestCompBadge').textContent = `${bc.comp}: ${invTag}(${fmtDec(bc.aprov)}%)`;
     }
 
-    document.getElementById('footerBrandText').innerHTML = `<strong style="color:var(--text-primary)">${currentSeason.clubName}</strong> • Central Histórica • Temporada ${yr}`;
+    document.getElementById('footerBrandText').innerHTML = `<strong style="color:var(--text-primary)">${currentSeason.clubName}</strong> • Central Histórica • ${isAll ? `Geral ${yr}` : `Temporada ${yr}`}`;
     document.getElementById('footerStatsLine').textContent = `${o.j} jogos • ${o.v}V ${o.e}E ${o.d}D • ${o.gp} GP • ${o.gc} GC • ${o.sg >= 0 ? '+' + o.sg : o.sg} SG`;
   }
 
@@ -1242,6 +1259,9 @@
 
     listEl.innerHTML = filtered.map((m) => {
       const r = Loader.matchResult(m);
+      const noteTag = m.note
+        ? `<span class="pen-pill" style="color:#f7d66d;border-color:rgba(245,200,66,0.45);background:rgba(245,200,66,0.12);">🏆 ${m.note}</span>`
+        : '';
       const penTag = m.pen
         ? `<span class="pen-pill ${m.pen.cv > m.pen.opp ? 'win' : 'loss'}">pên. ${m.pen.cv}x${m.pen.opp}</span>`
         : '';
@@ -1255,6 +1275,7 @@
             <div class="match-meta">
               <span class="tabular-nums">#${String(m.id).padStart(2, '0')}</span>
               <span class="comp-pill">${m.comp}</span>
+              ${noteTag}
               ${penTag}
               ${motmTag}
             </div>
@@ -1345,6 +1366,10 @@
       const barW = s.goals > 0 ? Math.max(6, Math.round((s.goals / maxG) * 100)) : 0;
       const posBadge = merged.pos ? `<span class="comp-pill" style="margin-left:6px;font-size:10px;">${merged.pos}</span>` : '';
 
+      const seasonBreakdown = currentSeason.isAllTime && s.bySeason && Object.keys(s.bySeason).length
+        ? `<div class="scorer-seasons-line tabular-nums">${Object.entries(s.bySeason).sort((a, b) => Number(a[0]) - Number(b[0])).map(([y, g]) => `${y}: <strong>${g}</strong>`).join(' · ')}</div>`
+        : '';
+
       return `
         <button type="button" data-select-player="${s.name}" class="scorer-btn ${selectedName === s.name ? 'selected' : ''}">
           <div class="scorer-row-top">
@@ -1357,6 +1382,7 @@
               ${s.goals > 0 ? `<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">(${pct}%)</span>` : ''}
             </div>
           </div>
+          ${seasonBreakdown}
           <div class="progress-track">
             <div class="progress-fill ${scorerIdx === 0 ? 'lead' : ''}" style="width:${barW}%"></div>
           </div>
@@ -1475,10 +1501,10 @@
   }
 
   function buildPlayerSubtitle(player, pct) {
-    const yr = currentSeason.season;
-    if (analytics.scorers[0] && player.name === analytics.scorers[0].name) return `Artilheiro ${yr} • ${pct}% dos gols`;
+    const yr = currentSeason.isAllTime ? currentSeason.seasonRange : currentSeason.season;
+    if (analytics.scorers[0] && player.name === analytics.scorers[0].name) return `${currentSeason.isAllTime ? 'Maior Artilheiro' : 'Artilheiro ' + yr} • ${pct}% dos gols`;
     if (analytics.scorers[1] && player.name === analytics.scorers[1].name) return `Vice-artilheiro • ${pct}% dos gols`;
-    if (player.goals > 0) return `Elenco ${yr} • ${player.goals} ${player.goals === 1 ? 'gol' : 'gols'}`;
+    if (player.goals > 0) return `${currentSeason.isAllTime ? 'Histórico ' + yr : 'Elenco ' + yr} • ${player.goals} ${player.goals === 1 ? 'gol' : 'gols'}`;
     return `Elenco Oficial ${yr}`;
   }
 
@@ -1504,14 +1530,14 @@
   }
 
   function getPlayerEditions(player) {
-    const yr = currentSeason.season;
+    const yr = currentSeason.isAllTime ? currentSeason.seasonRange : currentSeason.season;
     const pct = analytics.totalGoals ? fmtDec((player.goals / analytics.totalGoals) * 100) : '0,0';
     const baseEdition = {
       id: 'base',
       rarity: 'base',
       ovr: computePlayerOvr(player),
-      pill: `BASE ${yr}`,
-      tabLabel: `🟢 Base ${yr}`,
+      pill: currentSeason.isAllTime ? `HISTÓRICO ${yr}` : `BASE ${yr}`,
+      tabLabel: currentSeason.isAllTime ? `🟢 Geral ${yr}` : `🟢 Base ${yr}`,
       subtitle: buildPlayerSubtitle(player, pct),
       photoSrc: player.photoSrc,
       matchId: null
@@ -2140,12 +2166,11 @@
     seasonsRegistry = await Loader.loadSeasonsRegistry();
 
     const seasonSel = document.getElementById('seasonSelector');
-    seasonSel.innerHTML = seasonsRegistry.seasons
-      .map((s) => `<option value="${s.year}" ${s.year === seasonsRegistry.defaultSeason ? 'selected' : ''}>${s.year}</option>`)
-      .join('');
+    populateSeasonSelector();
     seasonSel.addEventListener('change', (e) => {
-      loadAndRenderSeason(Number(e.target.value));
-      showToast(`Temporada ${e.target.value} carregada.`);
+      const val = e.target.value;
+      loadAndRenderSeason(val === 'ALL' ? 'ALL' : Number(val));
+      showToast(val === 'ALL' ? 'Contabilidade Global carregada! 🏆' : `Temporada ${val} carregada.`);
     });
 
     // Tabs & nav

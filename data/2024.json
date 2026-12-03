@@ -11,7 +11,7 @@
   "matches": [
     {
       "id": 1,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 4,
       "ga": 4,
       "opp": "Formigueiro 35+",
@@ -19,7 +19,7 @@
     },
     {
       "id": 2,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 3,
       "ga": 2,
       "opp": "Centenário",
@@ -27,7 +27,7 @@
     },
     {
       "id": 3,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 3,
       "ga": 0,
       "opp": "União Lapa",
@@ -35,7 +35,7 @@
     },
     {
       "id": 4,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 1,
       "ga": 0,
       "opp": "Punho Cerrado",
@@ -43,7 +43,7 @@
     },
     {
       "id": 5,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 1,
       "ga": 7,
       "opp": "Formigueiro E",
@@ -51,7 +51,7 @@
     },
     {
       "id": 6,
-      "comp": "A definir",
+      "comp": "Liega",
       "gf": 0,
       "ga": 1,
       "opp": "CDC",
@@ -59,7 +59,7 @@
     },
     {
       "id": 7,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 1,
       "ga": 1,
       "opp": "Ursal",
@@ -67,7 +67,7 @@
     },
     {
       "id": 8,
-      "comp": "A definir",
+      "comp": "Copa Coruja",
       "gf": 1,
       "ga": 1,
       "opp": "Punho Cerrado",
@@ -75,7 +75,7 @@
     },
     {
       "id": 9,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 0,
       "ga": 1,
       "opp": "Formigueiro Veterano",
@@ -83,7 +83,7 @@
     },
     {
       "id": 10,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 3,
       "ga": 1,
       "opp": "Rayo Proletário",
@@ -91,7 +91,7 @@
     },
     {
       "id": 11,
-      "comp": "A definir",
+      "comp": "Liega",
       "gf": 0,
       "ga": 1,
       "opp": "Arapuca",
@@ -99,7 +99,7 @@
     },
     {
       "id": 12,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 4,
       "ga": 2,
       "opp": "Proletariado Alviverde",
@@ -107,7 +107,7 @@
     },
     {
       "id": 13,
-      "comp": "A definir",
+      "comp": "Liega",
       "gf": 0,
       "ga": 1,
       "opp": "Autônomos",
@@ -115,7 +115,7 @@
     },
     {
       "id": 14,
-      "comp": "A definir",
+      "comp": "Festival Aniversário Libertários",
       "gf": 1,
       "ga": 5,
       "opp": "Libertários",
@@ -123,7 +123,7 @@
     },
     {
       "id": 15,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 3,
       "ga": 0,
       "opp": "Havana",
@@ -131,7 +131,7 @@
     },
     {
       "id": 16,
-      "comp": "A definir",
+      "comp": "Liega",
       "gf": 0,
       "ga": 2,
       "opp": "Clandestinos",
@@ -139,7 +139,7 @@
     },
     {
       "id": 17,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 3,
       "ga": 1,
       "opp": "TAP",
@@ -147,7 +147,7 @@
     },
     {
       "id": 18,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 4,
       "ga": 1,
       "opp": "Libertários",
@@ -155,15 +155,16 @@
     },
     {
       "id": 19,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 3,
       "ga": 2,
       "opp": "Rayo Proletário",
-      "pen": null
+      "pen": null,
+      "note": "Final"
     },
     {
       "id": 20,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 1,
       "ga": 1,
       "opp": "Intocáveis",
@@ -171,7 +172,7 @@
     },
     {
       "id": 21,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 2,
       "ga": 6,
       "opp": "Garguelados",
@@ -179,7 +180,7 @@
     },
     {
       "id": 22,
-      "comp": "A definir",
+      "comp": "Copa Lima Barreto",
       "gf": 3,
       "ga": 3,
       "opp": "TAP",
@@ -187,7 +188,7 @@
     },
     {
       "id": 23,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 3,
       "ga": 1,
       "opp": "Punho Cerrado",
@@ -195,7 +196,7 @@
     },
     {
       "id": 24,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 1,
       "ga": 5,
       "opp": "Kaenas",
@@ -203,7 +204,7 @@
     },
     {
       "id": 25,
-      "comp": "A definir",
+      "comp": "Copa Lima Barreto",
       "gf": 1,
       "ga": 1,
       "opp": "Catadão",
@@ -211,7 +212,7 @@
     },
     {
       "id": 26,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 3,
       "ga": 1,
       "opp": "Ponto de Encontro",
@@ -219,7 +220,7 @@
     },
     {
       "id": 27,
-      "comp": "A definir",
+      "comp": "Festival Aliança",
       "gf": 2,
       "ga": 1,
       "opp": "Futantã",
@@ -227,7 +228,7 @@
     },
     {
       "id": 28,
-      "comp": "A definir",
+      "comp": "Copa 1º de Maio",
       "gf": 4,
       "ga": 0,
       "opp": "Clandestinos",
@@ -235,7 +236,7 @@
     },
     {
       "id": 29,
-      "comp": "A definir",
+      "comp": "Festival Aniversário Rayo",
       "gf": 0,
       "ga": 3,
       "opp": "Rayo Proletário",
@@ -243,7 +244,7 @@
     },
     {
       "id": 30,
-      "comp": "A definir",
+      "comp": "Copa Lima Barreto",
       "gf": 3,
       "ga": 2,
       "opp": "Havana",
@@ -251,15 +252,16 @@
     },
     {
       "id": 31,
-      "comp": "A definir",
+      "comp": "Copa Lima Barreto",
       "gf": 4,
       "ga": 2,
       "opp": "TAP",
-      "pen": null
+      "pen": null,
+      "note": "Final"
     },
     {
       "id": 32,
-      "comp": "A definir",
+      "comp": "Amistoso",
       "gf": 2,
       "ga": 4,
       "opp": "Proletariado Alviverde",

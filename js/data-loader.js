@@ -321,6 +321,154 @@
     throw new Error('Não foi possível carregar os dados da temporada ' + year);
   }
 
+  function canonicalPlayerName(raw) {
+    const clean = String(raw || '').trim();
+    const low = clean.toLowerCase();
+    if (low === 'davizinho' || low === 'davi') return 'Davi';
+    if (low === 'peixinho' || low === 'vini peixinho') return 'Vini Peixinho';
+    return clean;
+  }
+
+  /**
+   * Contabilidade Global (Histórico Geral — todas as temporadas somadas em tempo real)
+   */
+  async function loadAllTimeSeasonData(registry) {
+    const entries = [...(registry.seasons || [])].sort((a, b) => a.year - b.year);
+    const loaded = [];
+    for (const entry of entries) {
+      try {
+        const d = await loadSeasonData(entry, registry);
+        loaded.push(d);
+      } catch (e) {}
+    }
+    if (!loaded.length) throw new Error('Nenhuma temporada disponível para o Histórico Geral.');
+
+    const years = loaded.map((d) => Number(d.season)).sort((a, b) => a - b);
+    const rangeLabel = years.length > 1 ? `${years[0]}–${years[years.length - 1]}` : String(years[0]);
+    const latest = loaded[loaded.length - 1];
+
+    // 1. Jogos em ordem cronológica (comp = ano da temporada para comparativo automático por ano!)
+    const matches = [];
+    let seqId = 1;
+    loaded.forEach((s) => {
+      (s.matches || []).forEach((m) => {
+        matches.push({
+          ...m,
+          id: seqId++,
+          comp: String(s.season),
+          origComp: m.comp,
+          seasonYear: s.season
+        });
+      });
+    });
+
+    // 2. Elenco & Artilharia Global unificados (mantendo detalhamento por temporada)
+    const squadMap = new Map();
+    loaded.forEach((s) => {
+      const yr = Number(s.season);
+      (s.squad || []).forEach((p) => {
+        const name = canonicalPlayerName(p.name);
+        if (!name) return;
+        const key = name.toLowerCase();
+        const cur = squadMap.get(key) || {
+          id: slugifyId(name),
+          name,
+          goals: 0,
+          pos: '',
+          games: null,
+          assists: null,
+          ovr: null,
+          photo: null,
+          bySeason: {}
+        };
+        const g = Number(p.goals || 0);
+        cur.goals += g;
+        if (g > 0) cur.bySeason[yr] = (cur.bySeason[yr] || 0) + g;
+        if (p.games !== null && p.games !== undefined && p.games !== '') {
+          cur.games = (cur.games || 0) + Number(p.games);
+        }
+        if (p.assists !== null && p.assists !== undefined && p.assists !== '') {
+          cur.assists = (cur.assists || 0) + Number(p.assists);
+        }
+        if (p.pos) cur.pos = p.pos;
+        if (p.photo) cur.photo = p.photo;
+        if (p.ovr !== null && p.ovr !== undefined && p.ovr !== '') cur.ovr = Number(p.ovr);
+        squadMap.set(key, cur);
+      });
+    });
+
+    const squad = Array.from(squadMap.values()).sort((a, b) => (b.goals - a.goals) || a.name.localeCompare(b.name, 'pt-BR'));
+    const ownGoals = loaded.reduce((acc, s) => acc + (Number(s.ownGoals) || 0), 0);
+
+    // 3. Cartas Especiais de todas as temporadas
+    const specialCards = [];
+    loaded.forEach((s) => {
+      (s.specialCards || []).forEach((c) => {
+        specialCards.push({
+          ...c,
+          player: canonicalPlayerName(c.player),
+          title: c.title ? `${c.title} (${s.season})` : `${s.season}`
+        });
+      });
+    });
+
+    // 4. Rachões acumulados (separados dos jogos oficiais)
+    const rachaoMatches = [];
+    const rachaoScorersMap = new Map();
+    loaded.forEach((s) => {
+      if (s.rachoes && Array.isArray(s.rachoes.matches)) {
+        s.rachoes.matches.forEach((rm) => {
+          rachaoMatches.push({ ...rm, label: `${rm.label} (${s.season})` });
+        });
+        (s.rachoes.scorers || []).forEach((rs) => {
+          const n = canonicalPlayerName(rs.name);
+          const k = n.toLowerCase();
+          const cur = rachaoScorersMap.get(k) || { name: n, goals: 0 };
+          cur.goals += Number(rs.goals || 0);
+          rachaoScorersMap.set(k, cur);
+        });
+      }
+    });
+    const rachoes = rachaoMatches.length
+      ? {
+          title: `Rachões Históricos (${rangeLabel})`,
+          subtitle: 'Contabilizados separadamente dos jogos oficiais',
+          matches: rachaoMatches,
+          scorers: Array.from(rachaoScorersMap.values()).sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, 'pt-BR'))
+        }
+      : null;
+
+    const topAll = squad[0];
+    const awardsCategories = (latest.awardsCategories || []).map((c) =>
+      c.id === 'artilheiro' && topAll
+        ? { ...c, desc: `Maior artilheiro da história (${rangeLabel})`, lockedWinner: `${topAll.name} (${topAll.goals} gols)` }
+        : { ...c }
+    );
+
+    const hasLive = loaded.some((s) => s._dataSource === 'google-sheets');
+
+    return {
+      isAllTime: true,
+      season: 'ALL',
+      seasonRange: rangeLabel,
+      years,
+      clubName: latest.clubName || 'Código Verde',
+      shortName: latest.shortName || 'CV',
+      title: `CV Histórico (${rangeLabel}) — Contabilidade Global`,
+      kicker: `Central Histórica • ${years.length} Temporadas (${rangeLabel})`,
+      heroLead: `A história completa do Código Verde de ${rangeLabel}: ${matches.length} partidas oficiais, ${matches.reduce((a, m) => a + m.gf, 0)} gols marcados e toda a artilharia acumulada do clube.`,
+      crestPath: latest.crestPath || 'assets/escudo-cv.png',
+      ownGoals,
+      awardsWebhookUrl: '',
+      matches,
+      squad,
+      specialCards,
+      rachoes,
+      awardsCategories,
+      _dataSource: hasLive ? 'google-sheets' : 'static-json'
+    };
+  }
+
   function slugifyId(name) {
     return name
       .normalize('NFD')
@@ -396,6 +544,8 @@
     computeSeasonAnalytics,
     loadSeasonsRegistry,
     loadSeasonData,
+    loadAllTimeSeasonData,
+    canonicalPlayerName,
     parseSquadCsv,
     slugifyId,
     getLocalSheetsUrl,
