@@ -1,55 +1,89 @@
-const CACHE_NAME = 'cv-app-unified-v1';
-const APP_SHELL = [
+/**
+ * Código Verde — Service Worker (PWA)
+ * Permite instalar o site como app nativo no Android/iOS e mantém
+ * os dados sempre atualizados (network-first para páginas/API, cache-first para assets).
+ */
+const CACHE_NAME = 'cv-2026-v10';
+const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './styles/main.css',
-  './js/data-2026.js',
-  './js/data-loader.js',
-  './js/card-exporter.js',
-  './js/awards-engine.js',
-  './js/app.js',
+  './manifest.webmanifest?v=7',
+  './styles/main.css?v=10',
+  './js/data-2026.js?v=7',
+  './js/data-loader.js?v=7',
+  './js/card-exporter.js?v=7',
+  './js/awards-engine.js?v=7',
+  './js/app.js?v=9',
+  './js/admin-live.js?v=10',
+  './js/admin-app.js?v=10',
   './assets/escudo-cv.png',
-  './admin/index.html',
-  './admin/styles.css',
-  './admin/app.js'
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/cards/base.webp',
+  './assets/cards/motm.webp',
+  './assets/cards/tots.webp',
+  './assets/cards/icon.webp',
+  './data/seasons.json',
+  './data/2026.json',
+  './data/2025.json',
+  './data/2024.json',
+  './data/2023.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (
-    event.request.method !== 'GET' ||
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('googleusercontent.com')
-  ) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Nunca intercepta chamadas ao Google Apps Script / planilhas externas
+  if (url.origin !== self.location.origin) return;
+
+  // Navegação e JSON: sempre tenta rede primeiro para pegar atualizações imediatamente
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.json')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+    );
     return;
   }
 
+  // CSS / JS / imagens locais: cache rápido com atualização em segundo plano (stale-while-revalidate)
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
   );
 });

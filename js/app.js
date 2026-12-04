@@ -2469,11 +2469,25 @@
     // No iPhone/iPad Safari não existe beforeinstallprompt — mostra o banner discreto com o passo a passo
     if (isIos) maybeShowInstallBanner();
 
+    // Ponte leve para o Painel ADM integrado (js/admin-app.js)
+    window.CVApp = {
+      getSheetsApiUrl: () => Loader.getActiveSheetsUrl(seasonsRegistry),
+      getActiveSeason: () => (currentSeason && currentSeason.isAllTime ? 'ALL' : (currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason)),
+      getAvailableSeasons: () => (seasonsRegistry && seasonsRegistry.seasons ? seasonsRegistry.seasons.map((s) => s.year) : [2026]),
+      showToast,
+      reloadPublicApp: async () => {
+        const target = currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason;
+        await loadAndRenderSeason(target);
+      }
+    };
+
     // Boot default season
     await loadAndRenderSeason(seasonsRegistry.defaultSeason);
 
     const initialHash = window.location.hash.replace('#', '');
-    if (VALID_TABS.includes(initialHash)) {
+    if (initialHash === 'admin' && window.CVAdmin && window.CVAdmin.open) {
+      window.CVAdmin.open();
+    } else if (VALID_TABS.includes(initialHash)) {
       switchTab(initialHash, false);
     }
   });

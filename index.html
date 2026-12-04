@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CV 2026" />
   <title>CV 2026 — Além dos Números | Retrospectiva Oficial Código Verde</title>
   <meta name="description" content="Retrospectiva Oficial 2026 do Código Verde: 35 jogos, 61,9% de aproveitamento, 73 gols, CV Wrapped interativo, cards estilo EA FC e CV Awards 2026." />
   <meta property="og:title" content="CV 2026 — Além dos Números | Código Verde" />
@@ -10,23 +14,22 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/escudo-cv.png" />
   <meta name="theme-color" content="#080a09" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Código Verde" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="manifest" href="manifest.webmanifest?v=7" />
   <link rel="icon" type="image/png" href="assets/escudo-cv.png" />
-  <link rel="apple-touch-icon" href="assets/escudo-cv.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/main.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script src="js/data-2026.js" defer></script>
-  <script src="js/data-loader.js" defer></script>
-  <script src="js/card-exporter.js" defer></script>
-  <script src="js/awards-engine.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/data-2026.js?v=7" defer></script>
+  <script src="js/data-loader.js?v=7" defer></script>
+  <script src="js/card-exporter.js?v=7" defer></script>
+  <script src="js/awards-engine.js?v=7" defer></script>
+  <script src="js/app.js?v=9" defer></script>
+  <script src="js/admin-live.js?v=10" defer></script>
+  <script src="js/admin-app.js?v=10" defer></script>
 </head>
 <body>
   <!-- HEADER -->
@@ -52,44 +55,41 @@
         <select id="seasonSelector" class="season-select" aria-label="Selecionar temporada">
           <option value="2026">2026</option>
         </select>
-        <button id="shareSummaryBtn" type="button" class="btn btn-secondary btn-sm" title="Copiar resumo para WhatsApp">
+        <button id="shareSummaryBtn" type="button" class="btn btn-secondary btn-sm header-share-btn" title="Compartilhar resumo da temporada" aria-label="Compartilhar resumo da temporada">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
           </svg>
-          <span>WhatsApp</span>
-        </button>
-        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Abrir menu de navegação">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
+          <span class="btn-label">WhatsApp</span>
         </button>
       </div>
     </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <nav id="mobileNav" class="mobile-nav hidden" aria-label="Navegação mobile">
-      <div class="mobile-nav-grid">
-        <button type="button" data-tab="overview" class="tab-btn active">Visão Geral</button>
-        <button type="button" data-tab="wrapped" class="tab-btn">CV Wrapped</button>
-        <button type="button" data-tab="stats" class="tab-btn">Jogos &amp; Torneios</button>
-        <button type="button" data-tab="squad" class="tab-btn">Artilharia &amp; Cards</button>
-        <button type="button" data-tab="awards" class="tab-btn tab-btn-full">CV Awards (Votação)</button>
-      </div>
-    </nav>
   </header>
 
   <!-- MAIN CONTENT -->
   <main class="container main-content">
 
     <!-- ==================== TAB 1: VISÃO GERAL ==================== -->
-    <section id="tab-overview" class="tab-section" aria-label="Visão Geral da Temporada">
+    <section id="tab-overview" class="tab-section" data-overview-pane="summary" aria-label="Visão Geral da Temporada">
+      <!-- Banner discreto para instalar o App do Código Verde no celular -->
+      <div id="pwaInstallBanner" class="pwa-install-banner hidden" role="region" aria-label="Instalar aplicativo">
+        <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="pwa-install-icon" />
+        <div class="pwa-install-copy">
+          <strong>App do Código Verde</strong>
+          <span>Instale na tela inicial para abrir em tela cheia</span>
+        </div>
+        <button id="pwaInstallBtn" type="button" class="btn btn-primary btn-sm">Instalar</button>
+        <button id="pwaInstallDismiss" type="button" class="pwa-install-close" aria-label="Dispensar aviso de instalação">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
       <!-- Hero Banner -->
       <div class="hero-banner">
         <div class="hero-layout">
           <div class="hero-identity">
             <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="hero-crest" />
-            <div>
+            <div class="hero-copy">
               <p id="heroKicker" class="hero-kicker">Retrospectiva Oficial • Temporada 2026</p>
               <h1 id="heroHeading" class="hero-heading">
                 CV 2026 — <span class="accent">Além dos Números</span>
@@ -102,10 +102,12 @@
                   <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
                   </svg>
-                  Iniciar CV Wrapped
+                  <span class="lbl-full">Iniciar CV Wrapped</span>
+                  <span class="lbl-short">CV Wrapped</span>
                 </button>
                 <button id="openAwardsHeroBtn" type="button" class="btn btn-secondary">
-                  Votar no CV Awards
+                  <span class="lbl-full">Votar no CV Awards</span>
+                  <span class="lbl-short">🏆 CV Awards</span>
                 </button>
               </div>
             </div>
@@ -138,8 +140,15 @@
         <div class="rail-divider" aria-hidden="true"></div>
       </div>
 
+      <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
+      <div class="overview-seg-bar" role="tablist" aria-label="Seções da Visão Geral">
+        <button type="button" class="overview-seg-btn active" data-ov-pane="summary" role="tab" aria-selected="true">📊 Resumo</button>
+        <button type="button" class="overview-seg-btn" data-ov-pane="evolution" role="tab" aria-selected="false">📈 Evolução</button>
+        <button type="button" class="overview-seg-btn" data-ov-pane="scorers" role="tab" aria-selected="false">⚽ Artilheiros</button>
+      </div>
+
       <!-- 4 Main KPIs -->
-      <div class="kpi-grid">
+      <div class="kpi-grid" data-ov-section="summary">
         <article class="kpi-card">
           <div class="kpi-head"><span>Partidas</span></div>
           <div id="kpiMatches" class="kpi-value tabular-nums">35</div>
@@ -167,7 +176,7 @@
 
       <!-- Evolution Chart + Top 5 Scorers -->
       <div class="overview-grid">
-        <article class="surface-card">
+        <article id="overviewEvolutionCard" class="surface-card" data-ov-section="evolution">
           <div class="section-header">
             <div>
               <h2 id="evolutionTitle" class="section-title">Evolução na Temporada (Jogos #1 a #35)</h2>
@@ -183,7 +192,7 @@
           </div>
         </article>
 
-        <article class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <article id="overviewScorersCard" class="surface-card" data-ov-section="scorers" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div class="section-header">
               <h2 class="section-title">Top Artilheiros</h2>
@@ -198,14 +207,15 @@
         </article>
       </div>
 
-      <!-- Records & Resenha (dinamicamente calculados a partir dos dados da temporada) -->
-      <div>
+      <!-- Records & Resenha (carrossel horizontal no celular, grade no desktop) -->
+      <div id="recordsSection" data-ov-section="summary">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Recordes &amp; Marcas da Temporada</h2>
+            <h2 class="section-title">Recordes &amp; Marcas</h2>
             <p class="section-subtitle">Indicadores calculados automaticamente a partir da base oficial</p>
           </div>
-          <span style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
+          <span class="records-hint-desktop" style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
+          <span class="records-hint-mobile">Deslize →</span>
         </div>
         <div id="recordsGrid" class="records-grid"></div>
       </div>
@@ -213,6 +223,23 @@
 
     <!-- ==================== TAB 2: CV WRAPPED ==================== -->
     <section id="tab-wrapped" class="tab-section hidden" aria-label="CV Wrapped">
+      <!-- Capa mobile: abre o Wrapped em tela cheia (estilo Stories) -->
+      <div class="wrapped-cover">
+        <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="wrapped-cover-crest" />
+        <p class="hero-kicker" style="margin:0;">Retrospectiva em Stories</p>
+        <h2 id="wrappedCoverTitle" class="wrapped-cover-title">CV Wrapped <span class="accent">2026</span></h2>
+        <p class="wrapped-cover-lead">9 telas com os números, recordes e a resenha da temporada. Toque para assistir em tela cheia.</p>
+        <button id="wrappedCoverPlayBtn" type="button" class="btn btn-primary btn-lg">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          Assistir agora
+        </button>
+        <ul class="wrapped-cover-tips">
+          <li>👉 Toque à direita para avançar</li>
+          <li>✋ Segure para pausar</li>
+          <li>👇 Deslize para baixo para sair</li>
+        </ul>
+      </div>
+
       <div class="wrapped-shell">
         <div class="wrapped-topbar">
           <div>
@@ -238,10 +265,25 @@
           <div class="story-meta">
             <span class="story-brand">
               <img src="assets/escudo-cv.png" alt="" aria-hidden="true" />
-              <span>CV WRAPPED • <span id="wrappedSlideNum">01</span>/09</span>
+              <span>CV WRAPPED • <span id="wrappedSlideNum">01</span>/<span id="wrappedSlideTotal">09</span></span>
             </span>
-            <span id="wrappedTag" class="story-tag">2026</span>
+            <span class="story-meta-right">
+              <span id="wrappedTag" class="story-tag">2026</span>
+              <span class="story-icon-btns">
+                <button id="storyPauseBtn" type="button" class="story-icon-btn" aria-label="Pausar / continuar">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                </button>
+                <button id="storyShareBtn" type="button" class="story-icon-btn" aria-label="Compartilhar este story">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                </button>
+                <button id="storyCloseBtn" type="button" class="story-icon-btn" aria-label="Fechar Wrapped">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </span>
+            </span>
           </div>
+
+          <div id="storyPausedBadge" class="story-paused-badge" aria-hidden="true">Pausado</div>
 
           <div class="story-tap-zones" aria-hidden="true">
             <button id="tapZonePrev" type="button" class="story-tap-zone" tabindex="-1" aria-label="Slide anterior"></button>
@@ -266,11 +308,11 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Desempenho por Competição</h2>
-              <p class="section-subtitle">Clique em qualquer torneio para filtrar as partidas abaixo</p>
+              <p class="section-subtitle">Toque em qualquer torneio para filtrar as partidas abaixo</p>
             </div>
             <span id="bestCompBadge" class="split-tag highlight">TPM: Invicto (83,3%)</span>
           </div>
-          <div class="table-scroll">
+          <div class="table-scroll comp-table-desktop">
             <table class="data-table">
               <thead>
                 <tr>
@@ -288,6 +330,7 @@
               <tbody id="competitionsTableBody"></tbody>
             </table>
           </div>
+          <div id="competitionsCards" class="comp-cards"></div>
         </article>
 
         <article class="surface-card">
@@ -313,20 +356,41 @@
             <select id="filterComp" class="field-select" aria-label="Filtrar por competição">
               <option value="ALL">Todas as competições</option>
             </select>
-            <select id="filterResult" class="field-select" aria-label="Filtrar por resultado">
+            <select id="filterResult" class="field-select hidden" aria-hidden="true" tabindex="-1">
               <option value="ALL">Todos os resultados</option>
               <option value="V">Vitórias</option>
               <option value="E">Empates</option>
               <option value="D">Derrotas</option>
               <option value="PEN">Com Pênaltis</option>
             </select>
-            <input id="filterSearch" type="search" class="field-input" placeholder="Buscar adversário..." aria-label="Buscar adversário" />
+            <input id="filterSearch" type="search" class="field-input" placeholder="Buscar adversário..." aria-label="Buscar adversário" enterkeyhint="search" />
             <button id="resetFiltersBtn" type="button" class="btn btn-ghost btn-sm">Limpar</button>
           </div>
         </div>
 
+        <div id="resultPills" class="filter-pills" role="group" aria-label="Filtrar por resultado">
+          <button type="button" class="filter-pill active" data-result="ALL">Todos</button>
+          <button type="button" class="filter-pill" data-result="V"><i class="dot win"></i>Vitórias</button>
+          <button type="button" class="filter-pill" data-result="E"><i class="dot draw"></i>Empates</button>
+          <button type="button" class="filter-pill" data-result="D"><i class="dot loss"></i>Derrotas</button>
+          <button type="button" class="filter-pill" data-result="PEN">⚽ Pênaltis</button>
+        </div>
+
         <div id="filteredSummaryStrip" class="summary-strip"></div>
         <div id="matchesList" class="matches-grid"></div>
+      </article>
+
+      <!-- Rachões internos (contabilizados separadamente dos jogos oficiais) -->
+      <article id="rachoesSection" class="surface-card hidden" aria-label="Rachões do Código Verde">
+        <div class="section-header">
+          <div>
+            <h2 id="rachoesTitle" class="section-title">Rachões do Código Verde</h2>
+            <p id="rachoesSubtitle" class="section-subtitle">Contabilizados separadamente dos jogos oficiais</p>
+          </div>
+          <span id="rachoesCountBadge" class="split-tag highlight">4 Rachões</span>
+        </div>
+        <div id="rachoesMatchesList" class="matches-grid"></div>
+        <div id="rachoesScorersWrap" class="rachoes-scorers-wrap"></div>
       </article>
     </section>
 
@@ -340,72 +404,100 @@
               <h2 id="squadHeading" class="section-title">Artilharia &amp; Elenco 2026</h2>
               <p id="squadSubtitle" class="section-subtitle">Clique em qualquer jogador para visualizar e baixar o card oficial</p>
             </div>
-            <input id="scorerSearch" type="search" class="field-input" style="max-width:190px;" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" />
+            <input id="scorerSearch" type="search" class="field-input squad-search" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" enterkeyhint="search" />
           </div>
+
+          <div id="specialCardsShowcase" class="special-cards-strip hidden" aria-label="Cartas Especiais da Temporada"></div>
 
           <div id="scorersFullList" class="scorers-scroll"></div>
         </article>
 
-        <!-- EA FC Card Showcase (Read-Only + PNG Export) -->
-        <article class="surface-card">
+        <!-- EA FC Card Showcase (Read-Only + PNG Export) — vira "bottom sheet" no celular -->
+        <div id="cardSheetBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
+        <article id="cardPanel" class="surface-card card-panel" aria-label="Card oficial do jogador">
+          <div class="sheet-handle" aria-hidden="true"></div>
           <div class="section-header">
             <div>
               <h2 class="section-title">Card Oficial da Temporada</h2>
-              <p class="section-subtitle">Dados oficiais do elenco • baixe em PNG de alta resolução</p>
+              <p class="section-subtitle">Dados oficiais do elenco • <span class="share-copy-hint">baixe em PNG de alta resolução</span></p>
             </div>
+            <button id="cardSheetCloseBtn" type="button" class="sheet-close-btn" aria-label="Fechar card">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
 
-          <div class="fut-card" aria-label="Card oficial individual do jogador">
-            <div class="fut-card-top">
-              <div style="text-align:center;">
-                <div id="cardGoalsBig" class="fut-metric-big tabular-nums">18</div>
-                <div id="cardMetricLabel" class="fut-metric-label">GOLS</div>
-                <div id="cardPosBadge" class="fut-pos-badge">CV 26</div>
+          <!-- Seletor de raridade/edições do jogador (aparece quando o jogador tem cartas especiais) -->
+          <div id="cardEditionsBar" class="card-editions-bar hidden" role="tablist" aria-label="Edições da carta do jogador"></div>
+
+          <div class="fut-card-wrap">
+            <button id="cardPrevPlayerBtn" type="button" class="card-nav-btn prev" aria-label="Jogador anterior">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <div id="futCard" class="fut-card fut-rarity-base" data-rarity="base" aria-label="Card oficial individual do jogador">
+              <img id="cardFrameImg" src="assets/cards/base.webp" alt="" aria-hidden="true" class="fut-frame-bg" />
+
+              <!-- Foto Dynamic Image (ocupa parte superior com degradê suave) -->
+              <div class="fut-dynamic-stage">
+                <img id="cardPhotoImg" src="" alt="Foto oficial do jogador" class="fut-photo-img hidden" />
+                <div id="cardPhotoPlaceholder" class="fut-placeholder">
+                  <div id="cardInitials" class="fut-initials">DA</div>
+                  <span class="fut-placeholder-note">Foto oficial em breve</span>
+                </div>
               </div>
-              <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="fut-crest" />
+
+              <!-- Coluna OVR + Posição + Escudo (canto superior esquerdo estilo EA FC) -->
+              <div class="fut-rating-col">
+                <div id="cardOvrBig" class="fut-ovr-big tabular-nums">91</div>
+                <div id="cardPosBadge" class="fut-pos-code">ATA</div>
+                <div class="fut-rating-sep" aria-hidden="true"></div>
+                <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="fut-crest-sm" />
+              </div>
+
+              <!-- Bloco inferior: Raridade + Nome + Subtítulo + Estatísticas Reais -->
+              <div class="fut-lower-block">
+                <div id="cardRarityPill" class="fut-rarity-pill">BASE 2026</div>
+                <div id="cardPlayerName" class="fut-name">DAVI</div>
+                <div id="cardPlayerSub" class="fut-sub">Artilheiro 2026 • 24,7% dos gols</div>
+
+                <div class="fut-stats-row tabular-nums">
+                  <div>
+                    <div id="cardStatGoals" class="fut-stat-val">18</div>
+                    <div class="fut-stat-cap">GOLS</div>
+                  </div>
+                  <div>
+                    <div id="cardStatGames" class="fut-stat-val">—</div>
+                    <div class="fut-stat-cap">JOGOS</div>
+                  </div>
+                  <div>
+                    <div id="cardStatAssists" class="fut-stat-val">—</div>
+                    <div class="fut-stat-cap">ASSIST</div>
+                  </div>
+                  <div>
+                    <div id="cardStatShare" class="fut-stat-val">24,7%</div>
+                    <div class="fut-stat-cap">% CV</div>
+                  </div>
+                </div>
+                <div id="cardFooterLine" class="fut-footer-line">Temporada 2026 • Código Verde</div>
+              </div>
             </div>
 
-            <div class="fut-photo-box">
-              <img id="cardPhotoImg" src="" alt="Foto oficial do jogador" class="fut-photo-img hidden" />
-              <div id="cardPhotoPlaceholder" class="fut-placeholder">
-                <div id="cardInitials" class="fut-initials">DA</div>
-                <span class="fut-placeholder-note">Foto oficial em breve</span>
-              </div>
-            </div>
-
-            <div class="fut-name-block">
-              <div id="cardPlayerName" class="fut-name">DAVI</div>
-              <div id="cardPlayerSub" class="fut-sub">Artilheiro 2026 • 24,7% dos gols</div>
-            </div>
-
-            <div class="fut-stats-row tabular-nums">
-              <div>
-                <div id="cardStatShare" class="fut-stat-val">24,7%</div>
-                <div class="fut-stat-cap">% Gols CV</div>
-              </div>
-              <div>
-                <div id="cardStatGames" class="fut-stat-val">—</div>
-                <div class="fut-stat-cap">Jogos</div>
-              </div>
-              <div>
-                <div id="cardStatAssists" class="fut-stat-val">—</div>
-                <div class="fut-stat-cap">Assist.</div>
-              </div>
-            </div>
-            <div id="cardFooterLine" class="fut-footer-line">Temporada 2026 • Código Verde</div>
+            <button id="cardNextPlayerBtn" type="button" class="card-nav-btn next" aria-label="Próximo jogador">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
 
           <div class="card-controls">
-            <div>
+            <div class="card-select-wrap">
               <label for="cardPlayerSelect" class="field-label">Selecionar jogador</label>
               <select id="cardPlayerSelect" class="field-select"></select>
             </div>
 
-            <button id="downloadCardBtn" type="button" class="btn btn-primary" style="width:100%;">
+            <button id="downloadCardBtn" type="button" class="btn btn-primary btn-lg" style="width:100%;">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              Baixar Card Oficial (PNG 1080×1440)
+              <span class="export-label" data-share-label="Compartilhar Card (WhatsApp / Stories)">Baixar Card Oficial (PNG 1080×1440)</span>
             </button>
           </div>
         </article>
@@ -430,9 +522,9 @@
 
       <!-- 3-Mode Segmented Switcher -->
       <div class="awards-mode-bar" role="tablist" aria-label="Modos do CV Awards">
-        <button type="button" data-awards-mode="vote" class="awards-mode-btn active" role="tab" aria-selected="true">1. Votação</button>
-        <button type="button" data-awards-mode="tally" class="awards-mode-btn" role="tab" aria-selected="false">2. Apuração</button>
-        <button type="button" data-awards-mode="ceremony" class="awards-mode-btn" role="tab" aria-selected="false">3. Revelação &amp; Pódio</button>
+        <button type="button" data-awards-mode="vote" class="awards-mode-btn active" role="tab" aria-selected="true"><span class="lbl-full">1. Votação</span><span class="lbl-short">🗳️ Votar</span></button>
+        <button type="button" data-awards-mode="tally" class="awards-mode-btn" role="tab" aria-selected="false"><span class="lbl-full">2. Apuração</span><span class="lbl-short">Apuração</span></button>
+        <button type="button" data-awards-mode="ceremony" class="awards-mode-btn" role="tab" aria-selected="false"><span class="lbl-full">3. Revelação &amp; Pódio</span><span class="lbl-short">🏆 Pódio</span></button>
       </div>
 
       <!-- MODO 1: VOTAÇÃO DO JOGADOR -->
@@ -440,7 +532,7 @@
         <div class="surface-card awards-toolbar">
           <div class="voter-row">
             <label for="voterNameInput" class="field-label" style="margin:0;">Seu nome:</label>
-            <input id="voterNameInput" type="text" class="field-input" placeholder="Ex: Seu apelido no time" />
+            <input id="voterNameInput" type="text" class="field-input" placeholder="Ex: Seu apelido no time" autocomplete="nickname" enterkeyhint="done" />
           </div>
           <div class="awards-progress-wrap">
             <span>Progresso: <strong id="awardsProgressText" style="color:var(--cv-lime)">1/10</strong></span>
@@ -453,13 +545,20 @@
 
         <div id="awardsGrid" class="awards-grid"></div>
 
-        <div class="surface-card awards-toolbar">
-          <p class="section-subtitle" style="margin:0;">
+        <div class="surface-card awards-toolbar awards-submit-bar">
+          <p class="section-subtitle awards-submit-copy" style="margin:0;">
             <strong style="color:var(--text-primary)">Pronto para votar?</strong> Copie sua cédula ou abra direto no WhatsApp para enviar no grupo do Código Verde.
           </p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button id="copyBallotBtn" type="button" class="btn btn-secondary">Copiar Cédula</button>
-            <button id="sendWhatsAppBallotBtn" type="button" class="btn btn-primary">Abrir no WhatsApp</button>
+          <div class="awards-submit-progress" aria-hidden="true">
+            <strong id="awardsProgressMini" class="tabular-nums">1/10</strong>
+            <div class="awards-bar"><div id="awardsProgressBarMini" class="awards-bar-fill" style="width:10%"></div></div>
+          </div>
+          <div class="awards-submit-actions">
+            <button id="copyBallotBtn" type="button" class="btn btn-secondary">Copiar<span class="btn-label-ext">&nbsp;Cédula</span></button>
+            <button id="sendWhatsAppBallotBtn" type="button" class="btn btn-primary">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.2 1.3z"/></svg>
+              Enviar no WhatsApp
+            </button>
             <button id="sendWebhookBallotBtn" type="button" class="btn btn-secondary hidden">Enviar Online</button>
           </div>
         </div>
@@ -541,20 +640,74 @@
       <div class="footer-actions">
         <span id="footerStatsLine" class="tabular-nums">35 jogos • 18V 11E 6D • 73 GP • 38 GC • +35 SG</span>
         <span id="dataSourceBadge" class="comp-pill" title="Fonte de dados oficial">Dados oficiais</span>
-        <button id="openAdminModeBtn" type="button" class="comp-pill" title="Acesso restrito da comissão (PIN)" aria-label="Abrir Modo ADM" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:var(--text-muted, #8a9b90);">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <span>ADM</span>
-        </button>
       </div>
+      <button id="openAdminBtn" type="button" class="footer-admin-btn" title="Acesso Administrativo (Diretoria)" aria-label="Abrir Painel Administrativo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </button>
     </div>
   </footer>
 
-  <!-- MODO ADM INTEGRADO (PROTEGIDO POR PIN DENTRO DO APP ÚNICO) -->
-  <div id="cvAdminOverlay" class="hidden" style="position:fixed;inset:0;z-index:9999;background:#080a09;display:flex;flex-direction:column;">
-    <iframe id="cvAdminFrame" title="Código Verde — Modo ADM" style="width:100%;height:100%;border:0;background:#080a09;" allow="clipboard-write"></iframe>
+  <!-- BOTTOM TAB BAR (celular) -->
+  <nav class="bottom-nav" aria-label="Navegação principal (celular)">
+    <button type="button" data-tab="overview" class="tab-btn active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Início</span>
+    </button>
+    <button type="button" data-tab="wrapped" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><polygon points="10.5 9 14.5 12 10.5 15" fill="currentColor"/></svg>
+      <span>Wrapped</span>
+    </button>
+    <button type="button" data-tab="stats" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10.5l-5 0M3 10.5h5M16.5 19l-2-4.5M7.5 19l2-4.5"/></svg>
+      <span>Jogos</span>
+    </button>
+    <button type="button" data-tab="squad" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v12.5c0 2.5-3 4.5-6 5.5-3-1-6-3-6-5.5z"/><circle cx="12" cy="9.5" r="2.5"/><path d="M8.5 15.5c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg>
+      <span>Cards</span>
+    </button>
+    <button type="button" data-tab="awards" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      <span>Awards</span>
+    </button>
+  </nav>
+
+  <!-- SHARE READY (fallback quando o navegador exige um novo toque para abrir o compartilhamento) -->
+  <div id="shareReady" class="share-ready hidden" role="dialog" aria-live="polite" aria-label="Imagem pronta para compartilhar">
+    <div class="share-ready-text">
+      <strong>Imagem pronta! 🎉</strong>
+      <span id="shareReadyName">Toque para enviar</span>
+    </div>
+    <button id="shareReadyBtn" type="button" class="btn btn-primary btn-sm">Compartilhar</button>
+    <button id="shareReadyClose" type="button" class="sheet-close-btn" aria-label="Fechar">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- MODAL DE INSTALAÇÃO NO IPHONE / SAFARI -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-panel ios-install-panel">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="assets/escudo-cv.png" alt="" aria-hidden="true" style="width:36px;height:36px;object-fit:contain;" />
+          <div>
+            <h3 id="iosInstallTitle" class="section-title" style="font-size:17px;">Instalar App do Código Verde</h3>
+            <p class="section-subtitle" style="margin-top:2px;">Abre em tela cheia com o escudo oficial</p>
+          </div>
+        </div>
+        <button id="iosInstallClose" type="button" class="sheet-close-btn" style="display:inline-flex;" aria-label="Fechar">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <ol id="installStepsList" class="install-steps">
+        <li>Toque no ícone <strong>Compartilhar</strong> (quadrado com seta para cima) na barra do navegador.</li>
+        <li>Role as opções e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Toque em <strong>Adicionar</strong> — pronto! O app do Código Verde aparece junto dos seus aplicativos.</li>
+      </ol>
+      <button id="iosInstallOk" type="button" class="btn btn-primary" style="width:100%;">Entendi!</button>
+    </div>
   </div>
 
   <!-- TOAST -->
@@ -564,58 +717,5 @@
     </svg>
     <span id="toastMsg">Copiado!</span>
   </div>
-
-  <script>
-    (function () {
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
-
-      var overlay = document.getElementById('cvAdminOverlay');
-      var frame = document.getElementById('cvAdminFrame');
-      var openBtn = document.getElementById('openAdminModeBtn');
-      var adminChanged = false;
-
-      function openAdminMode() {
-        if (!frame.getAttribute('src')) {
-          frame.setAttribute('src', './admin/index.html?embedded=1');
-        }
-        overlay.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function closeAdminMode() {
-        overlay.classList.add('hidden');
-        document.body.style.overflow = '';
-        if (window.location.hash === '#admin') {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-        if (adminChanged) {
-          adminChanged = false;
-          window.location.reload();
-        }
-      }
-
-      if (openBtn) openBtn.addEventListener('click', openAdminMode);
-
-      window.addEventListener('message', function (ev) {
-        if (ev.origin !== window.location.origin) return;
-        if (ev.data === 'cv-close-admin' || (ev.data && ev.data.type === 'cv-close-admin')) {
-          closeAdminMode();
-        } else if (ev.data && ev.data.type === 'cv-admin-changed') {
-          adminChanged = true;
-        }
-      });
-
-      if (window.location.hash === '#admin') {
-        openAdminMode();
-      }
-      window.addEventListener('hashchange', function () {
-        if (window.location.hash === '#admin') openAdminMode();
-      });
-    })();
-  </script>
 </body>
 </html>
