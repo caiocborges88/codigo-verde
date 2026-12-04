@@ -4953,4 +4953,330 @@ body.overlay-lock {
   background: rgba(178, 217, 51, 0.16);
 }
 
+/* ==========================================================================
+   GESTÃO COMPLETA — ETAPA 3 (SÚMULAS, APURAÇÃO AWARDS & CONFIG/PIN)
+   ========================================================================== */
+.more-subnav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.more-subbtn {
+  padding: 9px 6px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-subbtn.active {
+  background: rgba(178, 217, 51, 0.16);
+  border-color: var(--cv-lime);
+  color: var(--cv-lime);
+}
+
+.more-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 479px) {
+  .more-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.more-res-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.more-res-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more-res-pill.active {
+  background: var(--cv-lime);
+  border-color: var(--cv-lime);
+  color: #070a08;
+}
+
+.more-matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.more-match-card {
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-strong);
+}
+
+.more-match-card.res-v { border-left-color: #22c55e; }
+.more-match-card.res-e { border-left-color: #eab308; }
+.more-match-card.res-d { border-left-color: #ef4444; }
+
+.more-match-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.more-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.more-res-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.more-res-dot.v { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+.more-res-dot.e { background: rgba(234, 179, 8, 0.18); color: #fde047; }
+.more-res-dot.d { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+.more-sum-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(178, 217, 51, 0.14);
+  color: var(--cv-lime);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.more-match-score {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.more-pen-txt {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.more-match-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.more-del-btn {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+}
+
+.more-del-btn:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+.more-sum-box {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(7, 10, 8, 0.65);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.more-sum-box strong {
+  color: var(--text-primary);
+}
+
+.more-sum-evs {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.more-edit-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Awards Tally */
+.more-dup-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.more-awards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-award-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.more-award-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.more-award-title {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.more-winner-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(178, 217, 51, 0.18);
+  border: 1px solid var(--cv-lime);
+  color: var(--cv-lime);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.more-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.more-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.more-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.more-bar-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-bar-val {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.adm-qbtn.is-active {
+  background: var(--cv-lime);
+  color: #070a08;
+}
+
+.more-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.more-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(178, 217, 51, 0.45);
+}
+
+.more-bar-fill.lead {
+  background: var(--cv-lime);
+}
+
+.more-vote-dup {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.more-vote-resumo {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* Config & PIN Box */
+.more-pin-box {
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--bg-elevated);
+  border: 1px solid rgba(178, 217, 51, 0.25);
+}
+
+
 

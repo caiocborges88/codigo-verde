@@ -450,6 +450,21 @@
         }
       });
     }
+    if (window.CVAdminMore) {
+      window.CVAdminMore.mount(document.getElementById('adm-panel-more'), {
+        apiCall,
+        toast,
+        getState: () => adminState,
+        onSaved: (next) => {
+          renderDashboard(next);
+          syncPublicAfterMutation();
+        },
+        onPinChanged: (newPin) => {
+          currentPin = newPin;
+          storePin(newPin, Boolean(localStorage.getItem(LOCAL_PIN_KEY)));
+        }
+      });
+    }
   }
 
   // ==================== RENDERING ====================
@@ -490,6 +505,7 @@
     renderRachoesList();
     updateCardLivePreview();
     if (window.CVAdminLive) window.CVAdminLive.render();
+    if (window.CVAdminMore) window.CVAdminMore.render();
   }
 
   function renderSquadList() {
