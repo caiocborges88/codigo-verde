@@ -20,14 +20,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=11" />
+  <link rel="stylesheet" href="styles/main.css?v=13" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=7" defer></script>
-  <script src="js/card-exporter.js?v=7" defer></script>
+  <script src="js/card-exporter.js?v=13" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=9" defer></script>
+  <script src="js/app.js?v=13" defer></script>
+  <script src="js/card-studio.js?v=13" defer></script>
   <script src="js/admin-live.js?v=10" defer></script>
   <script src="js/admin-more.js?v=11" defer></script>
   <script src="js/admin-app.js?v=11" defer></script>
@@ -405,7 +406,10 @@
               <h2 id="squadHeading" class="section-title">Artilharia &amp; Elenco 2026</h2>
               <p id="squadSubtitle" class="section-subtitle">Clique em qualquer jogador para visualizar e baixar o card oficial</p>
             </div>
-            <input id="scorerSearch" type="search" class="field-input squad-search" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" enterkeyhint="search" />
+            <div class="studio-launch-row">
+              <button id="openCardStudioBtn" type="button" class="btn btn-primary btn-sm">🎨 Criar Minha Carta</button>
+              <input id="scorerSearch" type="search" class="field-input squad-search" placeholder="Filtrar jogador..." aria-label="Filtrar jogador" enterkeyhint="search" />
+            </div>
           </div>
 
           <div id="specialCardsShowcase" class="special-cards-strip hidden" aria-label="Cartas Especiais da Temporada"></div>

@@ -174,10 +174,10 @@
     const framePath = options.framePath || `assets/cards/${['base', 'motm', 'tots', 'icon'].includes(rarity) ? rarity : 'base'}.webp`;
 
     const palette = {
-      base: { glow: 'rgba(178, 217, 51, 0.25)', ovr: '#B2D933', accent: '#B2D933', pillBg: 'rgba(178, 217, 51, 0.18)', pillBorder: 'rgba(178, 217, 51, 0.55)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.82)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.68)', line: 'rgba(255,255,255,0.2)', footer: 'rgba(242,245,243,0.52)', badgeBg: 'rgba(6,10,8,0.62)', pos: '#F2F5F3' },
-      motm: { glow: 'rgba(245, 200, 66, 0.28)', ovr: '#F7D66D', accent: '#F7D66D', pillBg: 'rgba(245, 200, 66, 0.20)', pillBorder: 'rgba(245, 200, 66, 0.65)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.84)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.70)', line: 'rgba(245,200,66,0.28)', footer: 'rgba(242,245,243,0.55)', badgeBg: 'rgba(6,10,8,0.66)', pos: '#F2F5F3' },
-      tots: { glow: 'rgba(72, 132, 240, 0.30)', ovr: '#F6D56F', accent: '#F6D56F', pillBg: 'rgba(242, 201, 76, 0.20)', pillBorder: 'rgba(242, 201, 76, 0.68)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.84)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.72)', line: 'rgba(242,201,76,0.28)', footer: 'rgba(242,245,243,0.55)', badgeBg: 'rgba(8,16,34,0.66)', pos: '#F2F5F3' },
-      icon: { glow: 'rgba(235, 210, 150, 0.28)', ovr: '#2B200C', accent: '#5C4418', pillBg: 'rgba(92, 68, 24, 0.14)', pillBorder: 'rgba(92, 68, 24, 0.45)', name: '#1F1709', sub: '#5A441C', statVal: '#1F1709', statCap: '#6B5324', line: 'rgba(92,68,24,0.32)', footer: 'rgba(92,68,24,0.72)', badgeBg: 'rgba(255,250,236,0.84)', pos: '#5C4418' }
+      base: { glow: 'rgba(178, 217, 51, 0.25)', ovr: '#B2D933', accent: '#B2D933', pillBg: 'rgba(8, 13, 10, 0.84)', pillBorder: 'rgba(178, 217, 51, 0.62)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.84)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.70)', line: 'rgba(255,255,255,0.22)', footer: 'rgba(242,245,243,0.58)', badgeBg: 'rgba(6,10,8,0.52)', pos: '#F2F5F3' },
+      motm: { glow: 'rgba(245, 200, 66, 0.28)', ovr: '#F7D66D', accent: '#F7D66D', pillBg: 'rgba(14, 10, 6, 0.86)', pillBorder: 'rgba(245, 200, 66, 0.72)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.86)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.72)', line: 'rgba(245,200,66,0.30)', footer: 'rgba(242,245,243,0.58)', badgeBg: 'rgba(6,10,8,0.54)', pos: '#F2F5F3' },
+      tots: { glow: 'rgba(72, 132, 240, 0.30)', ovr: '#F6D56F', accent: '#F6D56F', pillBg: 'rgba(8, 14, 26, 0.86)', pillBorder: 'rgba(242, 201, 76, 0.75)', name: '#FFFFFF', sub: 'rgba(242,245,243,0.86)', statVal: '#FFFFFF', statCap: 'rgba(242,245,243,0.74)', line: 'rgba(242,201,76,0.30)', footer: 'rgba(242,245,243,0.58)', badgeBg: 'rgba(8,16,34,0.54)', pos: '#F2F5F3' },
+      icon: { glow: 'rgba(235, 210, 150, 0.28)', ovr: '#2B200C', accent: '#5C4418', pillBg: 'rgba(92, 68, 24, 0.14)', pillBorder: 'rgba(92, 68, 24, 0.45)', name: '#1F1709', sub: '#5A441C', statVal: '#1F1709', statCap: '#6B5324', line: 'rgba(92,68,24,0.32)', footer: 'rgba(92,68,24,0.72)', badgeBg: 'rgba(255,250,236,0.82)', pos: '#5C4418' }
     }[rarity] || {};
 
     // Studio outer backdrop
@@ -220,11 +220,11 @@
       ctx.restore();
     }
 
-    // 2. Dynamic Photo Stage (with smooth bottom alpha gradient fade via offscreen canvas)
-    const stX = Math.round(cardX + cardW * 0.14);
-    const stY = Math.round(cardY + cardH * 0.095);
-    const stW = Math.round(cardW * 0.72);
-    const stH = Math.round(cardH * 0.49);
+    // 2. Dynamic Photo Stage (with smooth top & bottom alpha gradient fade via offscreen canvas)
+    const stX = Math.round(cardX + cardW * 0.145);
+    const stY = Math.round(cardY + cardH * 0.115);
+    const stW = Math.round(cardW * 0.71);
+    const stH = Math.round(cardH * 0.455);
 
     if (player.photoDataUrl) {
       try {
@@ -233,28 +233,33 @@
         off.width = stW;
         off.height = stH;
         const octx = off.getContext('2d');
-        roundRectPath(octx, 0, 0, stW, stH, { tl: 44, tr: 44, br: 0, bl: 0 });
+        roundRectPath(octx, 0, 0, stW, stH, { tl: 40, tr: 40, br: 0, bl: 0 });
         octx.clip();
-        // Cover aligned toward top (keeps player face & upper torso framed!)
+        // Cover with optional zoom + focal point (matches live studio preview!)
+        const tf = options.photoTransform || {};
+        const zoom = Math.max(1, Math.min(2.5, Number(tf.zoom || 1)));
+        const posX = tf.posX !== undefined ? Math.max(0, Math.min(100, Number(tf.posX))) / 100 : 0.5;
+        const posY = tf.posY !== undefined ? Math.max(0, Math.min(100, Number(tf.posY))) / 100 : 0.12;
         const imgRatio = photoImg.width / photoImg.height;
         const boxRatio = stW / stH;
-        let dw, dh, dx, dy;
+        let baseW, baseH;
         if (imgRatio > boxRatio) {
-          dh = stH;
-          dw = dh * imgRatio;
-          dx = (stW - dw) / 2;
-          dy = 0;
+          baseH = stH;
+          baseW = baseH * imgRatio;
         } else {
-          dw = stW;
-          dh = dw / imgRatio;
-          dx = 0;
-          dy = Math.min(0, (stH - dh) * 0.18);
+          baseW = stW;
+          baseH = baseW / imgRatio;
         }
+        const dw = baseW * zoom;
+        const dh = baseH * zoom;
+        const dx = (stW - dw) * posX;
+        const dy = (stH - dh) * posY;
         octx.drawImage(photoImg, dx, dy, dw, dh);
-        // Apply smooth bottom transparency fade
+        // Apply smooth top & bottom transparency fade so edges blend inside the shield
         octx.globalCompositeOperation = 'destination-in';
         const fade = octx.createLinearGradient(0, 0, 0, stH);
-        fade.addColorStop(0, 'rgba(0,0,0,1)');
+        fade.addColorStop(0, 'rgba(0,0,0,0)');
+        fade.addColorStop(0.08, 'rgba(0,0,0,1)');
         fade.addColorStop(0.66, 'rgba(0,0,0,1)');
         fade.addColorStop(1, 'rgba(0,0,0,0)');
         octx.fillStyle = fade;
@@ -361,12 +366,14 @@
     ctx.stroke();
 
     const pct = options.totalGoals ? ((player.goals / options.totalGoals) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
-    const statItems = [
-      { val: String(player.goals ?? 0), label: 'GOLS' },
-      { val: player.games ? String(player.games) : '—', label: 'JOGOS' },
-      { val: player.assists ? String(player.assists) : '—', label: 'ASSIST' },
-      { val: pct, label: '% CV' }
-    ];
+    const statItems = (Array.isArray(options.customStats) && options.customStats.length === 4)
+      ? options.customStats.map((s) => ({ val: String(s.val || '—'), label: String(s.label || '').toUpperCase() }))
+      : [
+          { val: String(player.goals ?? 0), label: 'GOLS' },
+          { val: player.games ? String(player.games) : '—', label: 'JOGOS' },
+          { val: player.assists ? String(player.assists) : '—', label: 'ASSIST' },
+          { val: pct, label: '% CV' }
+        ];
 
     const colStep = statsWidth / 4;
     statItems.forEach((item, idx) => {
@@ -379,10 +386,11 @@
       ctx.fillText(item.label, cx, statsTopY + 94);
     });
 
-    // Footer inside shield
+    // Footer inside shield (safely above bottom taper)
+    const footerTxt = (options.footerText || `TEMPORADA ${season}  •  CÓDIGO VERDE`).toUpperCase();
     ctx.fillStyle = palette.footer;
-    ctx.font = '700 22px "Chakra Petch", sans-serif';
-    ctx.fillText(`TEMPORADA ${season}  •  CÓDIGO VERDE`, lowerCenterX, cardY + cardH * 0.895);
+    ctx.font = '700 18px "Chakra Petch", sans-serif';
+    ctx.fillText(footerTxt, lowerCenterX, cardY + cardH * 0.874);
     ctx.restore();
 
     const fileTag = rarity === 'base' ? `card-cv-${season}-${slugify(player.name)}.png` : `card-cv-${season}-${rarity}-${slugify(player.name)}.png`;

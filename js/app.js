@@ -2469,11 +2469,24 @@
     // No iPhone/iPad Safari não existe beforeinstallprompt — mostra o banner discreto com o passo a passo
     if (isIos) maybeShowInstallBanner();
 
-    // Ponte leve para o Painel ADM integrado (js/admin-app.js)
+    // Ponte leve para o Painel ADM integrado (js/admin-app.js) e Estúdio de Cartas (js/card-studio.js)
     window.CVApp = {
       getSheetsApiUrl: () => Loader.getActiveSheetsUrl(seasonsRegistry),
       getActiveSeason: () => (currentSeason && currentSeason.isAllTime ? 'ALL' : (currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason)),
       getAvailableSeasons: () => (seasonsRegistry && seasonsRegistry.seasons ? seasonsRegistry.seasons.map((s) => s.year) : [2026]),
+      getStudioContext: () => {
+        const gp = (currentSeason && Array.isArray(currentSeason.matches))
+          ? currentSeason.matches.reduce((acc, m) => acc + Number(m.gf || 0), 0)
+          : 0;
+        return {
+          season: currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason,
+          seasonLabel: currentSeason && currentSeason.isAllTime ? (currentSeason.seasonRange || '2023–2026') : String(currentSeason ? currentSeason.season : 2026),
+          isAllTime: Boolean(currentSeason && currentSeason.isAllTime),
+          totalGoals: gp,
+          squad: (currentSeason && currentSeason.squad) ? currentSeason.squad.slice() : [],
+          computeOvr: (p) => computePlayerOvr(p)
+        };
+      },
       showToast,
       reloadPublicApp: async () => {
         const target = currentSeason ? currentSeason.season : seasonsRegistry.defaultSeason;
