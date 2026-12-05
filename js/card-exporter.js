@@ -366,13 +366,16 @@
     ctx.stroke();
 
     const pct = options.totalGoals ? ((player.goals / options.totalGoals) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
+    const gamesNum = Number(player.games);
+    const goalsNum = Number(player.goals) || 0;
+    const gamesDisplay = (gamesNum > 0 && !(goalsNum > 0 && gamesNum < goalsNum)) ? String(gamesNum) : '—';
     const statItems = (Array.isArray(options.customStats) && options.customStats.length === 4)
       ? options.customStats.map((s) => ({ val: String(s.val || '—'), label: String(s.label || '').toUpperCase() }))
       : [
           { val: String(player.goals ?? 0), label: 'GOLS' },
-          { val: player.games ? String(player.games) : '—', label: 'JOGOS' },
+          { val: gamesDisplay, label: 'JOGOS' },
           { val: player.assists ? String(player.assists) : '—', label: 'ASSIST' },
-          { val: pct, label: '% CV' }
+          { val: pct, label: 'DO TIME' }
         ];
 
     const colStep = statsWidth / 4;

@@ -534,6 +534,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 220 },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -1265,6 +1266,7 @@
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 220 },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -1575,10 +1577,18 @@
 
   function buildPlayerSubtitle(player, pct) {
     const yr = currentSeason.isAllTime ? currentSeason.seasonRange : currentSeason.season;
-    if (analytics.scorers[0] && player.name === analytics.scorers[0].name) return `${currentSeason.isAllTime ? 'Maior Artilheiro' : 'Artilheiro ' + yr} • ${pct}% dos gols`;
-    if (analytics.scorers[1] && player.name === analytics.scorers[1].name) return `Vice-artilheiro • ${pct}% dos gols`;
+    if (analytics.scorers[0] && player.name === analytics.scorers[0].name) return `${currentSeason.isAllTime ? 'Maior Artilheiro' : 'Artilheiro ' + yr} • ${pct}%`;
+    if (analytics.scorers[1] && player.name === analytics.scorers[1].name) return `Vice-artilheiro • ${pct}%`;
     if (player.goals > 0) return `${currentSeason.isAllTime ? 'Histórico ' + yr : 'Elenco ' + yr} • ${player.goals} ${player.goals === 1 ? 'gol' : 'gols'}`;
     return `Elenco Oficial ${yr}`;
+  }
+
+  function formatCardGames(player) {
+    const g = Number(player.games);
+    const goals = Number(player.goals) || 0;
+    if (!g || isNaN(g) || g <= 0) return '—';
+    if (goals > 0 && g < goals) return '—';
+    return String(g);
   }
 
   const CARD_RARITIES = {
@@ -1708,7 +1718,7 @@
     document.getElementById('cardPlayerSub').textContent = edition.subtitle;
 
     document.getElementById('cardStatGoals').textContent = String(player.goals ?? 0);
-    document.getElementById('cardStatGames').textContent = player.games || '—';
+    document.getElementById('cardStatGames').textContent = formatCardGames(player);
     document.getElementById('cardStatAssists').textContent = player.assists || '—';
     document.getElementById('cardStatShare').textContent = pct + '%';
 
@@ -1748,9 +1758,33 @@
   }
 
   // ==================== TAB 5: CV AWARDS (3 MODOS — ETAPA 3) ====================
+  function computeDynamicTopScorerLabel() {
+    const scorers = (analytics && analytics.scorers) ? analytics.scorers : [];
+    if (!scorers.length) return null;
+    const topGoals = Number(scorers[0].goals || 0);
+    if (topGoals <= 0) return null;
+    const leaders = scorers.filter((s) => Number(s.goals || 0) === topGoals).map((s) => s.name);
+    return `${leaders.join(' & ')} (${topGoals} ${topGoals === 1 ? 'gol' : 'gols'})`;
+  }
+
+  function resolveAwardCategory(cat) {
+    if (!cat) return cat;
+    const isTopScorerCat = cat.id === 'chuteira' || /chuteira|artilheir/i.test(cat.title || '');
+    const rawLocked = String(cat.lockedWinner || '').trim();
+    const wantsAuto = rawLocked.toUpperCase() === 'AUTO'
+      || (isTopScorerCat && /\(\d+\s*gols?\)/i.test(rawLocked));
+    if (isTopScorerCat && wantsAuto) {
+      const dyn = computeDynamicTopScorerLabel();
+      if (dyn) return { ...cat, lockedWinner: dyn, _dynamicWinner: true };
+    }
+    return cat;
+  }
+
   function getActiveAwardCategories() {
     const includeBagre = votesState.includeBagre !== false;
-    return (currentSeason.awardsCategories || []).filter((c) => includeBagre || !c.humorous);
+    return (currentSeason.awardsCategories || [])
+      .filter((c) => includeBagre || !c.humorous)
+      .map(resolveAwardCategory);
   }
 
   function switchAwardsMode(mode) {
@@ -2617,9 +2651,13 @@
       const homeList = document.getElementById('homeAgendaList');
       if (homeCard && homeList) {
         const top3 = upcoming.slice(0, 3);
+        const headingEl = homeCard.querySelector('.hero-heading');
+        homeCard.classList.toggle('is-empty', top3.length === 0);
         if (!top3.length) {
-          homeList.innerHTML = `<div class="agenda-empty-inline">Nenhum compromisso futuro cadastrado ainda. A diretoria atualiza a agenda pelo Painel ADM.</div>`;
+          if (headingEl) headingEl.innerHTML = `📅 Sem compromissos futuros na agenda`;
+          homeList.innerHTML = '';
         } else {
+          if (headingEl) headingEl.innerHTML = `📅 Próximos <span class="accent">Compromissos</span>`;
           homeList.innerHTML = top3.map((it) => renderAgendaCardHtml(it, true)).join('');
         }
       }

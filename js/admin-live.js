@@ -140,8 +140,18 @@
     try {
       const raw = localStorage.getItem(LIVE_STORAGE_KEY);
       if (!raw) return defaultDraft();
-      const parsed = JSON.parse(raw);
-      return Object.assign(defaultDraft(), parsed);
+      const parsed = Object.assign(defaultDraft(), JSON.parse(raw));
+      const active = Boolean(
+        String(parsed.opp || '').trim() ||
+        (parsed.attendance && parsed.attendance.length > 0) ||
+        (parsed.events && parsed.events.length > 0) ||
+        parsed.gf > 0 ||
+        parsed.ga > 0 ||
+        parsed.clockAccumSec > 0 ||
+        parsed.clockRunning
+      );
+      if (!active) parsed.step = 1;
+      return parsed;
     } catch (e) {
       return defaultDraft();
     }
@@ -921,7 +931,7 @@
     const mvpCandidates = presentSet.size
       ? allPlayers.filter((p) => presentSet.has(p.name))
       : allPlayers;
-    const showPen = draft.hasPenalties || draft.gf === draft.ga;
+    const showPen = Boolean(draft.hasPenalties);
 
     return `
       <div class="adm-card">
@@ -1124,7 +1134,6 @@
           draft.clockRunning = false;
           draft.clockStartedAt = null;
         }
-        if (draft.gf === draft.ga) draft.hasPenalties = true;
         draft.step = 3;
         persistDraft();
         render();

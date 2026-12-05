@@ -14,6 +14,7 @@
   let matchRes = 'ALL';
   let expandedMatchId = null;
   let editingMatchId = null;
+  let editDraft = null;
 
   function esc(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -122,13 +123,13 @@
                   </div>
                   <div class="more-match-actions">
                     ${hasSum ? `<button type="button" class="adm-qbtn" data-toggle-sum="${m.id}" title="Ver súmula">${isExp ? 'Fechar' : 'Súmula'}</button>` : ''}
-                    <button type="button" class="adm-qbtn" data-edit-match="${m.id}" title="Editar jogo">✏️</button>
-                    <button type="button" class="adm-qbtn more-del-btn" data-del-match="${m.id}" data-has-sum="${hasSum ? '1' : '0'}" title="Excluir jogo">🗑️</button>
+                    <button type="button" class="adm-qbtn" data-edit-match="${m.id}" title="Editar jogo" aria-label="Editar jogo #${m.id} contra ${esc(m.opp)}">✏️</button>
+                    <button type="button" class="adm-qbtn more-del-btn" data-del-match="${m.id}" data-has-sum="${hasSum ? '1' : '0'}" title="Excluir jogo" aria-label="Excluir jogo #${m.id} contra ${esc(m.opp)}">🗑️</button>
                   </div>
                 </div>
 
                 ${isExp && hasSum ? renderSummaryDetailHtml(m.summary) : ''}
-                ${isEdit ? renderEditMatchFormHtml(m) : ''}
+                ${isEdit ? renderEditMatchFormHtml(m, state) : ''}
               </div>
             `;
           }).join('')}
@@ -153,7 +154,26 @@
     `;
   }
 
-  function renderEditMatchFormHtml(m) {
+  function initEditDraft(m) {
+    const s = (m && m.summary) ? m.summary : {};
+    editDraft = {
+      matchId: m.id,
+      scorers: Array.isArray(s.scorers) ? s.scorers.map((x) => ({ name: String(x.name || '').trim(), goals: Number(x.goals || 0) })).filter((x) => x.name && x.goals > 0) : [],
+      assists: Array.isArray(s.assists) ? s.assists.map((x) => ({ name: String(x.name || '').trim(), assists: Number(x.assists || x.qty || 0) })).filter((x) => x.name && x.assists > 0) : [],
+      attendance: Array.isArray(s.attendance) ? s.attendance.map((n) => String(n || '').trim()).filter(Boolean) : [],
+      events: Array.isArray(s.events) ? s.events.slice() : [],
+      mvp: String(s.mvp || '').trim(),
+      recalcSquad: true
+    };
+  }
+
+  function renderEditMatchFormHtml(m, state) {
+    if (!editDraft || editDraft.matchId !== m.id) initEditDraft(m);
+    const squad = (state && state.squad) ? state.squad : [];
+    const squadNames = squad.map((p) => p.name);
+    const attSet = new Set(editDraft.attendance);
+    const hasSumData = editDraft.scorers.length || editDraft.assists.length || editDraft.attendance.length || editDraft.mvp;
+
     return `
       <form class="more-edit-form" data-edit-match-form="${m.id}">
         <div class="adm-grid-2">
@@ -172,6 +192,69 @@
           <div class="adm-field"><label>Pên. CV</label><input name="penCv" type="number" min="0" max="30" class="field-input" value="${m.pen ? m.pen.cv : ''}" placeholder="—" /></div>
           <div class="adm-field"><label>Pên. Adv</label><input name="penOpp" type="number" min="0" max="30" class="field-input" value="${m.pen ? m.pen.opp : ''}" placeholder="—" /></div>
         </div>
+
+        <details class="more-advanced-details" ${hasSumData ? 'open' : ''}>
+          <summary>📋 Súmula da Partida (Gols, Assistências e Presença)</summary>
+          <div class="adm-form" style="margin-top:10px;">
+            <div class="adm-field">
+              <label>⚽ Gols do CV</label>
+              <div style="display:flex;gap:6px;">
+                <select id="editSumScorerSel" class="field-select" style="flex:1;">
+                  <option value="">Selecionar jogador...</option>
+                  <option value="Gol contra">🔄 Gol contra (adversário)</option>
+                  ${squadNames.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+                </select>
+                <input id="editSumScorerQty" type="number" min="1" max="20" value="1" class="field-input" style="width:58px;text-align:center;" />
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-add-scorer>+ Gol</button>
+              </div>
+              <div class="adm-chips">
+                ${editDraft.scorers.map((s, idx) => `
+                  <span class="adm-chip">⚽ ${esc(s.name)} (${s.goals}x) <button type="button" data-edit-rm-scorer="${idx}" aria-label="Remover ${esc(s.name)}">✕</button></span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="adm-field">
+              <label>👟 Assistências</label>
+              <div style="display:flex;gap:6px;">
+                <select id="editSumAssistSel" class="field-select" style="flex:1;">
+                  <option value="">Selecionar jogador...</option>
+                  ${squadNames.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+                </select>
+                <input id="editSumAssistQty" type="number" min="1" max="20" value="1" class="field-input" style="width:58px;text-align:center;" />
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-add-assist>+ Assist.</button>
+              </div>
+              <div class="adm-chips">
+                ${editDraft.assists.map((a, idx) => `
+                  <span class="adm-chip">👟 ${esc(a.name)} (${a.assists}x) <button type="button" data-edit-rm-assist="${idx}" aria-label="Remover ${esc(a.name)}">✕</button></span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="adm-field">
+              <label for="editSumMvp">⚡ MVP (opcional)</label>
+              <select id="editSumMvp" class="field-select">
+                <option value="">Nenhum</option>
+                ${squadNames.map((n) => `<option value="${esc(n)}" ${editDraft.mvp === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="adm-field">
+              <label>👥 Presença em campo (${editDraft.attendance.length})</label>
+              <div class="adm-chips">
+                ${squadNames.map((n) => `
+                  <button type="button" class="adm-qbtn ${attSet.has(n) ? 'is-active' : ''}" data-edit-toggle-att="${esc(n)}">${attSet.has(n) ? '✓ ' : ''}${esc(n)}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <label class="checkbox-chip">
+              <input id="editSumRecalc" type="checkbox" ${editDraft.recalcSquad ? 'checked' : ''} />
+              <span>Recalcular gols, assistências e jogos no Elenco automaticamente</span>
+            </label>
+          </div>
+        </details>
+
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="btn btn-ghost btn-sm" data-cancel-edit-match>Cancelar</button>
           <button type="submit" class="btn btn-primary btn-sm">Salvar Alteração</button>
@@ -236,6 +319,17 @@
               const totalCatVotes = rows.reduce((acc, [, n]) => acc + n, 0);
               const leader = rows.length ? rows[0][0] : '';
 
+              const isTopScorerCat = cat.id === 'chuteira' || /chuteira|artilheir/i.test(cat.title || '');
+              const sortedSquad = (state.squad || []).filter((p) => Number(p.goals || 0) > 0).sort((a, b) => Number(b.goals) - Number(a.goals));
+              const autoLeader = (() => {
+                if (!sortedSquad.length) return '';
+                const tg = Number(sortedSquad[0].goals);
+                const names = sortedSquad.filter((p) => Number(p.goals) === tg).map((p) => p.name);
+                return `${names.join(' & ')} (${tg} ${tg === 1 ? 'gol' : 'gols'})`;
+              })();
+              const isAutoMode = isTopScorerCat && (String(cat.lockedWinner || '').trim().toUpperCase() === 'AUTO' || /\(\d+\s*gols?\)/i.test(String(cat.lockedWinner || '')));
+              const displayWinner = isAutoMode && autoLeader ? `Auto → ${autoLeader}` : cat.lockedWinner;
+
               return `
                 <div class="more-award-card">
                   <div class="more-award-head">
@@ -243,8 +337,17 @@
                       <div class="more-award-title">${esc(cat.title)}</div>
                       <div class="adm-player-meta">${totalCatVotes} voto(s) apurado(s)</div>
                     </div>
-                    ${cat.lockedWinner ? `<span class="more-winner-pill">🏆 ${esc(cat.lockedWinner)}</span>` : ''}
+                    ${displayWinner ? `<span class="more-winner-pill">🏆 ${esc(displayWinner)}</span>` : ''}
                   </div>
+
+                  ${isTopScorerCat && autoLeader ? `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 8px;border-radius:8px;background:rgba(178,217,51,0.08);border:1px solid rgba(178,217,51,0.22);font-size:11.5px;">
+                      <span>Artilharia atual: <strong>${esc(autoLeader)}</strong></span>
+                      <button type="button" class="adm-qbtn ${String(cat.lockedWinner || '').trim().toUpperCase() === 'AUTO' ? 'is-active' : ''}" data-set-winner="${esc(cat.id)}" data-winner-name="AUTO">
+                        ${String(cat.lockedWinner || '').trim().toUpperCase() === 'AUTO' ? '✓ Automático' : '🔄 Usar Automático'}
+                      </button>
+                    </div>
+                  ` : ''}
 
                   ${!rows.length ? `<div class="adm-player-meta" style="padding:6px 0;">Aguardando votos nesta categoria.</div>` : `
                     <div class="more-bars">
@@ -311,25 +414,10 @@
     const cfg = state.config || {};
     return `
       <div class="adm-card">
-        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">⚙️ Textos do Site &amp; Temporada ${state.season}</h3>
-        <p class="section-subtitle" style="margin-bottom:14px;">Altere textos da capa, gols contra e o PIN do Painel ADM sem precisar abrir a planilha.</p>
+        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">⚙️ Configurações da Temporada ${state.season}</h3>
+        <p class="section-subtitle" style="margin-bottom:14px;">Ajuste gols contra a favor e a segurança do Painel ADM sem precisar abrir a planilha.</p>
 
         <form id="moreConfigForm" class="adm-form">
-          <div class="adm-field">
-            <label for="cfgTitle">Título Principal (Hero)</label>
-            <input id="cfgTitle" type="text" class="field-input" value="${esc(cfg.title || '')}" placeholder="Ex: CV 2026 — Além dos Números" />
-          </div>
-
-          <div class="adm-field">
-            <label for="cfgKicker">Etiqueta Superior (Kicker)</label>
-            <input id="cfgKicker" type="text" class="field-input" value="${esc(cfg.kicker || '')}" placeholder="Ex: Retrospectiva Oficial • Temporada 2026" />
-          </div>
-
-          <div class="adm-field">
-            <label for="cfgHeroLead">Texto de Apresentação (Hero Lead)</label>
-            <textarea id="cfgHeroLead" class="modal-textarea" style="min-height:86px;font-family:inherit;font-size:13px;" placeholder="Resumo da temporada exibido na capa...">${esc(cfg.heroLead || '')}</textarea>
-          </div>
-
           <div class="adm-field">
             <label for="cfgOwnGoals">Gols Contra a Favor (${state.season})</label>
             <input id="cfgOwnGoals" type="number" min="0" max="99" class="field-input" value="${cfg.ownGoals ?? state.ownGoals ?? 0}" />
@@ -348,6 +436,24 @@
               </div>
             </div>
           </div>
+
+          <details class="more-advanced-details">
+            <summary>Metadados da temporada (título da aba / compartilhamento)</summary>
+            <div class="adm-form" style="margin-top:10px;">
+              <div class="adm-field">
+                <label for="cfgTitle">Título da Temporada</label>
+                <input id="cfgTitle" type="text" class="field-input" value="${esc(cfg.title || '')}" placeholder="Ex: CV 2026 — Além dos Números" />
+              </div>
+              <div class="adm-field">
+                <label for="cfgKicker">Etiqueta (Kicker — legado)</label>
+                <input id="cfgKicker" type="text" class="field-input" value="${esc(cfg.kicker || '')}" placeholder="Ex: Retrospectiva Oficial • Temporada 2026" />
+              </div>
+              <div class="adm-field">
+                <label for="cfgHeroLead">Resumo da Temporada (compartilhamento)</label>
+                <textarea id="cfgHeroLead" class="modal-textarea" style="min-height:76px;font-family:inherit;font-size:13px;" placeholder="Resumo opcional da temporada...">${esc(cfg.heroLead || '')}</textarea>
+              </div>
+            </div>
+          </details>
 
           <button id="moreSaveConfigBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">💾 Salvar Configurações</button>
         </form>
@@ -390,13 +496,87 @@
       containerEl.querySelectorAll('[data-edit-match]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = Number(btn.dataset.editMatch);
-          editingMatchId = editingMatchId === id ? null : id;
+          if (editingMatchId === id) {
+            editingMatchId = null;
+            editDraft = null;
+          } else {
+            editingMatchId = id;
+            const matchObj = (state.matches || []).find((x) => x.id === id);
+            if (matchObj) initEditDraft(matchObj);
+          }
           render();
         });
       });
 
       containerEl.querySelectorAll('[data-cancel-edit-match]').forEach((btn) => {
-        btn.addEventListener('click', () => { editingMatchId = null; render(); });
+        btn.addEventListener('click', () => { editingMatchId = null; editDraft = null; render(); });
+      });
+
+      const addScorerBtn = containerEl.querySelector('[data-edit-add-scorer]');
+      if (addScorerBtn && editDraft) {
+        addScorerBtn.addEventListener('click', () => {
+          const sel = document.getElementById('editSumScorerSel');
+          const qtyIn = document.getElementById('editSumScorerQty');
+          const name = sel ? sel.value.trim() : '';
+          const qty = Math.max(1, Number(qtyIn ? qtyIn.value : 1) || 1);
+          if (!name) return;
+          const existing = editDraft.scorers.find((x) => x.name === name);
+          if (existing) existing.goals += qty;
+          else editDraft.scorers.push({ name, goals: qty });
+          render();
+        });
+      }
+
+      containerEl.querySelectorAll('[data-edit-rm-scorer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!editDraft) return;
+          editDraft.scorers.splice(Number(btn.dataset.editRmScorer), 1);
+          render();
+        });
+      });
+
+      const addAssistBtn = containerEl.querySelector('[data-edit-add-assist]');
+      if (addAssistBtn && editDraft) {
+        addAssistBtn.addEventListener('click', () => {
+          const sel = document.getElementById('editSumAssistSel');
+          const qtyIn = document.getElementById('editSumAssistQty');
+          const name = sel ? sel.value.trim() : '';
+          const qty = Math.max(1, Number(qtyIn ? qtyIn.value : 1) || 1);
+          if (!name) return;
+          const existing = editDraft.assists.find((x) => x.name === name);
+          if (existing) existing.assists += qty;
+          else editDraft.assists.push({ name, assists: qty });
+          render();
+        });
+      }
+
+      containerEl.querySelectorAll('[data-edit-rm-assist]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!editDraft) return;
+          editDraft.assists.splice(Number(btn.dataset.editRmAssist), 1);
+          render();
+        });
+      });
+
+      const mvpSel = document.getElementById('editSumMvp');
+      if (mvpSel && editDraft) {
+        mvpSel.addEventListener('change', () => { editDraft.mvp = mvpSel.value; });
+      }
+
+      const recalcCheck = document.getElementById('editSumRecalc');
+      if (recalcCheck && editDraft) {
+        recalcCheck.addEventListener('change', () => { editDraft.recalcSquad = recalcCheck.checked; });
+      }
+
+      containerEl.querySelectorAll('[data-edit-toggle-att]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!editDraft) return;
+          const name = btn.dataset.editToggleAtt;
+          const idx = editDraft.attendance.indexOf(name);
+          if (idx >= 0) editDraft.attendance.splice(idx, 1);
+          else editDraft.attendance.push(name);
+          render();
+        });
       });
 
       containerEl.querySelectorAll('[data-edit-match-form]').forEach((form) => {
@@ -408,7 +588,7 @@
           submitBtn.disabled = true;
           submitBtn.textContent = 'Salvando...';
           try {
-            const next = await ctx.apiCall('updateMatch', {
+            const payload = {
               season: state.season,
               matchId,
               opp: fd.get('opp'),
@@ -417,8 +597,20 @@
               ga: fd.get('ga'),
               penCv: fd.get('penCv'),
               penOpp: fd.get('penOpp')
-            });
+            };
+            if (editDraft && editDraft.matchId === matchId) {
+              payload.summary = {
+                attendance: editDraft.attendance.slice(),
+                scorers: editDraft.scorers.slice(),
+                assists: editDraft.assists.slice(),
+                events: editDraft.events.slice(),
+                mvp: editDraft.mvp || ''
+              };
+              payload.recalcSquad = editDraft.recalcSquad !== false;
+            }
+            const next = await ctx.apiCall('updateMatch', payload);
             editingMatchId = null;
+            editDraft = null;
             ctx.onSaved(next);
             ctx.toast(next.message || `Jogo #${matchId} atualizado!`);
           } catch (err) {

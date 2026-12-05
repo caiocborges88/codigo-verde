@@ -179,6 +179,7 @@ button {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex-shrink: 0;
   background: none;
   border: 0;
   padding: 0;
@@ -230,14 +231,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+  transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
 }
 
 .tab-btn:hover {
@@ -255,6 +257,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .icon-svg {
@@ -958,12 +961,12 @@ button {
 }
 
 @keyframes slideReveal {
-  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  from { opacity: 0; transform: translateY(6px) scale(0.992); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .wrapped-anim {
-  animation: slideReveal 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: slideReveal 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .wrapped-hero-num {
@@ -1718,13 +1721,6 @@ button {
 }
 
 @media (min-width: 768px) {
-  .desktop-nav {
-    display: flex;
-  }
-  .mobile-menu-btn,
-  .mobile-nav {
-    display: none !important;
-  }
   .matches-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1735,6 +1731,16 @@ button {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+@media (min-width: 1080px) {
+  .desktop-nav {
+    display: flex;
+  }
+  .mobile-menu-btn,
+  .mobile-nav {
+    display: none !important;
   }
 }
 
@@ -2208,10 +2214,7 @@ body.overlay-lock {
   background: var(--cv-lime);
 }
 
-@media (max-width: 767px) {
-  .main-content {
-    padding-block: 14px 24px;
-  }
+@media (max-width: 1079px) {
   .site-footer {
     padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 22px);
   }
@@ -2222,7 +2225,13 @@ body.overlay-lock {
   }
 }
 
-@media (min-width: 768px) {
+@media (max-width: 767px) {
+  .main-content {
+    padding-block: 14px 24px;
+  }
+}
+
+@media (min-width: 1080px) {
   .bottom-nav {
     display: none;
   }
@@ -3950,11 +3959,38 @@ body.overlay-lock {
 }
 
 .adm-topbar-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 10.5px;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.adm-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv-lime);
+  box-shadow: 0 0 6px rgba(178, 217, 51, 0.75);
+  flex-shrink: 0;
+}
+
+.adm-undo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: rgba(178, 217, 51, 0.12);
+  border: 1px solid rgba(178, 217, 51, 0.35);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .adm-topbar-actions {
@@ -4071,6 +4107,67 @@ body.overlay-lock {
   background: var(--cv-lime);
   border-color: var(--cv-lime);
   color: #070a08;
+}
+
+@media (max-width: 639px) {
+  .adm-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 4px;
+  }
+  .adm-tab-btn {
+    padding: 8px 3px;
+    font-size: 10.5px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.adm-card-studio-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 960px) {
+  .adm-body {
+    max-width: 1080px;
+    padding: 18px 24px 48px;
+  }
+  #adm-panel-squad:not(.hidden),
+  #adm-panel-rachoes:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  #admPlayerEditorCard {
+    position: sticky;
+    top: 76px;
+  }
+  #admSquadList {
+    max-height: 560px;
+  }
+  .adm-card-studio-grid {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .adm-card-studio-grid .adm-form {
+    margin-top: 0 !important;
+  }
+  .adm-card-preview-stage {
+    position: sticky;
+    top: 76px;
+  }
+  .more-awards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 .adm-panel {
@@ -4997,6 +5094,36 @@ body.overlay-lock {
   color: var(--cv-lime);
 }
 
+@media (max-width: 639px) {
+  .more-subnav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 5px;
+  }
+  .more-subbtn {
+    padding: 8px 4px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.more-advanced-details {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.more-advanced-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
 .more-filter-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -5443,6 +5570,31 @@ body.overlay-lock {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.hero-agenda-banner.is-empty {
+  padding: 12px 16px;
+  gap: 0;
+}
+
+.hero-agenda-banner.is-empty .hero-agenda-crest {
+  width: 28px;
+  height: 28px;
+}
+
+.hero-agenda-banner.is-empty .hero-kicker {
+  display: none;
+}
+
+.hero-agenda-banner.is-empty .hero-heading {
+  font-size: 14px !important;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.hero-agenda-banner.is-empty .agenda-home-grid,
+.hero-agenda-banner.is-empty .rail-divider {
+  display: none;
 }
 
 .hero-agenda-head {

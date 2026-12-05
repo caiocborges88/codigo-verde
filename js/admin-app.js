@@ -18,7 +18,7 @@
   let isOpen = false;
   let currentPin = '';
   let adminState = null;
-  let activeAdminTab = 'squad';
+  let activeAdminTab = 'live';
 
   // Form states
   let selectedPlayerName = '';
@@ -28,6 +28,8 @@
   let rachaoScoreA = 0;
   let rachaoScoreB = 0;
   let rachaoScorers = [];
+  let quickUndoTimer = null;
+  let quickUndoState = null;
 
   function getStoredPin() {
     try {
@@ -71,7 +73,6 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbwlEFPRPfPrpaBZDrhT_WhlpJC4W6CzGfjVCxvMC9LgCCPtpkq35xR_1cKpbyUGOAS1/exec';
   let cachedResolvedUrl = '';
 
   async function resolveSheetsApiUrl() {
@@ -90,7 +91,7 @@
         }
       }
     } catch (e) {}
-    return DEFAULT_SHEETS_API_URL;
+    return '';
   }
 
   async function apiCall(action, payload, pinOverride) {
@@ -218,21 +219,25 @@
 
             <!-- Sub-Tabs -->
             <nav class="adm-tabs" role="tablist" aria-label="Módulos do Painel ADM">
-              <button type="button" class="adm-tab-btn active" data-adm-tab="squad">👥 Elenco</button>
+              <button type="button" class="adm-tab-btn active" data-adm-tab="live">⏱️ Ao Vivo</button>
+              <button type="button" class="adm-tab-btn" data-adm-tab="squad">👥 Elenco</button>
               <button type="button" class="adm-tab-btn" data-adm-tab="cards">✨ Cartas</button>
               <button type="button" class="adm-tab-btn" data-adm-tab="rachoes">⚽ Rachões</button>
-              <button type="button" class="adm-tab-btn" data-adm-tab="live">⏱️ Ao Vivo</button>
               <button type="button" class="adm-tab-btn" data-adm-tab="more">⚙️ Gestão</button>
             </nav>
 
             <!-- ========== TAB: ELENCO ÁGIL ========== -->
-            <section id="adm-panel-squad" class="adm-panel">
+            <section id="adm-panel-squad" class="adm-panel hidden">
               <div class="adm-card">
                 <div class="adm-card-head">
                   <h3 class="section-title" style="font-size:16px;">Elenco &amp; Atalhos Rápidos</h3>
                   <button id="admNewPlayerBtn" type="button" class="btn btn-primary btn-sm">+ Novo</button>
                 </div>
                 <input id="admSquadSearch" type="search" class="field-input" placeholder="Buscar jogador..." style="margin-bottom:10px;" />
+                <div id="admQuickUndoBar" class="adm-undo-bar hidden" role="status" aria-live="polite">
+                  <span id="admQuickUndoMsg"></span>
+                  <button id="admQuickUndoBtn" type="button" class="btn btn-secondary btn-sm">↩ Desfazer</button>
+                </div>
                 <div id="admSquadList" class="adm-list"></div>
               </div>
 
@@ -296,6 +301,7 @@
                 <p class="section-subtitle" style="margin-bottom:14px;">Veja exatamente como a carta vai ficar antes de publicar no app!</p>
 
                 <!-- Preview Real EA FC com Molduras IA -->
+                <div class="adm-card-studio-grid">
                 <div class="adm-card-preview-stage">
                   <div id="admLiveFutCard" class="fut-card" data-rarity="motm" style="width:224px;max-width:224px;">
                     <img id="admPrevFrame" src="assets/cards/motm.webp" alt="" class="fut-frame-bg" />
@@ -319,7 +325,7 @@
                         <div><div id="admPrevG" class="fut-stat-val" style="font-size:11px;">0</div><div class="fut-stat-cap" style="font-size:6.5px;">GOLS</div></div>
                         <div><div id="admPrevJ" class="fut-stat-val" style="font-size:11px;">—</div><div class="fut-stat-cap" style="font-size:6.5px;">JOGOS</div></div>
                         <div><div id="admPrevA" class="fut-stat-val" style="font-size:11px;">—</div><div class="fut-stat-cap" style="font-size:6.5px;">ASSIST</div></div>
-                        <div><div id="admPrevPct" class="fut-stat-val" style="font-size:11px;">0%</div><div class="fut-stat-cap" style="font-size:6.5px;">% CV</div></div>
+                        <div><div id="admPrevPct" class="fut-stat-val" style="font-size:11px;">0%</div><div class="fut-stat-cap" style="font-size:6.5px;">DO TIME</div></div>
                       </div>
                     </div>
                   </div>
@@ -373,6 +379,7 @@
 
                   <button id="admSaveCardBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">✨ Publicar Carta Especial</button>
                 </form>
+                </div>
               </div>
 
               <div class="adm-card">
@@ -434,7 +441,7 @@
             </section>
 
             <!-- ========== TAB: AO VIVO (ETAPA 2) ========== -->
-            <section id="adm-panel-live" class="adm-panel hidden">
+            <section id="adm-panel-live" class="adm-panel">
               <div class="adm-card" style="text-align:center;padding:28px 18px;">
                 <div style="font-size:36px;margin-bottom:8px;">⏱️⚽</div>
                 <h3 class="section-title">Modo Partida ao Vivo — Etapa 2</h3>
@@ -496,7 +503,7 @@
     document.getElementById('admDashView').classList.remove('hidden');
 
     const k = data.kpis || { j: 0, aprov: 0, gp: 0 };
-    document.getElementById('admTopbarSub').textContent = `Temporada ${data.season} • Conectado`;
+    document.getElementById('admTopbarSub').innerHTML = `<span class="adm-status-dot" title="Conectado" aria-hidden="true"></span><span>Temporada ${esc(data.season)}</span>`;
     document.getElementById('admKpiJ').textContent = k.j;
     document.getElementById('admKpiAprov').textContent = String(k.aprov).replace('.', ',') + '%';
     document.getElementById('admKpiG').textContent = k.gp;
@@ -568,6 +575,8 @@
         if (!p) return;
         const field = btn.dataset.qfield;
         const delta = Number(btn.dataset.qval);
+        const prevGames = p.games ?? '';
+        const prevGoals = p.goals;
         btn.disabled = true;
         try {
           const nextVal = Math.max(0, Number(p[field] || 0) + delta);
@@ -575,14 +584,25 @@
             season: adminState.season,
             name: p.name,
             pos: p.pos || '',
-            games: field === 'games' ? nextVal : (p.games ?? ''),
-            goals: field === 'goals' ? nextVal : p.goals,
+            games: field === 'games' ? nextVal : prevGames,
+            goals: field === 'goals' ? nextVal : prevGoals,
             assists: p.assists ?? '',
             ovr: p.ovr ?? ''
           };
           const next = await apiCall('savePlayer', payload);
           renderDashboard(next);
-          toast(`${p.name}: ${field === 'goals' ? nextVal + ' gols' : nextVal + ' jogos'}!`);
+          showQuickUndo({
+            label: `${p.name}: ${field === 'goals' ? nextVal + ' gols (+1G)' : nextVal + ' jogos (+1J)'}`,
+            revertPayload: {
+              season: adminState.season,
+              name: p.name,
+              pos: p.pos || '',
+              games: prevGames,
+              goals: prevGoals,
+              assists: p.assists ?? '',
+              ovr: p.ovr ?? ''
+            }
+          });
           syncPublicAfterMutation();
         } catch (err) {
           toast(err.message, true);
@@ -590,6 +610,47 @@
         }
       });
     });
+  }
+
+  function hideQuickUndo() {
+    if (quickUndoTimer) { clearTimeout(quickUndoTimer); quickUndoTimer = null; }
+    quickUndoState = null;
+    const bar = document.getElementById('admQuickUndoBar');
+    if (bar) bar.classList.add('hidden');
+  }
+
+  function showQuickUndo(info) {
+    if (quickUndoTimer) clearTimeout(quickUndoTimer);
+    quickUndoState = info;
+    const bar = document.getElementById('admQuickUndoBar');
+    const msg = document.getElementById('admQuickUndoMsg');
+    const btn = document.getElementById('admQuickUndoBtn');
+    if (!bar || !msg || !btn) {
+      toast(info.label);
+      return;
+    }
+    msg.textContent = `✓ ${info.label}`;
+    btn.disabled = false;
+    btn.textContent = '↩ Desfazer';
+    bar.classList.remove('hidden');
+    btn.onclick = async () => {
+      if (!quickUndoState) return;
+      const rev = quickUndoState.revertPayload;
+      btn.disabled = true;
+      btn.textContent = 'Desfazendo...';
+      try {
+        const next = await apiCall('savePlayer', rev);
+        hideQuickUndo();
+        renderDashboard(next);
+        toast(`Alteração em ${rev.name} desfeita.`);
+        syncPublicAfterMutation();
+      } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+        btn.textContent = '↩ Desfazer';
+      }
+    };
+    quickUndoTimer = setTimeout(hideQuickUndo, 7000);
   }
 
   function loadPlayerForm(p) {

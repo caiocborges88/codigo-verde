@@ -373,8 +373,11 @@
       const pct = sc.totalGoals ? ((player.goals / sc.totalGoals) * 100).toFixed(1).replace('.', ',') + '%' : '0%';
       const ovr = player.ovr || sc.computeOvr(player) || 82;
       const defaultSub = sc.isAllTime
-        ? `Histórico ${sc.seasonLabel} • ${pct} dos gols`
-        : `Temporada ${sc.seasonLabel} • ${pct} dos gols`;
+        ? `Histórico ${sc.seasonLabel} • ${pct}`
+        : `Temporada ${sc.seasonLabel} • ${pct}`;
+      const gNum = Number(player.games);
+      const glNum = Number(player.goals) || 0;
+      const gamesVal = (gNum > 0 && !(glNum > 0 && gNum < glNum)) ? String(gNum) : '—';
       return {
         player,
         name: player.name,
@@ -385,9 +388,9 @@
         photoSrc: customPhotoDataUrl || player.photo || '',
         stats: [
           { val: String(player.goals ?? 0), label: 'GOLS' },
-          { val: player.games ? String(player.games) : '—', label: 'JOGOS' },
+          { val: gamesVal, label: 'JOGOS' },
           { val: player.assists ? String(player.assists) : '—', label: 'ASSIST' },
-          { val: pct, label: '% CV' }
+          { val: pct, label: 'DO TIME' }
         ],
         customStats: null,
         footerText: `${sc.isAllTime ? 'HISTÓRICO' : 'TEMPORADA'} ${sc.seasonLabel} • CÓDIGO VERDE`
