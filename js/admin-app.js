@@ -116,7 +116,10 @@
     return data;
   }
 
-  function resizeImageToJpeg(file, maxSize) {
+  async function resizeImageToJpeg(file, maxSize) {
+    const readyBlob = (window.CVImageUtils && window.CVImageUtils.normalizeHeicIfNeeded)
+      ? await window.CVImageUtils.normalizeHeicIfNeeded(file)
+      : file;
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -137,7 +140,7 @@
         img.src = reader.result;
       };
       reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(readyBlob);
     });
   }
 
@@ -254,7 +257,7 @@
                       <div style="display:flex;flex-wrap:wrap;gap:6px;">
                         <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
                           📷 Foto
-                          <input id="admPlayerPhotoFile" type="file" accept="image/*" class="hidden" />
+                          <input id="admPlayerPhotoFile" type="file" accept="image/*,.heic,.heif" class="hidden" />
                         </label>
                         <button id="admClearPhotoBtn" type="button" class="btn btn-ghost btn-sm hidden">Remover Foto</button>
                       </div>
@@ -335,7 +338,7 @@
                   <div style="display:flex;align-items:center;gap:10px;">
                     <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
                       📷 Foto do Fotógrafo
-                      <input id="admCPhotoFile" type="file" accept="image/*" class="hidden" />
+                      <input id="admCPhotoFile" type="file" accept="image/*,.heic,.heif" class="hidden" />
                     </label>
                     <span id="admCPhotoNote" style="font-size:11px;color:var(--text-muted);">Opcional (usa a foto do elenco se vazia).</span>
                   </div>

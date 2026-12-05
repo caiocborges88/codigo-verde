@@ -20,18 +20,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=19" />
+  <link rel="stylesheet" href="styles/main.css?v=20" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=7" defer></script>
-  <script src="js/card-exporter.js?v=14" defer></script>
+  <script src="js/card-exporter.js?v=15" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=18" defer></script>
-  <script src="js/card-studio.js?v=15" defer></script>
+  <script src="js/app.js?v=19" defer></script>
+  <script src="js/card-studio.js?v=16" defer></script>
   <script src="js/admin-live.js?v=17" defer></script>
-  <script src="js/admin-more.js?v=17" defer></script>
-  <script src="js/admin-app.js?v=21" defer></script>
+  <script src="js/admin-more.js?v=19" defer></script>
+  <script src="js/admin-app.js?v=22" defer></script>
 </head>
 <body>
   <!-- HEADER -->
@@ -47,7 +47,7 @@
 
       <nav class="desktop-nav" aria-label="Navegação principal">
         <button type="button" data-tab="overview" class="tab-btn active" aria-current="page">Visão Geral</button>
-        <button type="button" data-tab="agenda" class="tab-btn">Agenda</button>
+        <button type="button" data-tab="agenda" class="tab-btn">Agenda &amp; Artes</button>
         <button type="button" data-tab="wrapped" class="tab-btn">Wrapped</button>
         <button type="button" data-tab="stats" class="tab-btn">Jogos &amp; Torneios</button>
         <button type="button" data-tab="squad" class="tab-btn">Artilharia &amp; Cards</button>
@@ -101,6 +101,26 @@
         </div>
         <div id="homeAgendaList" class="agenda-home-grid"></div>
         <div class="rail-divider" aria-hidden="true"></div>
+      </article>
+
+      <!-- Destaque: Arte Oficial (Próximo Jogo / Tabela / Aviso) -->
+      <article id="homeFeaturedArteCard" class="home-arte-card hidden" data-ov-section="summary" aria-label="Arte em Destaque">
+        <button id="homeArteThumbBtn" type="button" class="home-arte-thumb" aria-label="Ampliar arte em destaque">
+          <img id="homeArteImg" src="" alt="" loading="lazy" />
+        </button>
+        <div class="home-arte-body">
+          <div class="home-arte-meta">
+            <span id="homeArteCatPill" class="split-tag highlight">⚔️ Confronto</span>
+            <span class="home-arte-badge">Arte Oficial</span>
+          </div>
+          <h2 id="homeArteTitle" class="home-arte-title">Arte em Destaque</h2>
+          <p id="homeArteCaption" class="home-arte-caption"></p>
+          <div class="home-arte-actions">
+            <button id="homeArteShareBtn" type="button" class="btn btn-primary btn-sm">📲 Compartilhar</button>
+            <button id="homeArteViewBtn" type="button" class="btn btn-secondary btn-sm">🔍 Ver Arte</button>
+            <button id="homeArteAllBtn" type="button" class="btn btn-ghost btn-sm">Todas as artes →</button>
+          </div>
+        </div>
       </article>
 
       <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
@@ -184,9 +204,14 @@
       </div>
     </section>
 
-    <!-- ==================== TAB AGENDA: CALENDÁRIO ANUAL DO TIME ==================== -->
-    <section id="tab-agenda" class="tab-section hidden" aria-label="Agenda Oficial do Time">
-      <article class="surface-card">
+    <!-- ==================== TAB AGENDA & ARTES ==================== -->
+    <section id="tab-agenda" class="tab-section hidden" aria-label="Agenda e Artes Oficiais do Time">
+      <div class="agenda-subtabs" role="tablist" aria-label="Seções de Agenda e Artes">
+        <button type="button" class="agenda-subtab-btn active" data-agenda-sub="compromissos" role="tab" aria-selected="true">📅 Compromissos</button>
+        <button type="button" class="agenda-subtab-btn" data-agenda-sub="artes" role="tab" aria-selected="false">🎨 Artes &amp; Avisos <span id="artesTabCount" class="agenda-subtab-count">0</span></button>
+      </div>
+
+      <article id="agendaSubPane" class="surface-card">
         <div class="section-header">
           <div>
             <h2 id="agendaHeading" class="section-title">📅 Agenda Oficial 2026</h2>
@@ -210,6 +235,25 @@
         </div>
 
         <div id="agendaFullList" class="agenda-full-list"></div>
+      </article>
+
+      <article id="artesSubPane" class="surface-card hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">🎨 Artes &amp; Avisos Oficiais</h2>
+            <p class="section-subtitle">Artes dos confrontos, tabelas e comunicados prontos para compartilhar no WhatsApp e Stories</p>
+          </div>
+          <span id="artesCountBadge" class="split-tag highlight">0 artes</span>
+        </div>
+
+        <div id="artesCategoryPills" class="filter-pills" style="margin-bottom:14px;" role="group" aria-label="Filtrar artes por categoria">
+          <button type="button" class="filter-pill active" data-arte-cat="ALL">Todas</button>
+          <button type="button" class="filter-pill" data-arte-cat="confronto">⚔️ Confrontos</button>
+          <button type="button" class="filter-pill" data-arte-cat="tabela">📊 Tabelas</button>
+          <button type="button" class="filter-pill" data-arte-cat="aviso">📢 Avisos</button>
+        </div>
+
+        <div id="artesGalleryGrid" class="artes-grid"></div>
       </article>
     </section>
 
@@ -638,6 +682,7 @@
       <div class="footer-actions">
         <span id="footerStatsLine" class="tabular-nums">35 jogos • 18V 11E 6D • 73 GP • 38 GC • +35 SG</span>
         <span id="dataSourceBadge" class="comp-pill" title="Fonte de dados oficial">Dados oficiais</span>
+        <button id="openAboutBtn" type="button" class="footer-about-btn" title="Sobre o app e contato">Sobre • CBT Studio &amp; Soluções</button>
       </div>
       <button id="openAdminBtn" type="button" class="footer-admin-btn" title="Acesso Administrativo (Diretoria)" aria-label="Abrir Painel Administrativo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -709,6 +754,59 @@
         <li>Toque em <strong>Adicionar</strong> — pronto! O app do Código Verde aparece junto dos seus aplicativos.</li>
       </ol>
       <button id="iosInstallOk" type="button" class="btn btn-primary" style="width:100%;">Entendi!</button>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX DE ARTES & AVISOS -->
+  <div id="arteLightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="arteLightboxTitle">
+    <div class="modal-panel arte-lightbox-panel">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <div style="min-width:0;">
+          <span id="arteLightboxCat" class="split-tag highlight" style="margin-bottom:4px;display:inline-flex;">⚔️ Confronto</span>
+          <h3 id="arteLightboxTitle" class="section-title" style="font-size:17px;">Arte Oficial</h3>
+        </div>
+        <button id="arteLightboxClose" type="button" class="sheet-close-btn" style="display:inline-flex;" aria-label="Fechar">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="arte-lightbox-stage">
+        <img id="arteLightboxImg" src="" alt="" />
+      </div>
+      <p id="arteLightboxCaption" class="arte-lightbox-caption"></p>
+      <div class="arte-lightbox-actions">
+        <button id="arteLightboxShareBtn" type="button" class="btn btn-primary" style="flex:1;">📲 Compartilhar</button>
+        <button id="arteLightboxDownloadBtn" type="button" class="btn btn-secondary">⬇️ Baixar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SOBRE (CBT STUDIO & SOLUÇÕES) -->
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-panel about-modal-panel">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="assets/escudo-cv.png" alt="" aria-hidden="true" style="width:36px;height:36px;object-fit:contain;" />
+          <div>
+            <h3 id="aboutModalTitle" class="section-title" style="font-size:17px;">Sobre o App</h3>
+            <p class="section-subtitle" style="margin-top:2px;">Código Verde — Central Oficial</p>
+          </div>
+        </div>
+        <button id="aboutModalClose" type="button" class="sheet-close-btn" style="display:inline-flex;" aria-label="Fechar">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;margin:0 0 14px;">
+        Aplicativo oficial do <strong>Código Verde</strong> com retrospectiva multi-temporada, CV Wrapped, estatísticas de jogos e torneios, cards estilo EA FC, CV Awards, galeria de artes e súmula ao vivo em campo.
+      </p>
+      <div class="about-dev-box">
+        <div class="adm-kicker" style="margin-bottom:4px;">Desenvolvimento &amp; Contato</div>
+        <div class="about-dev-name">CBT Studio &amp; Soluções</div>
+        <a href="mailto:cbtstudio.app@gmail.com" class="about-dev-email">cbtstudio.app@gmail.com</a>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <a href="mailto:cbtstudio.app@gmail.com" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">✉️ Enviar e-mail</a>
+          <button id="aboutCopyEmailBtn" type="button" class="btn btn-secondary btn-sm">📋 Copiar e-mail</button>
+        </div>
+      </div>
     </div>
   </div>
 

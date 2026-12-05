@@ -2699,10 +2699,254 @@
           <div class="agenda-month-items">${list.map((it) => renderAgendaCardHtml(it, false)).join('')}</div>
         </div>
       `).join('');
+
+      if (window.renderArtesSection) window.renderArtesSection();
     };
 
     const goToAgendaBtn = document.getElementById('goToAgendaBtn');
-    if (goToAgendaBtn) goToAgendaBtn.addEventListener('click', () => switchTab('agenda'));
+    if (goToAgendaBtn) goToAgendaBtn.addEventListener('click', () => {
+      switchAgendaSubTab('compromissos');
+      switchTab('agenda');
+    });
+
+    // ==================== GALERIA DE ARTES & AVISOS ====================
+    const DEFAULT_ARTES_2026 = [
+      {
+        id: 'arte-final-ouro-ii-paulista',
+        season: 2026,
+        category: 'confronto',
+        title: 'Final Ouro II — Código Verde × Paulista',
+        caption: 'Pepe Mujica 35+ • Dia 06/12 às 15h • Campo Ipiranguinha (Guarulhos) — Rua Pedro Álvares Cabral, 304',
+        image: 'assets/artes/final-ouro-ii-paulista.jpg',
+        featured: true,
+        createdAt: '2026-12-05T18:55:00.000Z'
+      }
+    ];
+    const ARTE_CAT_META = {
+      confronto: { icon: '⚔️', label: 'Confronto' },
+      tabela: { icon: '📊', label: 'Tabela' },
+      aviso: { icon: '📢', label: 'Aviso' }
+    };
+    let activeAgendaSub = 'compromissos';
+    let arteCatFilter = 'ALL';
+    let lightboxArte = null;
+
+    function switchAgendaSubTab(sub) {
+      activeAgendaSub = sub === 'artes' ? 'artes' : 'compromissos';
+      document.querySelectorAll('[data-agenda-sub]').forEach((btn) => {
+        const on = btn.dataset.agendaSub === activeAgendaSub;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const agPane = document.getElementById('agendaSubPane');
+      const arPane = document.getElementById('artesSubPane');
+      if (agPane) agPane.classList.toggle('hidden', activeAgendaSub !== 'compromissos');
+      if (arPane) arPane.classList.toggle('hidden', activeAgendaSub !== 'artes');
+    }
+
+    function getSeasonArtes() {
+      const fromData = (currentSeason && Array.isArray(currentSeason.artes)) ? currentSeason.artes : [];
+      if (fromData.length) return fromData;
+      const yr = currentSeason ? Number(currentSeason.season) : 2026;
+      if (yr === 2026 || (currentSeason && currentSeason.isAllTime)) return DEFAULT_ARTES_2026;
+      return [];
+    }
+
+    async function shareOrDownloadArte(arte, forceDownload) {
+      if (!arte || !arte.image) return;
+      const slug = String(arte.title || 'arte-cv').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'arte-cv';
+      const fileName = `${slug}.jpg`;
+      try {
+        const res = await fetch(arte.image, { mode: 'cors' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const mime = blob.type || 'image/jpeg';
+        const ext = mime.includes('png') ? 'png' : (mime.includes('webp') ? 'webp' : 'jpg');
+        const finalName = `${slug}.${ext}`;
+
+        if (!forceDownload && navigator.share && navigator.canShare) {
+          const file = new File([blob], finalName, { type: mime });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: arte.title || 'Código Verde',
+              text: arte.caption || arte.title || 'Código Verde'
+            });
+            return;
+          }
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = finalName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+        showToast('Arte baixada!');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        window.open(arte.image, '_blank', 'noopener,noreferrer');
+        showToast('Arte aberta em nova aba para salvar/compartilhar.');
+      }
+    }
+
+    function openArteLightbox(arte) {
+      if (!arte) return;
+      lightboxArte = arte;
+      const modal = document.getElementById('arteLightboxModal');
+      if (!modal) return;
+      const cm = ARTE_CAT_META[arte.category] || ARTE_CAT_META.confronto;
+      document.getElementById('arteLightboxCat').textContent = `${cm.icon} ${cm.label}`;
+      document.getElementById('arteLightboxTitle').textContent = arte.title || 'Arte Oficial CV';
+      const img = document.getElementById('arteLightboxImg');
+      img.src = arte.image;
+      img.alt = arte.title || 'Arte Oficial CV';
+      const cap = document.getElementById('arteLightboxCaption');
+      cap.textContent = arte.caption || '';
+      cap.classList.toggle('hidden', !arte.caption);
+      modal.classList.remove('hidden');
+    }
+
+    function closeArteLightbox() {
+      const modal = document.getElementById('arteLightboxModal');
+      if (modal) modal.classList.add('hidden');
+      lightboxArte = null;
+    }
+
+    window.renderArtesSection = function renderArtesSectionImpl() {
+      const list = getSeasonArtes();
+      const tabCount = document.getElementById('artesTabCount');
+      const countBadge = document.getElementById('artesCountBadge');
+      if (tabCount) tabCount.textContent = String(list.length);
+      if (countBadge) countBadge.textContent = `${list.length} ${list.length === 1 ? 'arte' : 'artes'}`;
+
+      // 1. Featured Arte Card on Visão Geral
+      const homeCard = document.getElementById('homeFeaturedArteCard');
+      const featured = list.find((a) => a.featured) || list[0] || null;
+      if (homeCard) {
+        if (!featured) {
+          homeCard.classList.add('hidden');
+        } else {
+          const cm = ARTE_CAT_META[featured.category] || ARTE_CAT_META.confronto;
+          homeCard.classList.remove('hidden');
+          const img = document.getElementById('homeArteImg');
+          if (img) { img.src = featured.image; img.alt = featured.title || 'Arte em Destaque'; }
+          const catEl = document.getElementById('homeArteCatPill');
+          if (catEl) catEl.textContent = `${cm.icon} ${cm.label}`;
+          const titleEl = document.getElementById('homeArteTitle');
+          if (titleEl) titleEl.textContent = featured.title || 'Arte Oficial CV';
+          const capEl = document.getElementById('homeArteCaption');
+          if (capEl) {
+            capEl.textContent = featured.caption || 'Toque para ampliar ou compartilhar no WhatsApp e Stories.';
+          }
+          const openFn = () => openArteLightbox(featured);
+          const shareFn = () => shareOrDownloadArte(featured, false);
+          const thumbBtn = document.getElementById('homeArteThumbBtn');
+          const viewBtn = document.getElementById('homeArteViewBtn');
+          const shareBtn = document.getElementById('homeArteShareBtn');
+          const allBtn = document.getElementById('homeArteAllBtn');
+          if (thumbBtn) thumbBtn.onclick = openFn;
+          if (viewBtn) viewBtn.onclick = openFn;
+          if (shareBtn) shareBtn.onclick = shareFn;
+          if (allBtn) allBtn.onclick = () => { switchAgendaSubTab('artes'); switchTab('agenda'); };
+        }
+      }
+
+      // 2. Gallery Grid inside Agenda & Artes
+      const grid = document.getElementById('artesGalleryGrid');
+      if (!grid) return;
+      const filtered = list.filter((a) => arteCatFilter === 'ALL' || (a.category || 'confronto') === arteCatFilter);
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="agenda-empty-inline" style="grid-column:1/-1;padding:28px 16px;">Nenhuma arte publicada nesta categoria ainda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((a) => {
+        const cm = ARTE_CAT_META[a.category] || ARTE_CAT_META.confronto;
+        return `
+          <article class="arte-card">
+            <button type="button" class="arte-card-media" data-arte-open="${escAg(a.id)}" aria-label="Ampliar ${escAg(a.title || 'arte')}">
+              <img src="${escAg(a.image)}" alt="${escAg(a.title || 'Arte Oficial')}" loading="lazy" />
+              ${a.featured ? `<span class="arte-featured-badge">★ Destaque</span>` : ''}
+            </button>
+            <div class="arte-card-body">
+              <span class="agenda-type-badge ${a.category === 'tabela' ? 'rachao' : a.category === 'aviso' ? 'evento' : 'jogo'}">${cm.icon} ${cm.label}</span>
+              <h3 class="arte-card-title">${escAg(a.title || 'Arte Oficial CV')}</h3>
+              ${a.caption ? `<p class="arte-card-caption">${escAg(a.caption)}</p>` : ''}
+              <div class="arte-card-actions">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-arte-share="${escAg(a.id)}">📲 Compartilhar</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-arte-dl="${escAg(a.id)}" aria-label="Baixar arte">⬇️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-arte-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = list.find((x) => String(x.id) === btn.dataset.arteOpen);
+          if (item) openArteLightbox(item);
+        });
+      });
+      grid.querySelectorAll('[data-arte-share]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = list.find((x) => String(x.id) === btn.dataset.arteShare);
+          if (item) shareOrDownloadArte(item, false);
+        });
+      });
+      grid.querySelectorAll('[data-arte-dl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = list.find((x) => String(x.id) === btn.dataset.arteDl);
+          if (item) shareOrDownloadArte(item, true);
+        });
+      });
+    };
+
+    document.querySelectorAll('[data-agenda-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => switchAgendaSubTab(btn.dataset.agendaSub));
+    });
+    document.querySelectorAll('[data-arte-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        arteCatFilter = btn.dataset.arteCat;
+        document.querySelectorAll('[data-arte-cat]').forEach((b) => b.classList.toggle('active', b.dataset.arteCat === arteCatFilter));
+        window.renderArtesSection();
+      });
+    });
+
+    const arteLbModal = document.getElementById('arteLightboxModal');
+    const arteLbClose = document.getElementById('arteLightboxClose');
+    const arteLbShare = document.getElementById('arteLightboxShareBtn');
+    const arteLbDl = document.getElementById('arteLightboxDownloadBtn');
+    if (arteLbClose) arteLbClose.addEventListener('click', closeArteLightbox);
+    if (arteLbModal) arteLbModal.addEventListener('click', (e) => { if (e.target === arteLbModal) closeArteLightbox(); });
+    if (arteLbShare) arteLbShare.addEventListener('click', () => shareOrDownloadArte(lightboxArte, false));
+    if (arteLbDl) arteLbDl.addEventListener('click', () => shareOrDownloadArte(lightboxArte, true));
+
+    // ==================== MODAL SOBRE (CBT STUDIO & SOLUÇÕES) ====================
+    const aboutModal = document.getElementById('aboutModal');
+    const openAboutBtn = document.getElementById('openAboutBtn');
+    const aboutCloseBtn = document.getElementById('aboutModalClose');
+    const aboutCopyBtn = document.getElementById('aboutCopyEmailBtn');
+    if (openAboutBtn && aboutModal) {
+      openAboutBtn.addEventListener('click', () => aboutModal.classList.remove('hidden'));
+    }
+    if (aboutCloseBtn && aboutModal) {
+      aboutCloseBtn.addEventListener('click', () => aboutModal.classList.add('hidden'));
+    }
+    if (aboutModal) {
+      aboutModal.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.add('hidden'); });
+    }
+    if (aboutCopyBtn) {
+      aboutCopyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('cbtstudio.app@gmail.com');
+          showToast('E-mail copiado: cbtstudio.app@gmail.com');
+        } catch (e) {
+          showToast('Contato: cbtstudio.app@gmail.com');
+        }
+      });
+    }
 
     document.querySelectorAll('[data-ag-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -46,9 +46,42 @@
   let mode = 'squad'; // 'squad' | 'family'
   let rarity = 'tots';
   let customPhotoDataUrl = '';
-  let photoZoom = 1.0;
-  let photoPosX = 50;
-  let photoPosY = 12;
+  let photoZoomDelta = 0; // -50 a +150 (0 = 100%)
+  let photoOffsetX = 0;   // -100 a +100 (0 = centro)
+  let photoOffsetY = 0;   // -100 a +100 (0 = centro)
+
+  function fmtSigned(n, suffix) {
+    const num = Math.round(Number(n) || 0);
+    return (num > 0 ? '+' + num : String(num)) + (suffix || '');
+  }
+
+  let heicLibPromise = null;
+  function loadHeic2Any() {
+    if (typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+    if (heicLibPromise) return heicLibPromise;
+    heicLibPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      s.onload = () => {
+        if (typeof window.heic2any === 'function') resolve(window.heic2any);
+        else reject(new Error('Falha ao inicializar conversor HEIC.'));
+      };
+      s.onerror = () => reject(new Error('Sem conexão para converter foto HEIC. Converta para JPG/PNG ou tente com internet.'));
+      document.head.appendChild(s);
+    });
+    return heicLibPromise;
+  }
+
+  async function normalizeHeicIfNeeded(file) {
+    const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /image\/hei[cf]/i.test(file.type || '');
+    if (!isHeic) return file;
+    toast('Convertendo foto HEIC... aguarde um instante.');
+    const converter = await loadHeic2Any();
+    const out = await converter({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    return Array.isArray(out) ? out[0] : out;
+  }
+
+  window.CVImageUtils = { normalizeHeicIfNeeded };
 
   // Family mode fields
   let famName = 'MINI CRAQUE';
@@ -79,10 +112,11 @@
     return { season: 2026, seasonLabel: '2026', isAllTime: false, totalGoals: 0, squad: [], computeOvr: () => 80 };
   }
 
-  function decodeAndDownscaleFile(file, maxSide) {
+  async function decodeAndDownscaleFile(file, maxSide) {
     maxSide = maxSide || 1080;
+    const readyBlob = await normalizeHeicIfNeeded(file);
     return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
+      const url = URL.createObjectURL(readyBlob);
       const img = new Image();
       img.onload = () => {
         try {
@@ -107,11 +141,10 @@
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
-        // Fallback to FileReader for edge formats
         const reader = new FileReader();
         reader.onload = () => resolve({ dataUrl: String(reader.result || ''), img: null });
-        reader.onerror = () => reject(new Error('Formato de imagem não suportado. Tente JPG ou PNG.'));
-        reader.readAsDataURL(file);
+        reader.onerror = () => reject(new Error('Formato de imagem não suportado. Tente JPG, PNG ou HEIC.'));
+        reader.readAsDataURL(readyBlob);
       };
       img.src = url;
     });
@@ -165,10 +198,11 @@
       baseW = stW;
       baseH = baseW / imgRatio;
     }
-    const dw = baseW * photoZoom;
-    const dh = baseH * photoZoom;
-    const dx = (stW - dw) * (photoPosX / 100);
-    const dy = (stH - dh) * (photoPosY / 100);
+    const zoomScale = Math.max(0.4, Math.min(2.6, 1 + photoZoomDelta / 100));
+    const dw = baseW * zoomScale;
+    const dh = baseH * zoomScale;
+    const dx = (stW - dw) / 2 + (photoOffsetX / 100) * (stW * 0.55);
+    const dy = (stH - dh) / 2 + (photoOffsetY / 100) * (stH * 0.55);
     cctx.drawImage(img, dx, dy, dw, dh);
   }
 
@@ -249,7 +283,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;">
                 <label class="btn btn-primary btn-sm" style="cursor:pointer;">
                   📷 Escolher Foto
-                  <input id="studioPhotoFile" type="file" accept="image/*" class="hidden" />
+                  <input id="studioPhotoFile" type="file" accept="image/*,.heic,.heif" class="hidden" />
                 </label>
                 <button id="studioResetPosBtn" type="button" class="btn btn-secondary btn-sm">🎯 Centralizar</button>
                 <button id="studioClearPhotoBtn" type="button" class="btn btn-ghost btn-sm hidden">Remover Foto</button>
@@ -257,16 +291,16 @@
 
               <div id="studioSlidersWrap" class="studio-sliders hidden">
                 <div class="studio-slider-row">
-                  <label for="studioZoom">🔍 Zoom <strong id="studioZoomVal" class="tabular-nums">100%</strong></label>
-                  <input id="studioZoom" type="range" min="100" max="220" step="2" value="100" />
+                  <label for="studioZoom">🔍 Zoom <strong id="studioZoomVal" class="tabular-nums">0%</strong></label>
+                  <input id="studioZoom" type="range" min="-50" max="150" step="2" value="0" />
                 </div>
                 <div class="studio-slider-row">
-                  <label for="studioPosY">↕️ Subir / Descer <strong id="studioPosYVal" class="tabular-nums">12%</strong></label>
-                  <input id="studioPosY" type="range" min="0" max="100" step="1" value="12" />
+                  <label for="studioPosY">↕️ Subir / Descer <strong id="studioPosYVal" class="tabular-nums">0</strong></label>
+                  <input id="studioPosY" type="range" min="-100" max="100" step="1" value="0" />
                 </div>
                 <div class="studio-slider-row">
-                  <label for="studioPosX">↔️ Esquerda / Direita <strong id="studioPosXVal" class="tabular-nums">50%</strong></label>
-                  <input id="studioPosX" type="range" min="0" max="100" step="1" value="50" />
+                  <label for="studioPosX">↔️ Esquerda / Direita <strong id="studioPosXVal" class="tabular-nums">0</strong></label>
+                  <input id="studioPosX" type="range" min="-100" max="100" step="1" value="0" />
                 </div>
               </div>
             </div>
@@ -450,9 +484,9 @@
     }
 
     clearBtn.classList.toggle('hidden', !customPhotoDataUrl);
-    document.getElementById('studioZoomVal').textContent = Math.round(photoZoom * 100) + '%';
-    document.getElementById('studioPosYVal').textContent = photoPosY + '%';
-    document.getElementById('studioPosXVal').textContent = photoPosX + '%';
+    document.getElementById('studioZoomVal').textContent = fmtSigned(photoZoomDelta, '%');
+    document.getElementById('studioPosYVal').textContent = fmtSigned(photoOffsetY, '');
+    document.getElementById('studioPosXVal').textContent = fmtSigned(photoOffsetX, '');
   }
 
   function bindEvents() {
@@ -485,28 +519,28 @@
         customPhotoDataUrl = decoded.dataUrl;
         loadedPreviewImg = null;
         loadedPreviewSrc = '';
-        photoZoom = 1.0;
-        photoPosX = 50;
-        photoPosY = 12;
-        document.getElementById('studioZoom').value = '100';
-        document.getElementById('studioPosX').value = '50';
-        document.getElementById('studioPosY').value = '12';
+        photoZoomDelta = 0;
+        photoOffsetX = 0;
+        photoOffsetY = 0;
+        document.getElementById('studioZoom').value = '0';
+        document.getElementById('studioPosX').value = '0';
+        document.getElementById('studioPosY').value = '0';
         updatePreview();
         toast('Foto carregada! Ajuste o zoom e posição se quiser.');
       } catch (err) {
-        toast((err && err.message) || 'Erro ao carregar foto. Tente uma imagem JPG ou PNG.');
+        toast((err && err.message) || 'Erro ao carregar foto. Tente uma imagem JPG, PNG ou HEIC.');
       } finally {
         e.target.value = '';
       }
     });
 
     document.getElementById('studioResetPosBtn').addEventListener('click', () => {
-      photoZoom = 1.0;
-      photoPosX = 50;
-      photoPosY = 12;
-      document.getElementById('studioZoom').value = '100';
-      document.getElementById('studioPosX').value = '50';
-      document.getElementById('studioPosY').value = '12';
+      photoZoomDelta = 0;
+      photoOffsetX = 0;
+      photoOffsetY = 0;
+      document.getElementById('studioZoom').value = '0';
+      document.getElementById('studioPosX').value = '0';
+      document.getElementById('studioPosY').value = '0';
       updatePreview();
     });
 
@@ -517,15 +551,15 @@
     });
 
     document.getElementById('studioZoom').addEventListener('input', (e) => {
-      photoZoom = Number(e.target.value) / 100;
+      photoZoomDelta = Number(e.target.value);
       updatePreview();
     });
     document.getElementById('studioPosY').addEventListener('input', (e) => {
-      photoPosY = Number(e.target.value);
+      photoOffsetY = Number(e.target.value);
       updatePreview();
     });
     document.getElementById('studioPosX').addEventListener('input', (e) => {
-      photoPosX = Number(e.target.value);
+      photoOffsetX = Number(e.target.value);
       updatePreview();
     });
 
@@ -595,7 +629,7 @@
           subtitle: model.subtitle,
           framePath: fMeta.frame,
           initials: getInitials(model.name),
-          photoTransform: { zoom: photoZoom, posX: photoPosX, posY: photoPosY },
+          photoTransform: { zoomDelta: photoZoomDelta, offsetX: photoOffsetX, offsetY: photoOffsetY },
           customStats: model.customStats,
           footerText: model.footerText
         });

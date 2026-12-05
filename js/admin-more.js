@@ -15,6 +15,7 @@
   let expandedMatchId = null;
   let editingMatchId = null;
   let editDraft = null;
+  let pendingArteBase64 = '';
 
   function esc(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -40,11 +41,13 @@
     const agendaCount = (state.agenda || []).length;
     const tournCount = (state.tournaments || []).length;
     const wrappedCount = (state.wrappeds || []).length;
+    const artesCount = (state.artes || []).length;
 
     const navHtml = `
       <div class="more-subnav" role="tablist" aria-label="Submódulos de Gestão">
         <button type="button" class="more-subbtn ${subTab === 'matches' ? 'active' : ''}" data-more-sub="matches">📋 Jogos (${matchesCount})</button>
         <button type="button" class="more-subbtn ${subTab === 'agenda' ? 'active' : ''}" data-more-sub="agenda">📅 Agenda (${agendaCount})</button>
+        <button type="button" class="more-subbtn ${subTab === 'artes' ? 'active' : ''}" data-more-sub="artes">🎨 Artes (${artesCount})</button>
         <button type="button" class="more-subbtn ${subTab === 'tournaments' ? 'active' : ''}" data-more-sub="tournaments">🏆 Torneios (${tournCount})</button>
         <button type="button" class="more-subbtn ${subTab === 'wrappeds' ? 'active' : ''}" data-more-sub="wrappeds">🎬 Wrappeds (${wrappedCount})</button>
         <button type="button" class="more-subbtn ${subTab === 'awards' ? 'active' : ''}" data-more-sub="awards">🏅 Awards (${votesCount})</button>
@@ -55,6 +58,7 @@
     let bodyHtml = '';
     if (subTab === 'matches') bodyHtml = renderMatchesHtml(state);
     else if (subTab === 'agenda') bodyHtml = renderAgendaAdminHtml(state);
+    else if (subTab === 'artes') bodyHtml = renderArtesAdminHtml(state);
     else if (subTab === 'tournaments') bodyHtml = renderTournamentsAdminHtml(state);
     else if (subTab === 'wrappeds') bodyHtml = renderWrappedsAdminHtml(state);
     else if (subTab === 'awards') bodyHtml = renderAwardsHtml(state);
@@ -767,6 +771,72 @@
           }
         });
       });
+    } else if (subTab === 'artes') {
+      const fileIn = document.getElementById('arteImageFile');
+      const prevImg = document.getElementById('arteUploadPreview');
+      const noteEl = document.getElementById('arteUploadNote');
+      if (fileIn) {
+        fileIn.addEventListener('change', async () => {
+          const f = fileIn.files && fileIn.files[0];
+          if (!f) return;
+          try {
+            pendingArteBase64 = await resizeArtePreservingAspect(f, 1200);
+            if (prevImg) { prevImg.src = pendingArteBase64; prevImg.classList.remove('hidden'); }
+            if (noteEl) noteEl.textContent = `Imagem pronta (${f.name}) — proporção original preservada!`;
+          } catch (err) {
+            ctx.toast('Erro ao carregar imagem.', true);
+          }
+        });
+      }
+
+      const form = document.getElementById('moreArteForm');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const urlFallback = (document.getElementById('arteImageUrl') ? document.getElementById('arteImageUrl').value.trim() : '');
+          if (!pendingArteBase64 && !urlFallback) {
+            ctx.toast('Selecione uma imagem (ou informe o link) antes de publicar.', true);
+            return;
+          }
+          const btn = document.getElementById('moreSaveArteBtn');
+          btn.disabled = true;
+          btn.textContent = 'Publicando arte...';
+          try {
+            const next = await ctx.apiCall('saveArte', {
+              season: state.season,
+              category: document.getElementById('arteCategory').value,
+              title: document.getElementById('arteTitle').value.trim(),
+              caption: document.getElementById('arteCaption').value.trim(),
+              featured: document.getElementById('arteFeatured').checked,
+              imageBase64: pendingArteBase64,
+              image: urlFallback
+            });
+            pendingArteBase64 = '';
+            ctx.onSaved(next);
+            ctx.toast(next.message || 'Arte publicada!');
+          } catch (err) {
+            ctx.toast(err.message, true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🎨 Publicar Arte';
+          }
+        });
+      }
+
+      containerEl.querySelectorAll('[data-del-arte]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover esta arte da galeria?')) return;
+          btn.disabled = true;
+          try {
+            const next = await ctx.apiCall('deleteArte', { season: state.season, arteId: btn.dataset.delArte });
+            ctx.onSaved(next);
+            ctx.toast(next.message || 'Arte removida.');
+          } catch (err) {
+            ctx.toast(err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
     } else if (subTab === 'tournaments') {
       const form = document.getElementById('moreTournForm');
       form.addEventListener('submit', async (e) => {
@@ -1082,6 +1152,111 @@
                   <div class="adm-player-meta">Recorte: ${w.scopeType === 'comp' ? 'Torneio ' + esc(w.scopeValue) : w.scopeType === 'range' ? 'Jogos #' + esc(w.scopeValue) : 'Temporada inteira'}</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-wr="${esc(w.id)}">Excluir</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  async function resizeArtePreservingAspect(file, maxEdge) {
+    const readyBlob = (window.CVImageUtils && window.CVImageUtils.normalizeHeicIfNeeded)
+      ? await window.CVImageUtils.normalizeHeicIfNeeded(file)
+      : file;
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const limit = maxEdge || 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > limit || h > limit) {
+            if (w >= h) { h = Math.round((h * limit) / w); w = limit; }
+            else { w = Math.round((w * limit) / h); h = limit; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx2d = canvas.getContext('2d');
+          ctx2d.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.9));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(readyBlob);
+    });
+  }
+
+  function renderArtesAdminHtml(state) {
+    const list = state.artes || [];
+    const catLabels = { confronto: '⚔️ Confronto', tabela: '📊 Tabela', aviso: '📢 Aviso' };
+    return `
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">🎨 Publicar Arte / Aviso (${state.season})</h3>
+        <p class="section-subtitle" style="margin-bottom:14px;">Suba artes de confrontos, tabelas ou avisos (preserva formato vertical Stories 9:16, 4:5 ou 1:1 sem cortes).</p>
+
+        <form id="moreArteForm" class="adm-form">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              🖼️ Escolher Imagem
+              <input id="arteImageFile" type="file" accept="image/*,.heic,.heif" class="hidden" />
+            </label>
+            <span id="arteUploadNote" style="font-size:11.5px;color:var(--text-muted);">
+              ${pendingArteBase64 ? 'Imagem carregada e pronta!' : 'Sobe direto pro Google Drive em alta qualidade.'}
+            </span>
+          </div>
+          <img id="arteUploadPreview" src="${pendingArteBase64 || ''}" alt="Prévia da arte" class="adm-arte-preview ${pendingArteBase64 ? '' : 'hidden'}" />
+
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="arteCategory">Categoria</label>
+              <select id="arteCategory" class="field-select">
+                <option value="confronto">⚔️ Confronto / Próximo Jogo</option>
+                <option value="tabela">📊 Tabela / Classificação</option>
+                <option value="aviso">📢 Aviso / Comunicado</option>
+              </select>
+            </div>
+            <div class="adm-field">
+              <label for="arteTitle">Título Curto</label>
+              <input id="arteTitle" type="text" class="field-input" placeholder="Ex: Final Ouro II — CV × Paulista" required />
+            </div>
+          </div>
+
+          <div class="adm-field">
+            <label for="arteCaption">Legenda / Informações (opcional)</label>
+            <input id="arteCaption" type="text" class="field-input" placeholder="Ex: Dia 06/12 às 15h • Campo Ipiranguinha" />
+          </div>
+
+          <div class="adm-field">
+            <label for="arteImageUrl">Ou link direto da imagem (opcional se já escolheu arquivo)</label>
+            <input id="arteImageUrl" type="url" class="field-input" placeholder="https://... (deixe vazio ao subir arquivo)" />
+          </div>
+
+          <label class="checkbox-chip">
+            <input id="arteFeatured" type="checkbox" checked />
+            <span>★ Destacar na tela inicial (Visão Geral)</span>
+          </label>
+
+          <button id="moreSaveArteBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">🎨 Publicar Arte</button>
+        </form>
+      </div>
+
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Artes Publicadas na Planilha (${list.length})</h3>
+        ${!list.length ? `<div class="adm-empty">Nenhuma arte publicada na planilha ainda. Quando publicar aqui, aparece automaticamente na galeria e na capa.</div>` : `
+          <div class="adm-list">
+            ${list.map((a) => `
+              <div class="adm-row-item">
+                <img src="${esc(a.image)}" alt="" style="width:42px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--border-subtle);" />
+                <div style="min-width:0;flex:1;">
+                  <div class="adm-player-name">${esc(a.title)} ${a.featured ? `<span class="adm-ovr-tag">★ Destaque</span>` : ''}</div>
+                  <div class="adm-player-meta">${catLabels[a.category] || '⚔️ Confronto'}${a.caption ? ' · ' + esc(a.caption) : ''}</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-arte="${esc(a.id)}">Excluir</button>
               </div>
             `).join('')}
           </div>

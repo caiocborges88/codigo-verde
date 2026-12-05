@@ -78,5 +78,17 @@
     { "id": "gol",        "title": "Gol do Ano",            "desc": "Qual pintura merece o Puskás do CV?",         "lockedWinner": null,             "humorous": false, "freeTextPlaceholder": "Descreva o autor e o jogo (ex: Davi vs Rayo)" },
     { "id": "resenha",    "title": "Craque da Resenha",     "desc": "A alma do pós-jogo e do grupo no WhatsApp",   "lockedWinner": null,             "humorous": false },
     { "id": "bagre",      "title": "Bagre de Ouro",         "desc": "Premiação humorística (com muito respeito)",  "lockedWinner": null,             "humorous": true }
+  ],
+  "artes": [
+    {
+      "id": "arte-final-ouro-ii-paulista",
+      "season": 2026,
+      "category": "confronto",
+      "title": "Final Ouro II — Código Verde × Paulista",
+      "caption": "Pepe Mujica 35+ • Dia 06/12 às 15h • Campo Ipiranguinha (Guarulhos) — Rua Pedro Álvares Cabral, 304",
+      "image": "assets/artes/final-ouro-ii-paulista.jpg",
+      "featured": true,
+      "createdAt": "2026-12-05T18:55:00.000Z"
+    }
   ]
 }

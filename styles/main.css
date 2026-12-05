@@ -5564,6 +5564,326 @@ body.overlay-lock {
 }
 
 /* ==========================================================================
+   GALERIA DE ARTES & AVISOS + DESTAQUE HOME + LIGHTBOX + MODAL SOBRE
+   ========================================================================== */
+.home-arte-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(178, 217, 51, 0.08) 0%, var(--bg-card) 55%);
+  border: 1px solid rgba(178, 217, 51, 0.28);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.home-arte-thumb {
+  width: 88px;
+  aspect-ratio: 9 / 14;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgba(178, 217, 51, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0e0c;
+  cursor: pointer;
+}
+
+.home-arte-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.home-arte-thumb:hover img {
+  transform: scale(1.04);
+}
+
+.home-arte-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-arte-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-arte-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.home-arte-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.home-arte-caption {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.home-arte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .home-arte-card {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+  }
+  .home-arte-thumb {
+    width: 74px;
+  }
+}
+
+.agenda-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.agenda-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
+}
+
+.agenda-subtab-btn.active {
+  background: var(--cv-lime);
+  border-color: var(--cv-lime);
+  color: #080a09;
+}
+
+.agenda-subtab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.agenda-subtab-btn.active .agenda-subtab-count {
+  background: rgba(8, 10, 9, 0.18);
+  color: #080a09;
+}
+
+.artes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.arte-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.arte-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  background: #070a08;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.arte-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.22s ease;
+}
+
+.arte-card-media:hover img {
+  transform: scale(1.03);
+}
+
+.arte-featured-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(8, 10, 9, 0.85);
+  border: 1px solid rgba(178, 217, 51, 0.65);
+  color: var(--cv-lime);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.arte-card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.arte-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.arte-card-caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.arte-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.arte-lightbox-panel {
+  width: min(94vw, 500px);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.arte-lightbox-stage {
+  width: 100%;
+  max-height: 64vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #060807;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.arte-lightbox-stage img {
+  max-width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+  display: block;
+}
+
+.arte-lightbox-caption {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.arte-lightbox-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.adm-arte-preview {
+  max-width: 180px;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(178, 217, 51, 0.35);
+  background: #060807;
+}
+
+.footer-about-btn {
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.footer-about-btn:hover {
+  color: var(--cv-lime);
+  border-color: rgba(178, 217, 51, 0.45);
+}
+
+.about-modal-panel {
+  width: min(92vw, 430px);
+}
+
+.about-dev-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(178, 217, 51, 0.06);
+  border: 1px solid rgba(178, 217, 51, 0.25);
+}
+
+.about-dev-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.about-dev-email {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cv-lime);
+  text-decoration: none;
+}
+
+.about-dev-email:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
    AGENDA OFICIAL DO TIME (HERO HOME TOP-3 + ABA DEDICADA DO ANO TODO)
    ========================================================================== */
 .hero-agenda-banner {

@@ -22,7 +22,8 @@ var SHEET_NAMES = {
   RACHOES: 'Rachoes',
   AGENDA: 'Agenda',
   TOURNAMENTS: 'Torneios',
-  WRAPPEDS: 'Wrappeds'
+  WRAPPEDS: 'Wrappeds',
+  ARTES: 'Artes'
 };
 
 function normalizePhotoUrl_(raw) {
@@ -235,6 +236,7 @@ function doGet(e) {
       agenda: readAgenda_(ss, targetSeason, defaultSeason),
       tournaments: readTournaments_(ss, targetSeason, defaultSeason),
       wrappeds: readWrappeds_(ss, targetSeason, defaultSeason),
+      artes: readArtes_(ss, targetSeason, defaultSeason),
       awardsCategories: awardsCategories,
       _source: 'google-sheets',
       _updatedAt: new Date().toISOString()
@@ -284,6 +286,8 @@ function doPost(e) {
       else if (action === 'deleteTournament') result = apiDeleteTournament(pin, p.season, p.tournamentId);
       else if (action === 'saveWrapped') result = apiSaveWrapped(pin, p);
       else if (action === 'deleteWrapped') result = apiDeleteWrapped(pin, p.season, p.wrappedId);
+      else if (action === 'saveArte') result = apiSaveArte(pin, p);
+      else if (action === 'deleteArte') result = apiDeleteArte(pin, p.season, p.arteId);
       else if (action === 'setAwardWinner') result = apiSetAwardWinner(pin, p);
       else if (action === 'deleteVote') result = apiDeleteVote(pin, p.season, p.timestamp, p.voterName);
       else if (action === 'saveConfig') result = apiSaveConfig(pin, p);
@@ -453,6 +457,7 @@ function buildAdminState_(ss, seasonOverride) {
     agenda: readAgenda_(ss, season, defaultSeason),
     tournaments: readTournaments_(ss, season, defaultSeason),
     wrappeds: readWrappeds_(ss, season, defaultSeason),
+    artes: readArtes_(ss, season, defaultSeason),
     awardsCategories: awardsCategories,
     votes: votes
   };
@@ -702,13 +707,13 @@ function apiDeleteMatch(pin, season, matchId, reverseStats) {
   return state;
 }
 
-function uploadPhotoToDrive_(cfg, photoBase64, fileSlug) {
+function uploadPhotoToDrive_(cfg, photoBase64, fileSlug, sizeSuffix) {
   var folderId = String(cfg.fotosFolderId || '').trim();
   if (!folderId) throw new Error('Configure fotosFolderId na aba Config para subir fotos.');
   var parts = String(photoBase64).split(',');
   var mimeMatch = parts[0].match(/data:([^;]+);base64/);
   var mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-  var ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
+  var ext = mimeType.indexOf('png') !== -1 ? 'png' : (mimeType.indexOf('webp') !== -1 ? 'webp' : 'jpg');
   var bytes = Utilities.base64Decode(parts[1] || parts[0]);
   var fileName = fileSlug + '.' + ext;
   var blob = Utilities.newBlob(bytes, mimeType, fileName);
@@ -720,7 +725,7 @@ function uploadPhotoToDrive_(cfg, photoBase64, fileSlug) {
   }
   var created = folder.createFile(blob);
   created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://lh3.googleusercontent.com/d/' + created.getId() + '=s800';
+  return 'https://lh3.googleusercontent.com/d/' + created.getId() + (sizeSuffix || '=s800');
 }
 
 function readSpecialCards_(ss, targetSeason, defaultSeason) {
@@ -1045,6 +1050,96 @@ function apiSaveConfig(pin, payload) {
 
   var state = buildAdminState_(ss, season);
   state.message = payload.newPin ? 'Configurações e novo PIN salvos!' : 'Configurações salvas!';
+  return state;
+}
+
+/* ==================== ARTES & AVISOS ==================== */
+function ensureArtesSheet_(ss) {
+  var sh = ss.getSheetByName(SHEET_NAMES.ARTES);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAMES.ARTES);
+    sh.appendRow(['id', 'season', 'category', 'title', 'caption', 'image', 'featured', 'createdAt']);
+    sh.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function readArtes_(ss, targetSeason, defaultSeason) {
+  var rows = readSheetObjects_(ss, SHEET_NAMES.ARTES);
+  var list = [];
+  rows.forEach(function (r) {
+    var yr = Number(r.season || defaultSeason);
+    if (yr !== targetSeason) return;
+    var image = normalizePhotoUrl_(r.image);
+    if (!image) return;
+    var cat = String(r.category || 'confronto').trim().toLowerCase();
+    if (['confronto', 'tabela', 'aviso'].indexOf(cat) === -1) cat = 'confronto';
+    list.push({
+      id: String(r.id || ('arte-' + r._row)),
+      season: yr,
+      category: cat,
+      title: String(r.title || '').trim(),
+      caption: String(r.caption || '').trim(),
+      image: image,
+      featured: String(r.featured).toLowerCase() === 'true' || r.featured === true,
+      createdAt: String(r.createdAt || '')
+    });
+  });
+  return list.reverse();
+}
+
+function apiSaveArte(pin, payload) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfg = verifyAdminPin_(ss, pin);
+  var sh = ensureArtesSheet_(ss);
+
+  var season = Number(payload.season || 2026);
+  var category = String(payload.category || 'confronto').trim().toLowerCase();
+  if (['confronto', 'tabela', 'aviso'].indexOf(category) === -1) category = 'confronto';
+  var title = String(payload.title || '').trim();
+  var caption = String(payload.caption || '').trim();
+  var featured = Boolean(payload.featured);
+  var imageUrl = String(payload.image || '').trim();
+  var id = 'arte-' + Date.now();
+
+  if (payload.imageBase64) {
+    imageUrl = uploadPhotoToDrive_(cfg, payload.imageBase64, 'arte-' + slugify_(title || category) + '-' + Date.now(), '=s1400');
+  } else if (imageUrl) {
+    imageUrl = normalizePhotoUrl_(imageUrl);
+  }
+  if (!imageUrl) throw new Error('Selecione uma imagem para publicar a arte.');
+
+  if (featured && sh.getLastRow() >= 2) {
+    var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      if (Number(rows[i][1]) === season && (String(rows[i][6]).toLowerCase() === 'true' || rows[i][6] === true)) {
+        sh.getRange(i + 2, 7).setValue(false);
+      }
+    }
+  }
+
+  sh.appendRow([id, season, category, title || 'Arte Oficial CV', caption, imageUrl, featured, new Date().toISOString()]);
+  var state = buildAdminState_(ss, season);
+  state.message = 'Arte publicada com sucesso!';
+  return state;
+}
+
+function apiDeleteArte(pin, season, arteId) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  verifyAdminPin_(ss, pin);
+  var sh = ss.getSheetByName(SHEET_NAMES.ARTES);
+  if (sh && sh.getLastRow() >= 2) {
+    var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (String(rows[i][0]).trim() === String(arteId).trim()) {
+        sh.deleteRow(i + 2);
+        break;
+      }
+    }
+  }
+  var state = buildAdminState_(ss, Number(season || 2026));
+  state.message = 'Arte removida.';
   return state;
 }
 

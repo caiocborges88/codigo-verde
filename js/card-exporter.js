@@ -237,9 +237,6 @@
         octx.clip();
         // Cover with optional zoom + focal point (matches live studio preview!)
         const tf = options.photoTransform || {};
-        const zoom = Math.max(1, Math.min(2.5, Number(tf.zoom || 1)));
-        const posX = tf.posX !== undefined ? Math.max(0, Math.min(100, Number(tf.posX))) / 100 : 0.5;
-        const posY = tf.posY !== undefined ? Math.max(0, Math.min(100, Number(tf.posY))) / 100 : 0.12;
         const imgRatio = photoImg.width / photoImg.height;
         const boxRatio = stW / stH;
         let baseW, baseH;
@@ -250,10 +247,24 @@
           baseW = stW;
           baseH = baseW / imgRatio;
         }
-        const dw = baseW * zoom;
-        const dh = baseH * zoom;
-        const dx = (stW - dw) * posX;
-        const dy = (stH - dh) * posY;
+        let dw, dh, dx, dy;
+        if (tf.zoomDelta !== undefined || tf.offsetX !== undefined || tf.offsetY !== undefined) {
+          const zoom = Math.max(0.4, Math.min(2.6, 1 + Number(tf.zoomDelta || 0) / 100));
+          const offX = Math.max(-100, Math.min(100, Number(tf.offsetX || 0)));
+          const offY = Math.max(-100, Math.min(100, Number(tf.offsetY || 0)));
+          dw = baseW * zoom;
+          dh = baseH * zoom;
+          dx = (stW - dw) / 2 + (offX / 100) * (stW * 0.55);
+          dy = (stH - dh) / 2 + (offY / 100) * (stH * 0.55);
+        } else {
+          const zoom = Math.max(0.4, Math.min(2.6, Number(tf.zoom || 1)));
+          const posX = tf.posX !== undefined ? Math.max(0, Math.min(100, Number(tf.posX))) / 100 : 0.5;
+          const posY = tf.posY !== undefined ? Math.max(0, Math.min(100, Number(tf.posY))) / 100 : 0.12;
+          dw = baseW * zoom;
+          dh = baseH * zoom;
+          dx = (stW - dw) * posX;
+          dy = (stH - dh) * posY;
+        }
         octx.drawImage(photoImg, dx, dy, dw, dh);
         // Apply smooth top & bottom transparency fade so edges blend inside the shield
         octx.globalCompositeOperation = 'destination-in';
