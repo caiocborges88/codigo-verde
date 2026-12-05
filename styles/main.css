@@ -2152,9 +2152,9 @@ body.overlay-lock {
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   height: calc(var(--bottom-nav-h) + var(--safe-bottom));
-  padding: 4px 6px calc(4px + var(--safe-bottom));
+  padding: 4px 4px calc(4px + var(--safe-bottom));
   background: rgba(10, 14, 12, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -2166,13 +2166,15 @@ body.overlay-lock {
   position: relative;
   flex-direction: column;
   gap: 3px;
-  padding: 6px 2px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 1px;
   min-height: 48px;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
   border: 0;
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -4963,14 +4965,22 @@ body.overlay-lock {
    GESTÃO COMPLETA — ETAPA 3 (SÚMULAS, APURAÇÃO AWARDS & CONFIG/PIN)
    ========================================================================== */
 .more-subnav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.more-subnav::-webkit-scrollbar {
+  display: none;
 }
 
 .more-subbtn {
-  padding: 9px 6px;
-  border-radius: 11px;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border-radius: 10px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-secondary);
@@ -4979,8 +4989,6 @@ body.overlay-lock {
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .more-subbtn.active {
@@ -5427,6 +5435,370 @@ body.overlay-lock {
   font-size: 11px;
   text-transform: uppercase;
 }
+
+/* ==========================================================================
+   AGENDA OFICIAL DO TIME (HERO HOME TOP-3 + ABA DEDICADA DO ANO TODO)
+   ========================================================================== */
+.hero-agenda-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-agenda-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hero-agenda-crest {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+.agenda-home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .agenda-home-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.agenda-filters-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.agenda-full-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.agenda-month-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.agenda-month-head {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cv-lime);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.agenda-month-head span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.agenda-month-items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .agenda-month-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.agenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 15px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.agenda-item.is-past {
+  opacity: 0.62;
+}
+
+.agenda-date-box {
+  width: 54px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: rgba(178, 217, 51, 0.12);
+  border: 1px solid rgba(178, 217, 51, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.agenda-date-mon {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--cv-lime);
+}
+
+.agenda-date-day {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-block: 1px;
+}
+
+.agenda-date-wk {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.agenda-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agenda-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.agenda-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(178, 217, 51, 0.14);
+  color: var(--cv-lime);
+}
+
+.agenda-type-pill.rachao {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.agenda-type-pill.evento {
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+}
+
+.agenda-time-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.agenda-item-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.agenda-item-loc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.agenda-item-notes {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.agenda-item-actions {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agenda-empty-inline {
+  padding: 16px 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 13px;
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================================
+   CAMPO TÁTICO INTERATIVO (11x11) & SELETOR DE EDIÇÕES WRAPPED
+   ========================================================================== */
+.wrapped-editions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.pitch-formations {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 479px) {
+  .pitch-formations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pitch-form-pill {
+  padding: 7px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.pitch-form-pill.active {
+  background: var(--cv-lime);
+  border-color: var(--cv-lime);
+  color: #070a08;
+}
+
+.pitch-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 135;
+  max-width: 390px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #143b1e 0%,
+      #143b1e 10%,
+      #184724 10%,
+      #184724 20%
+    );
+  border: 1.5px solid rgba(178, 217, 51, 0.35);
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.pitch-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pitch-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.pitch-node {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(8, 12, 9, 0.78);
+  border: 1.5px dashed rgba(255, 255, 255, 0.52);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.pitch-slot.filled .pitch-node {
+  background: var(--cv-lime);
+  border: 2px solid #070a08;
+  color: #070a08;
+}
+
+.pitch-node img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.pitch-slot:active .pitch-node {
+  transform: scale(0.92);
+}
+
+.pitch-tag {
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  background: rgba(7, 10, 8, 0.85);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  max-width: 68px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pitch-bench {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.pitch-bench strong {
+  color: var(--cv-lime);
+}
+
+
 
 
 
