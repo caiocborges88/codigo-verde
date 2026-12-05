@@ -1,0 +1,520 @@
+{
+  "season": 2025,
+  "clubName": "Código Verde",
+  "shortName": "CV",
+  "title": "CV 2025 — Chuva de Gols",
+  "kicker": "Arquivo Histórico • Temporada 2025",
+  "heroLead": "35 jogos, 18 vitórias e impressionantes 99 gols marcados (média de 2,83 por jogo!). A temporada explosiva dos 30 gols de Davi e da vitória épica nos pênaltis sobre o Libertários.",
+  "crestPath": "assets/escudo-cv.png",
+  "ownGoals": 2,
+  "awardsWebhookUrl": "",
+  "matches": [
+    {
+      "id": 1,
+      "comp": "Amistoso",
+      "gf": 2,
+      "ga": 3,
+      "opp": "TGFC",
+      "pen": null
+    },
+    {
+      "id": 2,
+      "comp": "Amistoso",
+      "gf": 5,
+      "ga": 3,
+      "opp": "Subúrbio Geral",
+      "pen": null
+    },
+    {
+      "id": 3,
+      "comp": "TTA",
+      "gf": 8,
+      "ga": 1,
+      "opp": "Punho Cerrado",
+      "pen": null
+    },
+    {
+      "id": 4,
+      "comp": "Copa 1º de Maio",
+      "gf": 3,
+      "ga": 2,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 5,
+      "comp": "Copa 1º de Maio",
+      "gf": 2,
+      "ga": 2,
+      "opp": "TAP",
+      "pen": null
+    },
+    {
+      "id": 6,
+      "comp": "Amistoso",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Garguelados",
+      "pen": null
+    },
+    {
+      "id": 7,
+      "comp": "TTA",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 8,
+      "comp": "Copa 1º de Maio",
+      "gf": 1,
+      "ga": 4,
+      "opp": "Subúrbio Geral",
+      "pen": null
+    },
+    {
+      "id": 9,
+      "comp": "Copa 1º de Maio",
+      "gf": 2,
+      "ga": 2,
+      "opp": "Libertários",
+      "pen": {
+        "cv": 7,
+        "opp": 6
+      }
+    },
+    {
+      "id": 10,
+      "comp": "TTA",
+      "gf": 5,
+      "ga": 2,
+      "opp": "Centenário",
+      "pen": null
+    },
+    {
+      "id": 11,
+      "comp": "Copa 1º de Maio",
+      "gf": 5,
+      "ga": 0,
+      "opp": "TAP",
+      "pen": null,
+      "note": "Final Prata"
+    },
+    {
+      "id": 12,
+      "comp": "Copa Coruja",
+      "gf": 2,
+      "ga": 3,
+      "opp": "Subúrbio Geral",
+      "pen": null
+    },
+    {
+      "id": 13,
+      "comp": "TTA",
+      "gf": 2,
+      "ga": 0,
+      "opp": "Clandestinos",
+      "pen": null
+    },
+    {
+      "id": 14,
+      "comp": "Amistoso",
+      "gf": 6,
+      "ga": 2,
+      "opp": "Sangue Frio",
+      "pen": null
+    },
+    {
+      "id": 15,
+      "comp": "TTA",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Libertários",
+      "pen": null
+    },
+    {
+      "id": 16,
+      "comp": "Jogos da Cidade",
+      "gf": 0,
+      "ga": 3,
+      "opp": "Os Bagaça",
+      "pen": null
+    },
+    {
+      "id": 17,
+      "comp": "TTA",
+      "gf": 3,
+      "ga": 1,
+      "opp": "TAP",
+      "pen": null
+    },
+    {
+      "id": 18,
+      "comp": "Copa Coruja",
+      "gf": 2,
+      "ga": 4,
+      "opp": "Formigueiro",
+      "pen": null
+    },
+    {
+      "id": 19,
+      "comp": "Pepe Mujica",
+      "gf": 2,
+      "ga": 1,
+      "opp": "Clandestinos",
+      "pen": null
+    },
+    {
+      "id": 20,
+      "comp": "Amistoso",
+      "gf": 5,
+      "ga": 1,
+      "opp": "Libertários",
+      "pen": null
+    },
+    {
+      "id": 21,
+      "comp": "Copa Coruja",
+      "gf": 0,
+      "ga": 6,
+      "opp": "Pinheirão",
+      "pen": null
+    },
+    {
+      "id": 22,
+      "comp": "Copa Coruja",
+      "gf": 4,
+      "ga": 6,
+      "opp": "Samango",
+      "pen": null
+    },
+    {
+      "id": 23,
+      "comp": "TTA",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Futantã",
+      "pen": null
+    },
+    {
+      "id": 24,
+      "comp": "Copa Lima Barreto",
+      "gf": 0,
+      "ga": 2,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 25,
+      "comp": "Copa Lima Barreto",
+      "gf": 0,
+      "ga": 3,
+      "opp": "Destaque",
+      "pen": null
+    },
+    {
+      "id": 26,
+      "comp": "Copa Lima Barreto",
+      "gf": 4,
+      "ga": 1,
+      "opp": "Autônomos",
+      "pen": null
+    },
+    {
+      "id": 27,
+      "comp": "Pepe Mujica",
+      "gf": 2,
+      "ga": 0,
+      "opp": "Libertários",
+      "pen": null
+    },
+    {
+      "id": 28,
+      "comp": "Copa Lima Barreto",
+      "gf": 2,
+      "ga": 8,
+      "opp": "Grêmio Anchieta",
+      "pen": null
+    },
+    {
+      "id": 29,
+      "comp": "TTA",
+      "gf": 6,
+      "ga": 1,
+      "opp": "CDC",
+      "pen": null
+    },
+    {
+      "id": 30,
+      "comp": "Amistoso",
+      "gf": 4,
+      "ga": 5,
+      "opp": "Formigueiro Veterano",
+      "pen": null
+    },
+    {
+      "id": 31,
+      "comp": "Pepe Mujica",
+      "gf": 3,
+      "ga": 1,
+      "opp": "Catadão",
+      "pen": null
+    },
+    {
+      "id": 32,
+      "comp": "Pepe Mujica",
+      "gf": 1,
+      "ga": 1,
+      "opp": "Havana",
+      "pen": null
+    },
+    {
+      "id": 33,
+      "comp": "Amistoso",
+      "gf": 3,
+      "ga": 0,
+      "opp": "Proletariado Alviverde",
+      "pen": null
+    },
+    {
+      "id": 34,
+      "comp": "Pepe Mujica",
+      "gf": 0,
+      "ga": 0,
+      "opp": "Catadão",
+      "pen": {
+        "cv": 2,
+        "opp": 4
+      },
+      "note": "Final"
+    },
+    {
+      "id": 35,
+      "comp": "Festival Aniversário TAP",
+      "gf": 7,
+      "ga": 1,
+      "opp": "Libertários",
+      "pen": null
+    }
+  ],
+  "squad": [
+    {
+      "id": "davi",
+      "name": "Davi",
+      "goals": 30,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "diogenes",
+      "name": "Diógenes",
+      "goals": 17,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "bebe",
+      "name": "Bebê",
+      "goals": 8,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "costinha",
+      "name": "Costinha",
+      "goals": 8,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "vini-peixinho",
+      "name": "Vini Peixinho",
+      "goals": 8,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "danilo-soares",
+      "name": "Danilo Soares",
+      "goals": 5,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "jovaine",
+      "name": "Jovaine",
+      "goals": 5,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "juninho",
+      "name": "Juninho",
+      "goals": 3,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "vini-mello",
+      "name": "Vini Mello",
+      "goals": 3,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "caio",
+      "name": "Caio",
+      "goals": 2,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "borges",
+      "name": "Borges",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "miyagi",
+      "name": "Miyagi",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "danilo-santos",
+      "name": "Danilo Santos",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "andre",
+      "name": "André",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "inacio",
+      "name": "Inácio",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "bocalini",
+      "name": "Bocalini",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "renato",
+      "name": "Renato",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    },
+    {
+      "id": "carioca",
+      "name": "Carioca",
+      "goals": 1,
+      "pos": "",
+      "games": null,
+      "assists": null,
+      "photo": null
+    }
+  ],
+  "awardsCategories": [
+    {
+      "id": "craque",
+      "title": "Bola de Ouro",
+      "desc": "Melhor jogador do Código Verde em 2025"
+    },
+    {
+      "id": "artilheiro",
+      "title": "Chuteira de Ouro",
+      "desc": "Artilheiro da temporada (definido em campo)",
+      "lockedWinner": "Davi (30 gols)"
+    },
+    {
+      "id": "goleiro",
+      "title": "Muralha Verde",
+      "desc": "Melhor goleiro da temporada 2025"
+    },
+    {
+      "id": "defensor",
+      "title": "Xerife da Zaga",
+      "desc": "Melhor zagueiro / defensor do ano"
+    },
+    {
+      "id": "motorzinho",
+      "title": "Motorzinho do Time",
+      "desc": "Quem correu os 90 minutos sem parar"
+    },
+    {
+      "id": "revelacao",
+      "title": "Revelação / Evolução",
+      "desc": "Maior evolução individual em 2025"
+    },
+    {
+      "id": "golaco",
+      "title": "Prêmio Puskás CV",
+      "desc": "Autor do gol mais bonito do ano"
+    },
+    {
+      "id": "jogo_ano",
+      "title": "Jogo do Ano",
+      "desc": "A partida mais épica de 2025",
+      "freeTextPlaceholder": "Ex: Vitória marcante do ano"
+    },
+    {
+      "id": "resenha",
+      "title": "Rei da Resenha",
+      "desc": "MVP absoluto do pós-jogo e do grupo no WhatsApp"
+    },
+    {
+      "id": "bagre",
+      "title": "Bagre de Ouro",
+      "desc": "Categoria zoeira opcional — quem perdeu o gol mais feito do ano",
+      "humorous": true
+    }
+  ]
+}
