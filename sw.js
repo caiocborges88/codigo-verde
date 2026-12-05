@@ -3,7 +3,7 @@
  * Permite instalar o site como app nativo no Android/iOS e mantém
  * os dados sempre atualizados (network-first para páginas/API, cache-first para assets).
  */
-const CACHE_NAME = 'cv-2026-v17';
+const CACHE_NAME = 'cv-2026-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -57,8 +57,14 @@ self.addEventListener('fetch', (event) => {
   // Nunca intercepta chamadas ao Google Apps Script / planilhas externas
   if (url.origin !== self.location.origin) return;
 
-  // Navegação e JSON: sempre tenta rede primeiro para pegar atualizações imediatamente
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.json')) {
+  // HTML, JSON, JS e CSS: sempre tenta rede primeiro para evitar conflito de versões em cache
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -73,7 +79,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // CSS / JS / imagens locais: cache rápido com atualização em segundo plano (stale-while-revalidate)
+  // Imagens locais: cache rápido com atualização em segundo plano
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
