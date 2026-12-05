@@ -20,14 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=20" />
+  <link rel="stylesheet" href="styles/main.css?v=21" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=7" defer></script>
   <script src="js/card-exporter.js?v=15" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=19" defer></script>
+  <script src="js/app.js?v=20" defer></script>
   <script src="js/card-studio.js?v=16" defer></script>
   <script src="js/admin-live.js?v=17" defer></script>
   <script src="js/admin-more.js?v=19" defer></script>
@@ -87,6 +87,27 @@
         </button>
       </div>
 
+      <!-- Destaque Imediato: Arte / Aviso Oficial (topo da tela, 1 toque) -->
+      <article id="homeFeaturedArteCard" class="home-arte-card hidden" aria-label="Arte ou Aviso em Destaque">
+        <button id="homeArteThumbBtn" type="button" class="home-arte-thumb" aria-label="Ampliar arte em destaque">
+          <img id="homeArteImg" src="" alt="" loading="lazy" />
+        </button>
+        <div class="home-arte-body">
+          <div class="home-arte-meta">
+            <span id="homeArteNewBadge" class="home-arte-new-pill hidden">🔥 NOVA ARTE</span>
+            <span id="homeArteCatPill" class="split-tag highlight">⚔️ Confronto</span>
+            <span id="homeArteExtraCount" class="home-arte-badge">Arte Oficial</span>
+          </div>
+          <h2 id="homeArteTitle" class="home-arte-title">Arte em Destaque</h2>
+          <p id="homeArteCaption" class="home-arte-caption"></p>
+          <div class="home-arte-actions">
+            <button id="homeArteViewBtn" type="button" class="btn btn-primary btn-sm">🔍 Ver em Tela Cheia</button>
+            <button id="homeArteShareBtn" type="button" class="btn btn-secondary btn-sm">📲 Compartilhar</button>
+            <button id="homeArteAllBtn" type="button" class="btn btn-ghost btn-sm">Todas as artes →</button>
+          </div>
+        </div>
+      </article>
+
       <!-- Hero Card: Agenda do Time (3 próximos compromissos) -->
       <article id="homeAgendaCard" class="hero-banner hero-agenda-banner is-empty">
         <div class="hero-agenda-head">
@@ -101,26 +122,6 @@
         </div>
         <div id="homeAgendaList" class="agenda-home-grid"></div>
         <div class="rail-divider" aria-hidden="true"></div>
-      </article>
-
-      <!-- Destaque: Arte Oficial (Próximo Jogo / Tabela / Aviso) -->
-      <article id="homeFeaturedArteCard" class="home-arte-card hidden" data-ov-section="summary" aria-label="Arte em Destaque">
-        <button id="homeArteThumbBtn" type="button" class="home-arte-thumb" aria-label="Ampliar arte em destaque">
-          <img id="homeArteImg" src="" alt="" loading="lazy" />
-        </button>
-        <div class="home-arte-body">
-          <div class="home-arte-meta">
-            <span id="homeArteCatPill" class="split-tag highlight">⚔️ Confronto</span>
-            <span class="home-arte-badge">Arte Oficial</span>
-          </div>
-          <h2 id="homeArteTitle" class="home-arte-title">Arte em Destaque</h2>
-          <p id="homeArteCaption" class="home-arte-caption"></p>
-          <div class="home-arte-actions">
-            <button id="homeArteShareBtn" type="button" class="btn btn-primary btn-sm">📲 Compartilhar</button>
-            <button id="homeArteViewBtn" type="button" class="btn btn-secondary btn-sm">🔍 Ver Arte</button>
-            <button id="homeArteAllBtn" type="button" class="btn btn-ghost btn-sm">Todas as artes →</button>
-          </div>
-        </div>
       </article>
 
       <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->

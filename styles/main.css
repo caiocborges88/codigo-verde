@@ -5577,6 +5577,63 @@ body.overlay-lock {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
+.home-arte-card.is-new {
+  background: linear-gradient(135deg, rgba(178, 217, 51, 0.16) 0%, #141c17 60%);
+  border-color: rgba(178, 217, 51, 0.72);
+  box-shadow: 0 0 0 1px rgba(178, 217, 51, 0.25), 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.home-arte-new-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cv-lime);
+  color: #080a09;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: arteNewPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes arteNewPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(178, 217, 51, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(178, 217, 51, 0); }
+}
+
+.desktop-nav .tab-btn.has-unread-arte,
+.agenda-subtab-btn.has-unread-arte {
+  position: relative;
+}
+
+.desktop-nav .tab-btn.has-unread-arte::after,
+.agenda-subtab-btn.has-unread-arte::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5c5c;
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+.bottom-nav .tab-btn.has-unread-arte::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 15px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5c5c;
+  box-shadow: 0 0 0 2px rgba(10, 14, 12, 0.95);
+}
+
 .home-arte-thumb {
   width: 88px;
   aspect-ratio: 9 / 14;
