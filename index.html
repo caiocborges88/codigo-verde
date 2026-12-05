@@ -20,14 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=15" />
+  <link rel="stylesheet" href="styles/main.css?v=16" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=7" defer></script>
   <script src="js/card-exporter.js?v=13" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=15" defer></script>
+  <script src="js/app.js?v=16" defer></script>
   <script src="js/card-studio.js?v=14" defer></script>
   <script src="js/admin-live.js?v=15" defer></script>
   <script src="js/admin-more.js?v=15" defer></script>
@@ -87,61 +87,21 @@
         </button>
       </div>
 
-      <!-- Hero Banner -->
-      <div class="hero-banner">
-        <div class="hero-layout">
-          <div class="hero-identity">
-            <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="hero-crest" />
-            <div class="hero-copy">
-              <p id="heroKicker" class="hero-kicker">Retrospectiva Oficial • Temporada 2026</p>
-              <h1 id="heroHeading" class="hero-heading">
-                CV 2026 — <span class="accent">Além dos Números</span>
-              </h1>
-              <p id="heroLead" class="hero-lead">
-                35 partidas, 73 gols e uma identidade nos trilhos. O balanço completo da temporada do Código Verde — rigor de clube profissional com a resenha de quem joga junto o ano inteiro.
-              </p>
-              <div class="hero-actions">
-                <button id="openWrappedHeroBtn" type="button" class="btn btn-primary">
-                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
-                  </svg>
-                  <span class="lbl-full">Iniciar CV Wrapped</span>
-                  <span class="lbl-short">CV Wrapped</span>
-                </button>
-                <button id="openAwardsHeroBtn" type="button" class="btn btn-secondary">
-                  <span class="lbl-full">Votar no CV Awards</span>
-                  <span class="lbl-short">🏆 CV Awards</span>
-                </button>
-              </div>
+      <!-- Hero Card: Agenda do Time (3 próximos compromissos) -->
+      <article id="homeAgendaCard" class="hero-banner hero-agenda-banner">
+        <div class="hero-agenda-head">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="hero-agenda-crest" />
+            <div style="min-width:0;">
+              <p class="hero-kicker" style="margin-bottom:2px;">Agenda Oficial • Código Verde</p>
+              <h1 class="hero-heading" style="font-size:clamp(20px,4.5vw,28px);">📅 Próximos <span class="accent">Compromissos</span></h1>
             </div>
           </div>
-
-          <aside class="campaign-box" aria-label="Resumo da campanha">
-            <div id="campaignBoxLabel" class="campaign-label">Campanha 2026</div>
-            <div class="campaign-tri tabular-nums">
-              <div>
-                <div id="heroWins" class="tri-num win">18</div>
-                <div class="tri-cap">Vitórias</div>
-              </div>
-              <div>
-                <div id="heroDraws" class="tri-num draw">11</div>
-                <div class="tri-cap">Empates</div>
-              </div>
-              <div>
-                <div id="heroLosses" class="tri-num loss">6</div>
-                <div class="tri-cap">Derrotas</div>
-              </div>
-            </div>
-            <div class="wdl-bar" role="img" aria-label="Proporção de vitórias, empates e derrotas">
-              <div id="wdlBarWin" class="wdl-win" style="width: 51.4%"></div>
-              <div id="wdlBarDraw" class="wdl-draw" style="width: 31.4%"></div>
-              <div id="wdlBarLoss" class="wdl-loss" style="width: 17.2%"></div>
-            </div>
-            <div id="heroPointsText" class="campaign-pts tabular-nums">65 de 105 pontos disputados</div>
-          </aside>
+          <button id="goToAgendaBtn" type="button" class="btn btn-primary btn-sm">Agenda completa →</button>
         </div>
+        <div id="homeAgendaList" class="agenda-home-grid"></div>
         <div class="rail-divider" aria-hidden="true"></div>
-      </div>
+      </article>
 
       <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
       <div class="overview-seg-bar" role="tablist" aria-label="Seções da Visão Geral">
@@ -209,18 +169,6 @@
           </div>
         </article>
       </div>
-
-      <!-- Próximos 3 compromissos na tela inicial -->
-      <article id="homeAgendaCard" class="surface-card" data-ov-section="summary">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">📅 Próximos Compromissos</h2>
-            <p class="section-subtitle">Os 3 próximos jogos e eventos do Código Verde</p>
-          </div>
-          <button id="goToAgendaBtn" type="button" class="btn btn-secondary btn-sm">Ver agenda completa</button>
-        </div>
-        <div id="homeAgendaList" class="agenda-home-grid"></div>
-      </article>
 
       <!-- Records & Resenha (carrossel horizontal no celular, grade no desktop) -->
       <div id="recordsSection" data-ov-section="summary">
@@ -701,7 +649,7 @@
   </footer>
 
   <!-- BOTTOM TAB BAR (celular) -->
-  <nav class="bottom-nav" aria-label="Navegação principal (celular)">
+  <nav class="bottom-nav" style="grid-template-columns:repeat(6,minmax(0,1fr));" aria-label="Navegação principal (celular)">
     <button type="button" data-tab="overview" class="tab-btn active" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>Início</span>

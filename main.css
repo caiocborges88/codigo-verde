@@ -2152,7 +2152,7 @@ body.overlay-lock {
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   height: calc(var(--bottom-nav-h) + var(--safe-bottom));
   padding: 4px 4px calc(4px + var(--safe-bottom));
   background: rgba(10, 14, 12, 0.94);
@@ -2166,6 +2166,8 @@ body.overlay-lock {
   position: relative;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
+  overflow: hidden;
   padding: 6px 1px;
   min-height: 48px;
   border-radius: 11px;
@@ -5435,8 +5437,30 @@ body.overlay-lock {
 }
 
 /* ==========================================================================
-   AGENDA OFICIAL DO TIME (HOME TOP-3 + ABA DEDICADA DO ANO TODO)
+   AGENDA OFICIAL DO TIME (HERO HOME TOP-3 + ABA DEDICADA DO ANO TODO)
    ========================================================================== */
+.hero-agenda-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-agenda-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hero-agenda-crest {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
 .agenda-home-grid {
   display: grid;
   grid-template-columns: 1fr;

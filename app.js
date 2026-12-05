@@ -338,25 +338,29 @@
     const o = analytics.overall;
     const compsCount = analytics.competitions.length;
 
-    document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
-    document.getElementById('brandSeasonSub').textContent = isAll ? `Histórico ${yr}` : `Season Review ${yr}`;
-    document.getElementById('heroKicker').textContent = currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`;
-    document.getElementById('heroHeading').innerHTML = isAll
-      ? `CV <span class="accent">Geral (${yr})</span>`
-      : `CV ${yr} — <span class="accent">Além dos Números</span>`;
-    document.getElementById('heroLead').textContent = currentSeason.heroLead || `${o.j} partidas, ${o.gp} gols e uma identidade nos trilhos.`;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${pct.toFixed(1)}%`; };
 
-    document.getElementById('campaignBoxLabel').textContent = isAll ? `Campanha Geral ${yr}` : `Campanha ${yr}`;
-    document.getElementById('heroWins').textContent = o.v;
-    document.getElementById('heroDraws').textContent = o.e;
-    document.getElementById('heroLosses').textContent = o.d;
+    document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
+    setTxt('brandSeasonSub', isAll ? `Histórico ${yr}` : `Season Review ${yr}`);
+    setTxt('heroKicker', currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`);
+    setHtml('heroHeading', isAll
+      ? `CV <span class="accent">Geral (${yr})</span>`
+      : `CV ${yr} — <span class="accent">Além dos Números</span>`);
+    setTxt('heroLead', currentSeason.heroLead || `${o.j} partidas, ${o.gp} gols e uma identidade nos trilhos.`);
+
+    setTxt('campaignBoxLabel', isAll ? `Campanha Geral ${yr}` : `Campanha ${yr}`);
+    setTxt('heroWins', o.v);
+    setTxt('heroDraws', o.e);
+    setTxt('heroLosses', o.d);
     const wPct = o.j ? (o.v / o.j) * 100 : 0;
     const dPct = o.j ? (o.e / o.j) * 100 : 0;
     const lPct = Math.max(0, 100 - wPct - dPct);
-    document.getElementById('wdlBarWin').style.width = `${wPct.toFixed(1)}%`;
-    document.getElementById('wdlBarDraw').style.width = `${dPct.toFixed(1)}%`;
-    document.getElementById('wdlBarLoss').style.width = `${lPct.toFixed(1)}%`;
-    document.getElementById('heroPointsText').textContent = `${o.pts} de ${o.maxPts} pontos disputados`;
+    setW('wdlBarWin', wPct);
+    setW('wdlBarDraw', dPct);
+    setW('wdlBarLoss', lPct);
+    setTxt('heroPointsText', `${o.pts} de ${o.maxPts} pontos disputados`);
 
     document.getElementById('kpiMatches').textContent = o.j;
     document.getElementById('kpiMatchesNote').textContent = isAll
@@ -2250,8 +2254,10 @@
       });
     });
     document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('overview'));
-    document.getElementById('openWrappedHeroBtn').addEventListener('click', () => switchTab('wrapped'));
-    document.getElementById('openAwardsHeroBtn').addEventListener('click', () => switchTab('awards'));
+    const openWrappedHeroBtn = document.getElementById('openWrappedHeroBtn');
+    const openAwardsHeroBtn = document.getElementById('openAwardsHeroBtn');
+    if (openWrappedHeroBtn) openWrappedHeroBtn.addEventListener('click', () => switchTab('wrapped'));
+    if (openAwardsHeroBtn) openAwardsHeroBtn.addEventListener('click', () => switchTab('awards'));
     document.getElementById('goToSquadBtn').addEventListener('click', () => switchTab('squad'));
     document.getElementById('shareSummaryBtn').addEventListener('click', shareWhatsAppSummary);
 
