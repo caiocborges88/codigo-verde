@@ -71,8 +71,30 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbwlEFPRPfPrpaBZDrhT_WhlpJC4W6CzGfjVCxvMC9LgCCPtpkq35xR_1cKpbyUGOAS1/exec';
+  let cachedResolvedUrl = '';
+
+  async function resolveSheetsApiUrl() {
+    if (window.CVApp && window.CVApp.getSheetsApiUrl) {
+      const fromApp = window.CVApp.getSheetsApiUrl();
+      if (fromApp) return fromApp;
+    }
+    if (cachedResolvedUrl) return cachedResolvedUrl;
+    try {
+      const r = await fetch('data/seasons.json', { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.sheetsApiUrl) {
+          cachedResolvedUrl = String(j.sheetsApiUrl).trim();
+          return cachedResolvedUrl;
+        }
+      }
+    } catch (e) {}
+    return DEFAULT_SHEETS_API_URL;
+  }
+
   async function apiCall(action, payload, pinOverride) {
-    const url = window.CVApp && window.CVApp.getSheetsApiUrl ? window.CVApp.getSheetsApiUrl() : '';
+    const url = await resolveSheetsApiUrl();
     if (!url) throw new Error('URL da Planilha Google não configurada em data/seasons.json.');
     const pinToSend = pinOverride !== undefined ? pinOverride : currentPin;
     const res = await fetch(url, {

@@ -3,7 +3,7 @@
  * Permite instalar o site como app nativo no Android/iOS e mantém
  * os dados sempre atualizados (network-first para páginas/API, cache-first para assets).
  */
-const CACHE_NAME = 'cv-2026-v16';
+const CACHE_NAME = 'cv-2026-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const CORE_ASSETS = [
   './js/card-studio.js?v=14',
   './js/admin-live.js?v=15',
   './js/admin-more.js?v=15',
-  './js/admin-app.js?v=11',
+  './js/admin-app.js?v=17',
   './assets/escudo-cv.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
