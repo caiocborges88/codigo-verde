@@ -21,12 +21,94 @@
     'Festival'
   ];
 
+  // Formações oficiais de Futebol de Campo (11x11) — coordenadas (% x, % y) do goleiro (baixo) ao ataque (topo)
+  const FORMATIONS_11 = {
+    '4-4-2': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'LE', x: 16, y: 72 },
+      { id: 'd2', label: 'ZAG', x: 38, y: 74 },
+      { id: 'd3', label: 'ZAG', x: 62, y: 74 },
+      { id: 'd4', label: 'LD', x: 84, y: 72 },
+      { id: 'm1', label: 'ME', x: 16, y: 46 },
+      { id: 'm2', label: 'VOL', x: 38, y: 52 },
+      { id: 'm3', label: 'VOL', x: 62, y: 52 },
+      { id: 'm4', label: 'MD', x: 84, y: 46 },
+      { id: 'f1', label: 'ATA', x: 36, y: 20 },
+      { id: 'f2', label: 'ATA', x: 64, y: 20 }
+    ],
+    '4-3-3': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'LE', x: 16, y: 72 },
+      { id: 'd2', label: 'ZAG', x: 38, y: 74 },
+      { id: 'd3', label: 'ZAG', x: 62, y: 74 },
+      { id: 'd4', label: 'LD', x: 84, y: 72 },
+      { id: 'm1', label: 'MC', x: 26, y: 48 },
+      { id: 'm2', label: 'VOL', x: 50, y: 55 },
+      { id: 'm3', label: 'MC', x: 74, y: 48 },
+      { id: 'f1', label: 'PE', x: 18, y: 22 },
+      { id: 'f2', label: 'CA', x: 50, y: 16 },
+      { id: 'f3', label: 'PD', x: 82, y: 22 }
+    ],
+    '3-5-2': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'ZAG', x: 24, y: 74 },
+      { id: 'd2', label: 'ZAG', x: 50, y: 76 },
+      { id: 'd3', label: 'ZAG', x: 76, y: 74 },
+      { id: 'm1', label: 'ALA E', x: 13, y: 48 },
+      { id: 'm2', label: 'VOL', x: 36, y: 55 },
+      { id: 'm3', label: 'VOL', x: 64, y: 55 },
+      { id: 'm4', label: 'MEI', x: 50, y: 38 },
+      { id: 'm5', label: 'ALA D', x: 87, y: 48 },
+      { id: 'f1', label: 'ATA', x: 36, y: 18 },
+      { id: 'f2', label: 'ATA', x: 64, y: 18 }
+    ],
+    '4-2-3-1': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'LE', x: 16, y: 73 },
+      { id: 'd2', label: 'ZAG', x: 38, y: 75 },
+      { id: 'd3', label: 'ZAG', x: 62, y: 75 },
+      { id: 'd4', label: 'LD', x: 84, y: 73 },
+      { id: 'm1', label: 'VOL', x: 37, y: 57 },
+      { id: 'm2', label: 'VOL', x: 63, y: 57 },
+      { id: 'm3', label: 'PE', x: 18, y: 36 },
+      { id: 'm4', label: 'MEI', x: 50, y: 38 },
+      { id: 'm5', label: 'PD', x: 82, y: 36 },
+      { id: 'f1', label: 'CA', x: 50, y: 16 }
+    ],
+    '4-1-4-1': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'LE', x: 16, y: 74 },
+      { id: 'd2', label: 'ZAG', x: 38, y: 76 },
+      { id: 'd3', label: 'ZAG', x: 62, y: 76 },
+      { id: 'd4', label: 'LD', x: 84, y: 74 },
+      { id: 'm1', label: 'VOL', x: 50, y: 60 },
+      { id: 'm2', label: 'ME', x: 16, y: 40 },
+      { id: 'm3', label: 'MC', x: 38, y: 43 },
+      { id: 'm4', label: 'MC', x: 62, y: 43 },
+      { id: 'm5', label: 'MD', x: 84, y: 40 },
+      { id: 'f1', label: 'CA', x: 50, y: 17 }
+    ],
+    '3-4-3': [
+      { id: 'gk', label: 'GOL', x: 50, y: 89 },
+      { id: 'd1', label: 'ZAG', x: 24, y: 74 },
+      { id: 'd2', label: 'ZAG', x: 50, y: 76 },
+      { id: 'd3', label: 'ZAG', x: 76, y: 74 },
+      { id: 'm1', label: 'ME', x: 15, y: 48 },
+      { id: 'm2', label: 'MC', x: 38, y: 52 },
+      { id: 'm3', label: 'MC', x: 62, y: 52 },
+      { id: 'm4', label: 'MD', x: 85, y: 48 },
+      { id: 'f1', label: 'PE', x: 20, y: 21 },
+      { id: 'f2', label: 'CA', x: 50, y: 16 },
+      { id: 'f3', label: 'PD', x: 80, y: 21 }
+    ]
+  };
+
   let containerEl = null;
   let overlayEl = null;
   let sheetEl = null;
   let ctx = null;
   let clockInterval = null;
-  let sheetMode = null; // { kind: 'goal_scorer' | 'goal_assist' | 'yellow' | 'red' | 'save', scorer?: string, showAll?: boolean }
+  let sheetMode = null; // { kind: 'goal_scorer' | 'goal_assist' | 'yellow' | 'red' | 'save' | 'lineup_slot', ... }
   let savedSnapshot = null; // keeps last saved match for WhatsApp copy even after clearing draft
 
   function defaultDraft() {
@@ -35,6 +117,8 @@
       opp: '',
       comp: 'Amistoso',
       attendance: [],
+      formation: '4-4-2',
+      lineup: {},
       gf: 0,
       ga: 0,
       period: '1ºT', // '1ºT' | 'INT' | '2ºT'
@@ -333,6 +417,14 @@
     } else if (sheetMode.kind === 'save') {
       title = '🧤 Defesaça!';
       subtitle = `Minuto ${getCurrentMinute()}' (${draft.period})`;
+    } else if (sheetMode.kind === 'lineup_slot') {
+      title = `🏟️ Escalar: ${sheetMode.slotLabel} (${draft.formation})`;
+      subtitle = hasPresent && !sheetMode.showAll
+        ? `Escolha entre os ${listToShow.length} convocados`
+        : 'Escolha o titular desta posição';
+      if (draft.lineup && draft.lineup[sheetMode.slotId]) {
+        extraTop = `<button type="button" class="live-sheet-special" data-sheet-pick="__CLEAR_SLOT__">✕ Deixar posição vazia (remover ${esc(draft.lineup[sheetMode.slotId])})</button>`;
+      }
     }
 
     const filteredList = sheetMode.kind === 'goal_assist'
@@ -371,6 +463,23 @@
     panel.querySelectorAll('[data-sheet-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.sheetPick;
+        if (sheetMode.kind === 'lineup_slot') {
+          if (!draft.lineup) draft.lineup = {};
+          if (val === '__CLEAR_SLOT__') {
+            delete draft.lineup[sheetMode.slotId];
+          } else {
+            // Remove player from any previous slot so nobody is duplicated on the pitch
+            Object.keys(draft.lineup).forEach((k) => {
+              if (draft.lineup[k] === val) delete draft.lineup[k];
+            });
+            draft.lineup[sheetMode.slotId] = val;
+            if (!draft.attendance.includes(val)) draft.attendance.push(val);
+          }
+          persistDraft();
+          closeSheet();
+          render();
+          return;
+        }
         const minute = getCurrentMinute();
         if (sheetMode.kind === 'goal_scorer') {
           if (val === '__OWN_GOAL__') {
@@ -496,7 +605,7 @@
               <label for="liveCompInput">Competição</label>
               <input id="liveCompInput" type="text" list="liveCompDatalist" class="field-input" placeholder="Ex: Amistoso" value="${esc(draft.comp)}" />
               <datalist id="liveCompDatalist">
-                ${KNOWN_COMPS.map((c) => `<option value="${esc(c)}"></option>`).join('')}
+                ${Array.from(new Set([...((ctx && ctx.getState && ctx.getState() && ctx.getState().tournaments) ? ctx.getState().tournaments.map((t) => t.name) : []), ...KNOWN_COMPS])).map((c) => `<option value="${esc(c)}"></option>`).join('')}
               </datalist>
             </div>
           </div>
@@ -528,11 +637,181 @@
             <input id="liveGuestInput" type="text" class="field-input" placeholder="Adicionar convidado / estreante..." style="flex:1;" />
             <button type="button" id="liveAddGuestBtn" class="btn btn-secondary btn-sm">+ Incluir</button>
           </div>
-
-          <button type="button" id="liveGoStep2Btn" class="btn btn-primary btn-lg" style="width:100%;">⚽ Iniciar Partida (Ir para Súmula)</button>
         </div>
       </div>
+
+      ${renderPitchCardHtml(allPlayers)}
+
+      <button type="button" id="liveGoStep2Btn" class="btn btn-primary btn-lg" style="width:100%;">⚽ Iniciar Partida (Ir para Súmula)</button>
     `;
+  }
+
+  function renderPitchCardHtml(allPlayers) {
+    const formKey = FORMATIONS_11[draft.formation] ? draft.formation : '4-4-2';
+    const slots = FORMATIONS_11[formKey];
+    const lineup = draft.lineup || {};
+    const byName = new Map(allPlayers.map((p) => [p.name, p]));
+    const startersSet = new Set(Object.values(lineup).filter(Boolean));
+    const bench = draft.attendance.filter((n) => !startersSet.has(n));
+    const filledCount = slots.filter((s) => Boolean(lineup[s.id])).length;
+
+    return `
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <div>
+            <h3 class="section-title" style="font-size:16px;">🏟️ Campo Tático (11×11)</h3>
+            <p class="section-subtitle">${filledCount}/11 escalados • toque na posição para escolher o titular</p>
+          </div>
+          <button type="button" id="liveClearLineupBtn" class="btn btn-ghost btn-sm">Limpar</button>
+        </div>
+
+        <div class="pitch-formations">
+          ${Object.keys(FORMATIONS_11).map((fk) => `
+            <button type="button" class="pitch-form-pill ${fk === formKey ? 'active' : ''}" data-pitch-form="${fk}">${fk}</button>
+          `).join('')}
+        </div>
+
+        <div class="pitch-board" id="livePitchBoard">
+          <svg class="pitch-lines" viewBox="0 0 100 135" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="3" y="3" width="94" height="129" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+            <line x1="3" y1="67.5" x2="97" y2="67.5" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+            <circle cx="50" cy="67.5" r="11" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+            <circle cx="50" cy="67.5" r="0.9" fill="rgba(255,255,255,0.4)" />
+            <rect x="24" y="3" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+            <rect x="36" y="3" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+            <rect x="24" y="114" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+            <rect x="36" y="125" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+          </svg>
+
+          ${slots.map((s) => {
+            const pName = lineup[s.id] || '';
+            const pObj = pName ? byName.get(pName) : null;
+            return `
+              <button type="button" class="pitch-slot ${pName ? 'filled' : ''}" data-slot-id="${s.id}" data-slot-label="${s.label}" style="left:${s.x}%;top:${s.y}%;">
+                <span class="pitch-node">
+                  ${pName ? (pObj && pObj.photo ? `<img src="${esc(pObj.photo)}" alt="" />` : getInitials(pName)) : '+'}
+                </span>
+                <span class="pitch-tag">${pName ? esc(pName.split(' ')[0]) : s.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pitch-bench">
+          <strong>🪑 Banco (${bench.length}):</strong>
+          <span>${bench.length ? esc(bench.join(', ')) : 'Marque mais jogadores na presença acima'}</span>
+        </div>
+
+        <button type="button" id="liveExportLineupBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;">📲 Baixar Escalação (PNG pro WhatsApp)</button>
+      </div>
+    `;
+  }
+
+  async function exportLineupPng() {
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const c = canvas.getContext('2d');
+
+    // Dark emerald studio backdrop
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a140d');
+    bg.addColorStop(1, '#070a08');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Header
+    c.fillStyle = '#B2D933';
+    c.font = '700 28px "Inter", sans-serif';
+    c.textAlign = 'center';
+    c.fillText(`ESCALAÇÃO OFICIAL • ${draft.formation || '4-4-2'}`, W / 2, 72);
+
+    c.fillStyle = '#FFFFFF';
+    c.font = '700 48px "Chakra Petch", sans-serif';
+    c.fillText(`CÓDIGO VERDE × ${(draft.opp || 'ADVERSÁRIO').toUpperCase()}`, W / 2, 130);
+
+    c.fillStyle = 'rgba(242,245,243,0.68)';
+    c.font = '600 24px "Inter", sans-serif';
+    c.fillText((draft.comp || 'Amistoso').toUpperCase(), W / 2, 168);
+
+    // Pitch area
+    const px = 80, py = 204, pw = 920, ph = 970;
+    const pGrad = c.createLinearGradient(0, py, 0, py + ph);
+    pGrad.addColorStop(0, '#12361c');
+    pGrad.addColorStop(0.5, '#174423');
+    pGrad.addColorStop(1, '#102e18');
+    c.fillStyle = pGrad;
+    c.fillRect(px, py, pw, ph);
+
+    // Grass stripes
+    c.fillStyle = 'rgba(255,255,255,0.03)';
+    for (let i = 0; i < 10; i += 2) {
+      c.fillRect(px, py + (ph / 10) * i, pw, ph / 10);
+    }
+
+    // Pitch white lines
+    c.strokeStyle = 'rgba(255,255,255,0.38)';
+    c.lineWidth = 4;
+    c.strokeRect(px + 20, py + 20, pw - 40, ph - 40);
+    c.beginPath();
+    c.moveTo(px + 20, py + ph / 2);
+    c.lineTo(px + pw - 20, py + ph / 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(W / 2, py + ph / 2, 92, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeRect(W / 2 - 220, py + 20, 440, 140);
+    c.strokeRect(W / 2 - 220, py + ph - 160, 440, 140);
+
+    // Draw 11 slots
+    const formKey = FORMATIONS_11[draft.formation] ? draft.formation : '4-4-2';
+    const slots = FORMATIONS_11[formKey];
+    const lineup = draft.lineup || {};
+    slots.forEach((s) => {
+      const cx = px + (s.x / 100) * pw;
+      const cy = py + (s.y / 100) * ph;
+      const pName = lineup[s.id] || '';
+      c.beginPath();
+      c.arc(cx, cy, 42, 0, Math.PI * 2);
+      c.fillStyle = pName ? '#B2D933' : 'rgba(10,16,12,0.75)';
+      c.fill();
+      c.lineWidth = 4;
+      c.strokeStyle = pName ? '#070a08' : 'rgba(255,255,255,0.45)';
+      c.stroke();
+
+      c.fillStyle = pName ? '#070a08' : '#FFFFFF';
+      c.font = '700 26px "Chakra Petch", sans-serif';
+      c.textAlign = 'center';
+      c.fillText(pName ? getInitials(pName) : s.label, cx, cy + 9);
+
+      // Name pill below node
+      const labelTxt = pName ? pName.toUpperCase() : s.label;
+      c.font = '700 22px "Inter", sans-serif';
+      const tw = Math.min(200, c.measureText(labelTxt).width + 26);
+      c.fillStyle = 'rgba(7,10,8,0.86)';
+      c.fillRect(cx - tw / 2, cy + 48, tw, 34);
+      c.fillStyle = '#FFFFFF';
+      c.fillText(labelTxt, cx, cy + 72);
+    });
+
+    // Bench footer
+    const startersSet = new Set(Object.values(lineup).filter(Boolean));
+    const bench = draft.attendance.filter((n) => !startersSet.has(n));
+    c.fillStyle = '#B2D933';
+    c.font = '700 22px "Inter", sans-serif';
+    c.fillText(`BANCO (${bench.length}): ${bench.length ? bench.join(' • ') : 'A definir'}`, W / 2, 1244);
+
+    c.fillStyle = 'rgba(242,245,243,0.45)';
+    c.font = '700 20px "Chakra Petch", sans-serif';
+    c.fillText('CÓDIGO VERDE • APP OFICIAL', W / 2, 1304);
+
+    const link = document.createElement('a');
+    link.download = `escalacao-cv-${(draft.opp || 'jogo').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    ctx.toast('Imagem da escalação baixada!');
   }
 
   function renderStep2Html() {
@@ -763,6 +1042,36 @@
         render();
         ctx.toast(`${name} adicionado à presença!`);
       });
+
+      containerEl.querySelectorAll('[data-pitch-form]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          draft.formation = btn.dataset.pitchForm;
+          persistDraft();
+          render();
+        });
+      });
+
+      containerEl.querySelectorAll('[data-slot-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openSheet({
+            kind: 'lineup_slot',
+            slotId: btn.dataset.slotId,
+            slotLabel: btn.dataset.slotLabel
+          });
+        });
+      });
+
+      const clearLineupBtn = document.getElementById('liveClearLineupBtn');
+      if (clearLineupBtn) {
+        clearLineupBtn.addEventListener('click', () => {
+          draft.lineup = {};
+          persistDraft();
+          render();
+        });
+      }
+
+      const expLineupBtn = document.getElementById('liveExportLineupBtn');
+      if (expLineupBtn) expLineupBtn.addEventListener('click', exportLineupPng);
 
       document.getElementById('liveGoStep2Btn').addEventListener('click', () => {
         if (!draft.opp.trim()) {

@@ -5,7 +5,7 @@
 (function () {
   const Loader = window.CVDataLoader;
   const AwardsEngine = window.CVAwardsEngine;
-  const VALID_TABS = ['overview', 'wrapped', 'stats', 'squad', 'awards'];
+  const VALID_TABS = ['overview', 'agenda', 'wrapped', 'stats', 'squad', 'awards'];
 
   let seasonsRegistry = null;
   let currentSeason = null;
@@ -297,8 +297,10 @@
       ...currentSeason,
       squad: getAllSquad()
     });
-    wrappedSlides = buildWrappedSlides();
+    activeWrappedEditionId = 'DEFAULT';
+    wrappedSlides = buildWrappedSlides(null);
     wrappedIndex = 0;
+    renderWrappedEditionsBar();
 
     // Destroy old charts before re-rendering a new season
     if (evolutionChartInstance) {
@@ -311,6 +313,7 @@
     }
 
     renderSeasonShell();
+    if (typeof window.renderAgendaSection === 'function') window.renderAgendaSection();
     renderOverviewTopScorers();
     renderRecordsGrid();
     populateCompFilter();
@@ -335,25 +338,29 @@
     const o = analytics.overall;
     const compsCount = analytics.competitions.length;
 
-    document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
-    document.getElementById('brandSeasonSub').textContent = isAll ? `Histórico ${yr}` : `Season Review ${yr}`;
-    document.getElementById('heroKicker').textContent = currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`;
-    document.getElementById('heroHeading').innerHTML = isAll
-      ? `CV <span class="accent">Geral (${yr})</span>`
-      : `CV ${yr} — <span class="accent">Além dos Números</span>`;
-    document.getElementById('heroLead').textContent = currentSeason.heroLead || `${o.j} partidas, ${o.gp} gols e uma identidade nos trilhos.`;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${pct.toFixed(1)}%`; };
 
-    document.getElementById('campaignBoxLabel').textContent = isAll ? `Campanha Geral ${yr}` : `Campanha ${yr}`;
-    document.getElementById('heroWins').textContent = o.v;
-    document.getElementById('heroDraws').textContent = o.e;
-    document.getElementById('heroLosses').textContent = o.d;
+    document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
+    setTxt('brandSeasonSub', isAll ? `Histórico ${yr}` : `Season Review ${yr}`);
+    setTxt('heroKicker', currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`);
+    setHtml('heroHeading', isAll
+      ? `CV <span class="accent">Geral (${yr})</span>`
+      : `CV ${yr} — <span class="accent">Além dos Números</span>`);
+    setTxt('heroLead', currentSeason.heroLead || `${o.j} partidas, ${o.gp} gols e uma identidade nos trilhos.`);
+
+    setTxt('campaignBoxLabel', isAll ? `Campanha Geral ${yr}` : `Campanha ${yr}`);
+    setTxt('heroWins', o.v);
+    setTxt('heroDraws', o.e);
+    setTxt('heroLosses', o.d);
     const wPct = o.j ? (o.v / o.j) * 100 : 0;
     const dPct = o.j ? (o.e / o.j) * 100 : 0;
     const lPct = Math.max(0, 100 - wPct - dPct);
-    document.getElementById('wdlBarWin').style.width = `${wPct.toFixed(1)}%`;
-    document.getElementById('wdlBarDraw').style.width = `${dPct.toFixed(1)}%`;
-    document.getElementById('wdlBarLoss').style.width = `${lPct.toFixed(1)}%`;
-    document.getElementById('heroPointsText').textContent = `${o.pts} de ${o.maxPts} pontos disputados`;
+    setW('wdlBarWin', wPct);
+    setW('wdlBarDraw', dPct);
+    setW('wdlBarLoss', lPct);
+    setTxt('heroPointsText', `${o.pts} de ${o.maxPts} pontos disputados`);
 
     document.getElementById('kpiMatches').textContent = o.j;
     document.getElementById('kpiMatchesNote').textContent = isAll
@@ -560,42 +567,108 @@
     });
   }
 
-  // ==================== TAB 2: CV WRAPPED (DINÂMICO POR TEMPORADA) ====================
-  function buildWrappedSlides() {
+  // ==================== TAB 2: CV WRAPPED (DINÂMICO POR TEMPORADA + EDIÇÕES EXTRAS) ====================
+  let activeWrappedEditionId = 'DEFAULT';
+
+  function getActiveWrappedEdition() {
+    if (!currentSeason || !Array.isArray(currentSeason.wrappeds) || activeWrappedEditionId === 'DEFAULT') return null;
+    return currentSeason.wrappeds.find((w) => String(w.id) === String(activeWrappedEditionId)) || null;
+  }
+
+  function renderWrappedEditionsBar() {
+    const bar = document.getElementById('wrappedEditionsBar');
+    if (!bar) return;
+    const list = (currentSeason && Array.isArray(currentSeason.wrappeds)) ? currentSeason.wrappeds : [];
+    if (!list.length) {
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    const yrLabel = currentSeason.isAllTime ? (currentSeason.seasonRange || 'Geral') : currentSeason.season;
+    bar.classList.remove('hidden');
+    bar.innerHTML = [
+      `<button type="button" class="filter-pill ${activeWrappedEditionId === 'DEFAULT' ? 'active' : ''}" data-wr-edition="DEFAULT">🎬 ${yrLabel} Completo</button>`,
+      ...list.map((w) => `<button type="button" class="filter-pill ${String(activeWrappedEditionId) === String(w.id) ? 'active' : ''}" data-wr-edition="${String(w.id).replace(/"/g, '&quot;')}">✨ ${String(w.title || '').replace(/</g, '&lt;')}</button>`)
+    ].join('');
+
+    bar.querySelectorAll('[data-wr-edition]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeWrappedEditionId = btn.dataset.wrEdition;
+        wrappedSlides = buildWrappedSlides(getActiveWrappedEdition());
+        wrappedIndex = 0;
+        renderWrappedEditionsBar();
+        const ed = getActiveWrappedEdition();
+        const titleTxt = ed ? ed.title : `CV Wrapped ${yrLabel}`;
+        const coverTitle = document.getElementById('wrappedCoverTitle');
+        const heading = document.getElementById('wrappedHeading');
+        if (coverTitle) coverTitle.innerHTML = ed ? `${ed.title} <span class="accent">${ed.badge || ''}</span>` : `CV Wrapped <span class="accent">${yrLabel}</span>`;
+        if (heading) heading.textContent = titleTxt;
+        renderWrappedSlide();
+      });
+    });
+  }
+
+  function buildWrappedSlides(edition) {
     const yr = currentSeason.season;
     const nextYr = Number(yr) + 1;
-    const o = analytics.overall;
-    const s1 = analytics.scorers[0] || { name: '—', goals: 0 };
-    const s2 = analytics.scorers[1] || { name: '—', goals: 0 };
-    const s3 = analytics.scorers[2] || { name: '—', goals: 0 };
-    const s1Pct = analytics.totalGoals ? fmtDec((s1.goals / analytics.totalGoals) * 100) : '0,0';
-    const s2Pct = analytics.totalGoals ? fmtDec((s2.goals / analytics.totalGoals) * 100) : '0,0';
-    const s3Pct = analytics.totalGoals ? fmtDec((s3.goals / analytics.totalGoals) * 100) : '0,0';
-    const bw = analytics.biggestWins;
-    const fav = analytics.perfectOpponents;
-    const h1 = analytics.firstHalf;
-    const h2 = analytics.secondHalf;
-    const bc = analytics.bestComp;
+    let a = analytics;
+    if (edition) {
+      let scopedMatches = (currentSeason.matches || []).slice();
+      if (edition.scopeType === 'comp' && edition.scopeValue) {
+        scopedMatches = scopedMatches.filter((m) => String(m.comp || '').toLowerCase() === String(edition.scopeValue).toLowerCase());
+      } else if (edition.scopeType === 'range' && edition.scopeValue) {
+        const parts = String(edition.scopeValue).split('-').map(Number);
+        const startId = parts[0] || 1;
+        const endId = parts[1] || 9999;
+        scopedMatches = scopedMatches.filter((m) => Number(m.id) >= startId && Number(m.id) <= endId);
+      }
+      if (scopedMatches.length) {
+        a = Loader.computeSeasonAnalytics({
+          ...currentSeason,
+          matches: scopedMatches,
+          squad: getAllSquad()
+        });
+      }
+    }
+    const o = a.overall;
+    const s1 = a.scorers[0] || { name: '—', goals: 0 };
+    const s2 = a.scorers[1] || { name: '—', goals: 0 };
+    const s3 = a.scorers[2] || { name: '—', goals: 0 };
+    const s1Pct = a.totalGoals ? fmtDec((s1.goals / a.totalGoals) * 100) : '0,0';
+    const s2Pct = a.totalGoals ? fmtDec((s2.goals / a.totalGoals) * 100) : '0,0';
+    const s3Pct = a.totalGoals ? fmtDec((s3.goals / a.totalGoals) * 100) : '0,0';
+    const bw = a.biggestWins;
+    const fav = a.perfectOpponents;
+    const h1 = a.firstHalf;
+    const h2 = a.secondHalf;
+    const bc = a.bestComp;
     const crest = currentSeason.crestPath || 'assets/escudo-cv.png';
+    const openKicker = edition ? `${currentSeason.clubName} • ${edition.badge || yr}` : `${currentSeason.clubName} • ${yr}`;
+    const openTitleHtml = edition
+      ? `${String(edition.title).replace(/</g, '&lt;')}<br><span style="color:var(--cv-lime)">${o.j} jogos.</span>`
+      : `Uma temporada.<br><span style="color:var(--cv-lime)">${o.j} histórias.</span>`;
+    const openCaption = (edition && edition.highlight)
+      ? edition.highlight
+      : 'Deslize para o lado ou toque nas bordas para explorar o ano do CV.';
 
     return [
       {
-        tag: 'ABERTURA',
+        tag: edition ? (edition.badge || 'ESPECIAL') : 'ABERTURA',
         bg: 'radial-gradient(circle at 50% 20%, rgba(178,217,51,0.22), #090c0a 72%)',
         exportMeta: {
           showCrest: true,
-          kicker: `${currentSeason.clubName} • ${yr}`,
+          kicker: openKicker,
           bigValue: `${o.j} JOGOS`,
-          headline: `Uma temporada. ${o.j} histórias.`,
-          caption: 'O resumo oficial do ano dentro e fora das quatro linhas.',
+          headline: edition ? edition.title : `Uma temporada. ${o.j} histórias.`,
+          caption: (edition && edition.highlight) ? edition.highlight : 'O resumo oficial do ano dentro e fora das quatro linhas.',
           rows: []
         },
         html: () => `
           <div class="wrapped-stack wrapped-anim">
             <img src="${crest}" alt="Escudo ${currentSeason.clubName}" style="width:112px;height:112px;margin:0 auto;object-fit:contain;" />
-            <div class="wrapped-kicker">${currentSeason.clubName} • ${yr}</div>
-            <h3 class="wrapped-title">Uma temporada.<br><span style="color:var(--cv-lime)">${o.j} histórias.</span></h3>
-            <p class="section-subtitle" style="max-width:300px;margin:0 auto;">Deslize para o lado ou toque nas bordas para explorar o ano do CV.</p>
+            <div class="wrapped-kicker">${openKicker}</div>
+            <h3 class="wrapped-title">${openTitleHtml}</h3>
+            <p class="section-subtitle" style="max-width:300px;margin:0 auto;">${String(openCaption).replace(/</g, '&lt;')}</p>
           </div>
         `
       },
@@ -2181,8 +2254,10 @@
       });
     });
     document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('overview'));
-    document.getElementById('openWrappedHeroBtn').addEventListener('click', () => switchTab('wrapped'));
-    document.getElementById('openAwardsHeroBtn').addEventListener('click', () => switchTab('awards'));
+    const openWrappedHeroBtn = document.getElementById('openWrappedHeroBtn');
+    const openAwardsHeroBtn = document.getElementById('openAwardsHeroBtn');
+    if (openWrappedHeroBtn) openWrappedHeroBtn.addEventListener('click', () => switchTab('wrapped'));
+    if (openAwardsHeroBtn) openAwardsHeroBtn.addEventListener('click', () => switchTab('awards'));
     document.getElementById('goToSquadBtn').addEventListener('click', () => switchTab('squad'));
     document.getElementById('shareSummaryBtn').addEventListener('click', shareWhatsAppSummary);
 
@@ -2468,6 +2543,144 @@
 
     // No iPhone/iPad Safari não existe beforeinstallprompt — mostra o banner discreto com o passo a passo
     if (isIos) maybeShowInstallBanner();
+
+    // ==================== AGENDA DO TIME (HOME TOP-3 + ABA COMPLETA) ====================
+    let agendaScopeFilter = 'upcoming';
+    let agendaTypeFilter = 'ALL';
+
+    const MONTHS_SHORT = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+    const MONTHS_LONG = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const AGENDA_TYPE_META = {
+      jogo: { icon: '⚽', label: 'Jogo Oficial', cls: 'jogo' },
+      rachao: { icon: '🔥', label: 'Rachão', cls: 'rachao' },
+      evento: { icon: '🎉', label: 'Evento', cls: 'evento' }
+    };
+
+    function parseLocalIsoDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return null;
+      const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function todayIsoStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function escAg(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAgendaCardHtml(item, compact) {
+      const dt = parseLocalIsoDate(item.date);
+      const dayNum = dt ? String(dt.getDate()).padStart(2, '0') : '--';
+      const monShort = dt ? MONTHS_SHORT[dt.getMonth()] : '---';
+      const wday = dt ? WEEKDAYS_PT[dt.getDay()] : '';
+      const meta = AGENDA_TYPE_META[item.type] || AGENDA_TYPE_META.jogo;
+      const isPast = item.date && item.date < todayIsoStr();
+      const mapsHref = item.mapsUrl || (item.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}` : '');
+
+      return `
+        <article class="agenda-item ${isPast ? 'is-past' : ''} ${compact ? 'is-compact' : ''}">
+          <div class="agenda-date-box">
+            <span class="agenda-date-mon">${monShort}</span>
+            <strong class="agenda-date-day tabular-nums">${dayNum}</strong>
+            <span class="agenda-date-wk">${wday}</span>
+          </div>
+          <div class="agenda-item-body">
+            <div class="agenda-item-tags">
+              <span class="agenda-type-pill ${meta.cls}">${meta.icon} ${meta.label}</span>
+              ${item.comp ? `<span class="comp-pill">${escAg(item.comp)}</span>` : ''}
+              ${item.time ? `<span class="agenda-time-tag tabular-nums">🕐 ${escAg(item.time)}</span>` : ''}
+            </div>
+            <h3 class="agenda-item-title">${escAg(item.title)}</h3>
+            ${item.location ? `<div class="agenda-item-loc">📍 ${escAg(item.location)}</div>` : ''}
+            ${item.notes && !compact ? `<div class="agenda-item-notes">${escAg(item.notes)}</div>` : ''}
+            ${mapsHref && !compact ? `
+              <div class="agenda-item-actions">
+                <a href="${escAg(mapsHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🗺️ Abrir Mapa</a>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    window.renderAgendaSection = function renderAgendaSectionImpl() {
+      const items = (currentSeason && Array.isArray(currentSeason.agenda)) ? currentSeason.agenda.slice() : [];
+      const today = todayIsoStr();
+      const upcoming = items.filter((it) => !it.date || it.date >= today);
+
+      // 1. Home Top-3 Card
+      const homeCard = document.getElementById('homeAgendaCard');
+      const homeList = document.getElementById('homeAgendaList');
+      if (homeCard && homeList) {
+        const top3 = upcoming.slice(0, 3);
+        if (!top3.length) {
+          homeList.innerHTML = `<div class="agenda-empty-inline">Nenhum compromisso futuro cadastrado ainda. A diretoria atualiza a agenda pelo Painel ADM.</div>`;
+        } else {
+          homeList.innerHTML = top3.map((it) => renderAgendaCardHtml(it, true)).join('');
+        }
+      }
+
+      // 2. Dedicated Full-Year Agenda Tab
+      const heading = document.getElementById('agendaHeading');
+      const badge = document.getElementById('agendaCountBadge');
+      const fullList = document.getElementById('agendaFullList');
+      if (!fullList) return;
+
+      const yrLabel = currentSeason && currentSeason.isAllTime ? (currentSeason.seasonRange || '2023–2026') : (currentSeason ? currentSeason.season : 2026);
+      if (heading) heading.textContent = `📅 Agenda Oficial ${yrLabel}`;
+      if (badge) badge.textContent = `${items.length} ${items.length === 1 ? 'compromisso' : 'compromissos'}`;
+
+      const filtered = items.filter((it) => {
+        if (agendaScopeFilter === 'upcoming' && it.date && it.date < today) return false;
+        if (agendaScopeFilter === 'past' && (!it.date || it.date >= today)) return false;
+        if (agendaTypeFilter !== 'ALL' && (it.type || 'jogo') !== agendaTypeFilter) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        fullList.innerHTML = `<div class="agenda-empty-inline" style="padding:28px 16px;">Nenhum compromisso encontrado neste filtro.</div>`;
+        return;
+      }
+
+      // Group chronologically by Month/Year
+      const groups = new Map();
+      filtered.forEach((it) => {
+        const dt = parseLocalIsoDate(it.date);
+        const key = dt ? `${MONTHS_LONG[dt.getMonth()]} ${dt.getFullYear()}` : 'Data a definir';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(it);
+      });
+
+      fullList.innerHTML = Array.from(groups.entries()).map(([monthLabel, list]) => `
+        <div class="agenda-month-group">
+          <div class="agenda-month-head">${monthLabel} <span>(${list.length})</span></div>
+          <div class="agenda-month-items">${list.map((it) => renderAgendaCardHtml(it, false)).join('')}</div>
+        </div>
+      `).join('');
+    };
+
+    const goToAgendaBtn = document.getElementById('goToAgendaBtn');
+    if (goToAgendaBtn) goToAgendaBtn.addEventListener('click', () => switchTab('agenda'));
+
+    document.querySelectorAll('[data-ag-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        agendaScopeFilter = btn.dataset.agScope;
+        document.querySelectorAll('[data-ag-scope]').forEach((b) => b.classList.toggle('active', b.dataset.agScope === agendaScopeFilter));
+        window.renderAgendaSection();
+      });
+    });
+
+    document.querySelectorAll('[data-ag-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        agendaTypeFilter = btn.dataset.agType;
+        document.querySelectorAll('[data-ag-type]').forEach((b) => b.classList.toggle('active', b.dataset.agType === agendaTypeFilter));
+        window.renderAgendaSection();
+      });
+    });
 
     // Ponte leve para o Painel ADM integrado (js/admin-app.js) e Estúdio de Cartas (js/card-studio.js)
     window.CVApp = {

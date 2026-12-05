@@ -36,17 +36,26 @@
 
     const votesCount = (state.votes || []).length;
     const matchesCount = (state.matches || []).length;
+    const agendaCount = (state.agenda || []).length;
+    const tournCount = (state.tournaments || []).length;
+    const wrappedCount = (state.wrappeds || []).length;
 
     const navHtml = `
       <div class="more-subnav" role="tablist" aria-label="Submódulos de Gestão">
         <button type="button" class="more-subbtn ${subTab === 'matches' ? 'active' : ''}" data-more-sub="matches">📋 Jogos (${matchesCount})</button>
-        <button type="button" class="more-subbtn ${subTab === 'awards' ? 'active' : ''}" data-more-sub="awards">🏆 Awards (${votesCount})</button>
-        <button type="button" class="more-subbtn ${subTab === 'config' ? 'active' : ''}" data-more-sub="config">⚙️ Config &amp; PIN</button>
+        <button type="button" class="more-subbtn ${subTab === 'agenda' ? 'active' : ''}" data-more-sub="agenda">📅 Agenda (${agendaCount})</button>
+        <button type="button" class="more-subbtn ${subTab === 'tournaments' ? 'active' : ''}" data-more-sub="tournaments">🏆 Torneios (${tournCount})</button>
+        <button type="button" class="more-subbtn ${subTab === 'wrappeds' ? 'active' : ''}" data-more-sub="wrappeds">🎬 Wrappeds (${wrappedCount})</button>
+        <button type="button" class="more-subbtn ${subTab === 'awards' ? 'active' : ''}" data-more-sub="awards">🏅 Awards (${votesCount})</button>
+        <button type="button" class="more-subbtn ${subTab === 'config' ? 'active' : ''}" data-more-sub="config">⚙️ Config</button>
       </div>
     `;
 
     let bodyHtml = '';
     if (subTab === 'matches') bodyHtml = renderMatchesHtml(state);
+    else if (subTab === 'agenda') bodyHtml = renderAgendaAdminHtml(state);
+    else if (subTab === 'tournaments') bodyHtml = renderTournamentsAdminHtml(state);
+    else if (subTab === 'wrappeds') bodyHtml = renderWrappedsAdminHtml(state);
     else if (subTab === 'awards') bodyHtml = renderAwardsHtml(state);
     else bodyHtml = renderConfigHtml(state);
 
@@ -523,7 +532,370 @@
           btn.textContent = '💾 Salvar Configurações';
         }
       });
+    } else if (subTab === 'agenda') {
+      const form = document.getElementById('moreAgendaForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('moreSaveAgendaBtn');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          const next = await ctx.apiCall('saveAgendaItem', {
+            season: state.season,
+            date: document.getElementById('agDate').value,
+            time: document.getElementById('agTime').value.trim(),
+            type: document.getElementById('agType').value,
+            title: document.getElementById('agTitle').value.trim(),
+            comp: document.getElementById('agComp').value.trim(),
+            location: document.getElementById('agLoc').value.trim(),
+            mapsUrl: document.getElementById('agMaps').value.trim(),
+            notes: document.getElementById('agNotes').value.trim()
+          });
+          ctx.onSaved(next);
+          ctx.toast(next.message || 'Compromisso salvo na Agenda!');
+        } catch (err) {
+          ctx.toast(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '📅 Salvar na Agenda';
+        }
+      });
+
+      containerEl.querySelectorAll('[data-del-ag]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover este compromisso da Agenda?')) return;
+          btn.disabled = true;
+          try {
+            const next = await ctx.apiCall('deleteAgendaItem', { season: state.season, agendaId: btn.dataset.delAg });
+            ctx.onSaved(next);
+            ctx.toast(next.message || 'Compromisso removido.');
+          } catch (err) {
+            ctx.toast(err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
+    } else if (subTab === 'tournaments') {
+      const form = document.getElementById('moreTournForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('moreSaveTournBtn');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          const next = await ctx.apiCall('saveTournament', {
+            season: state.season,
+            name: document.getElementById('tournName').value.trim(),
+            type: document.getElementById('tournType').value,
+            status: document.getElementById('tournStatus').value
+          });
+          ctx.onSaved(next);
+          ctx.toast(next.message || 'Torneio salvo!');
+        } catch (err) {
+          ctx.toast(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🏆 Salvar Torneio';
+        }
+      });
+
+      containerEl.querySelectorAll('[data-del-tourn]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover este torneio da lista?')) return;
+          btn.disabled = true;
+          try {
+            const next = await ctx.apiCall('deleteTournament', { season: state.season, tournamentId: btn.dataset.delTourn });
+            ctx.onSaved(next);
+            ctx.toast(next.message || 'Torneio removido.');
+          } catch (err) {
+            ctx.toast(err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
+    } else if (subTab === 'wrappeds') {
+      const scopeSel = document.getElementById('wrScopeType');
+      const scopeCompWrap = document.getElementById('wrScopeCompWrap');
+      const scopeRangeWrap = document.getElementById('wrScopeRangeWrap');
+      const syncScopeVis = () => {
+        const v = scopeSel.value;
+        scopeCompWrap.classList.toggle('hidden', v !== 'comp');
+        scopeRangeWrap.classList.toggle('hidden', v !== 'range');
+      };
+      scopeSel.addEventListener('change', syncScopeVis);
+
+      const form = document.getElementById('moreWrappedForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('moreSaveWrappedBtn');
+        btn.disabled = true;
+        btn.textContent = 'Publicando Wrapped...';
+        try {
+          const scopeType = scopeSel.value;
+          let scopeValue = '';
+          if (scopeType === 'comp') scopeValue = document.getElementById('wrScopeComp').value.trim();
+          else if (scopeType === 'range') {
+            const a = document.getElementById('wrRangeStart').value || '1';
+            const b = document.getElementById('wrRangeEnd').value || '99';
+            scopeValue = `${a}-${b}`;
+          }
+          const next = await ctx.apiCall('saveWrapped', {
+            season: state.season,
+            title: document.getElementById('wrTitle').value.trim(),
+            badge: document.getElementById('wrBadge').value.trim(),
+            scopeType,
+            scopeValue,
+            highlight: document.getElementById('wrHighlight').value.trim()
+          });
+          ctx.onSaved(next);
+          ctx.toast(next.message || 'Wrapped publicado!');
+        } catch (err) {
+          ctx.toast(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🎬 Publicar Edição do Wrapped';
+        }
+      });
+
+      containerEl.querySelectorAll('[data-del-wr]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover esta edição do Wrapped?')) return;
+          btn.disabled = true;
+          try {
+            const next = await ctx.apiCall('deleteWrapped', { season: state.season, wrappedId: btn.dataset.delWr });
+            ctx.onSaved(next);
+            ctx.toast(next.message || 'Wrapped removido.');
+          } catch (err) {
+            ctx.toast(err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
     }
+  }
+
+  function renderAgendaAdminHtml(state) {
+    const items = state.agenda || [];
+    const tournNames = Array.from(new Set([
+      ...(state.tournaments || []).map((t) => t.name),
+      ...(state.matches || []).map((m) => m.comp),
+      'Amistoso', 'Copa 1º de Maio', 'Copa Coruja', 'Copa Lima Barreto', 'TTA', 'TPM', 'Pepe Mujica'
+    ].filter(Boolean)));
+
+    return `
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">📅 Novo Compromisso na Agenda</h3>
+        <p class="section-subtitle" style="margin-bottom:14px;">Aparece automaticamente na tela inicial (3 próximos) e na aba Agenda do ano todo.</p>
+
+        <form id="moreAgendaForm" class="adm-form">
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="agDate">Data</label>
+              <input id="agDate" type="date" class="field-input" required />
+            </div>
+            <div class="adm-field">
+              <label for="agTime">Horário</label>
+              <input id="agTime" type="time" class="field-input" value="09:00" />
+            </div>
+          </div>
+
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="agType">Tipo</label>
+              <select id="agType" class="field-select">
+                <option value="jogo">⚽ Jogo Oficial</option>
+                <option value="rachao">🔥 Rachão Interno</option>
+                <option value="evento">🎉 Evento / Confraternização</option>
+              </select>
+            </div>
+            <div class="adm-field">
+              <label for="agComp">Torneio (opcional)</label>
+              <input id="agComp" type="text" list="agCompList" class="field-input" placeholder="Ex: Copa 1º de Maio" />
+              <datalist id="agCompList">
+                ${tournNames.map((n) => `<option value="${esc(n)}"></option>`).join('')}
+              </datalist>
+            </div>
+          </div>
+
+          <div class="adm-field">
+            <label for="agTitle">Adversário ou Título do Evento</label>
+            <input id="agTitle" type="text" class="field-input" placeholder="Ex: CV × Ursal ou Confraternização de Fim de Ano" required />
+          </div>
+
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="agLoc">Local / Campo</label>
+              <input id="agLoc" type="text" class="field-input" placeholder="Ex: CDC Vila Madalena" />
+            </div>
+            <div class="adm-field">
+              <label for="agMaps">Link Google Maps (opcional)</label>
+              <input id="agMaps" type="url" class="field-input" placeholder="https://maps.google.com/..." />
+            </div>
+          </div>
+
+          <div class="adm-field">
+            <label for="agNotes">Observações (opcional)</label>
+            <input id="agNotes" type="text" class="field-input" placeholder="Ex: Uniforme verde • chegar 20 min antes" />
+          </div>
+
+          <button id="moreSaveAgendaBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">📅 Salvar na Agenda</button>
+        </form>
+      </div>
+
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Agenda Cadastrada (${items.length})</h3>
+        ${!items.length ? `<div class="adm-empty">Nenhum compromisso cadastrado em ${state.season}.</div>` : `
+          <div class="adm-list" style="max-height:360px;">
+            ${items.map((it) => `
+              <div class="adm-row-item">
+                <div style="min-width:0;flex:1;">
+                  <div class="adm-player-meta tabular-nums">${esc(it.date)}${it.time ? ' • ' + esc(it.time) : ''}${it.comp ? ' • ' + esc(it.comp) : ''}</div>
+                  <div class="adm-player-name">${esc(it.title)}</div>
+                  ${it.location ? `<div class="adm-player-meta">📍 ${esc(it.location)}</div>` : ''}
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-ag="${esc(it.id)}">Excluir</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderTournamentsAdminHtml(state) {
+    const list = state.tournaments || [];
+    return `
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">🏆 Cadastrar Novo Torneio (${state.season})</h3>
+        <p class="section-subtitle" style="margin-bottom:14px;">Os torneios cadastrados aparecem automaticamente na Partida ao Vivo, Agenda e Wrapped.</p>
+
+        <form id="moreTournForm" class="adm-form">
+          <div class="adm-field">
+            <label for="tournName">Nome do Torneio</label>
+            <input id="tournName" type="text" class="field-input" placeholder="Ex: Copa 1º de Maio, Liga da Várzea..." required />
+          </div>
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="tournType">Formato</label>
+              <select id="tournType" class="field-select">
+                <option value="Copa">Copa / Mata-mata</option>
+                <option value="Liga">Liga / Pontos Corridos</option>
+                <option value="Festival">Festival</option>
+                <option value="Amistoso">Amistoso</option>
+              </select>
+            </div>
+            <div class="adm-field">
+              <label for="tournStatus">Status</label>
+              <select id="tournStatus" class="field-select">
+                <option value="Em andamento">🟢 Em andamento</option>
+                <option value="Finalizado">⚪ Finalizado</option>
+                <option value="Campeão 🏆">🏆 Campeão</option>
+                <option value="Vice-Campeão 🥈">🥈 Vice-Campeão</option>
+              </select>
+            </div>
+          </div>
+          <button id="moreSaveTournBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">🏆 Salvar Torneio</button>
+        </form>
+      </div>
+
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Torneios Cadastrados (${list.length})</h3>
+        ${!list.length ? `<div class="adm-empty">Nenhum torneio cadastrado ainda em ${state.season}.</div>` : `
+          <div class="adm-list">
+            ${list.map((t) => `
+              <div class="adm-row-item">
+                <div style="min-width:0;flex:1;">
+                  <div class="adm-player-name">${esc(t.name)}</div>
+                  <div class="adm-player-meta">${esc(t.type)} • ${esc(t.status)}</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-tourn="${esc(t.id)}">Excluir</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderWrappedsAdminHtml(state) {
+    const list = state.wrappeds || [];
+    const comps = Array.from(new Set([
+      ...(state.tournaments || []).map((t) => t.name),
+      ...(state.matches || []).map((m) => m.comp)
+    ].filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    const maxMatchId = (state.matches || []).reduce((m, x) => Math.max(m, Number(x.id || 0)), 0) || 35;
+
+    return `
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:16px;margin-bottom:4px;">🎬 Criar Nova Edição do Wrapped</h3>
+        <p class="section-subtitle" style="margin-bottom:14px;">Crie Wrappeds por torneio, semestre ou intervalo de jogos. Aparece automaticamente no seletor da aba Wrapped!</p>
+
+        <form id="moreWrappedForm" class="adm-form">
+          <div class="adm-grid-2">
+            <div class="adm-field">
+              <label for="wrTitle">Título da Edição</label>
+              <input id="wrTitle" type="text" class="field-input" placeholder="Ex: 1º Semestre 2026" required />
+            </div>
+            <div class="adm-field">
+              <label for="wrBadge">Etiqueta Curta</label>
+              <input id="wrBadge" type="text" class="field-input" placeholder="Ex: 1º SEMESTRE" maxlength="20" />
+            </div>
+          </div>
+
+          <div class="adm-field">
+            <label for="wrScopeType">Recorte dos Números</label>
+            <select id="wrScopeType" class="field-select">
+              <option value="all">Temporada inteira (${state.season})</option>
+              <option value="comp">Torneio específico</option>
+              <option value="range">Intervalo de jogos (# início ao # fim)</option>
+            </select>
+          </div>
+
+          <div id="wrScopeCompWrap" class="adm-field hidden">
+            <label for="wrScopeComp">Qual Torneio?</label>
+            <select id="wrScopeComp" class="field-select">
+              ${comps.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div id="wrScopeRangeWrap" class="adm-grid-2 hidden">
+            <div class="adm-field">
+              <label for="wrRangeStart">Do Jogo #</label>
+              <input id="wrRangeStart" type="number" min="1" max="${maxMatchId}" value="1" class="field-input" />
+            </div>
+            <div class="adm-field">
+              <label for="wrRangeEnd">Até o Jogo #</label>
+              <input id="wrRangeEnd" type="number" min="1" max="${maxMatchId}" value="${maxMatchId}" class="field-input" />
+            </div>
+          </div>
+
+          <div class="adm-field">
+            <label for="wrHighlight">Frase de Destaque / Resenha (opcional)</label>
+            <input id="wrHighlight" type="text" class="field-input" placeholder="Ex: Invictos na fase de grupos e artilharia pesada!" maxlength="120" />
+          </div>
+
+          <button id="moreSaveWrappedBtn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">🎬 Publicar Edição do Wrapped</button>
+        </form>
+      </div>
+
+      <div class="adm-card">
+        <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Edições Publicadas (${list.length})</h3>
+        ${!list.length ? `<div class="adm-empty">Nenhuma edição extra publicada em ${state.season}. O site exibe o Wrapped padrão da temporada.</div>` : `
+          <div class="adm-list">
+            ${list.map((w) => `
+              <div class="adm-row-item">
+                <div style="min-width:0;flex:1;">
+                  <div class="adm-player-name">${esc(w.title)} <span class="adm-ovr-tag">${esc(w.badge || state.season)}</span></div>
+                  <div class="adm-player-meta">Recorte: ${w.scopeType === 'comp' ? 'Torneio ' + esc(w.scopeValue) : w.scopeType === 'range' ? 'Jogos #' + esc(w.scopeValue) : 'Temporada inteira'}</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-wr="${esc(w.id)}">Excluir</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
   }
 
   function mount(container, callbacks) {

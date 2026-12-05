@@ -79,13 +79,97 @@
     return { season: 2026, seasonLabel: '2026', isAllTime: false, totalGoals: 0, squad: [], computeOvr: () => 80 };
   }
 
-  function readFileAsDataUrl(file) {
+  function decodeAndDownscaleFile(file, maxSide) {
+    maxSide = maxSide || 1080;
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('Imagem inválida');
+          const scale = Math.min(1, maxSide / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const c = document.createElement('canvas');
+          c.width = cw;
+          c.height = ch;
+          const cctx = c.getContext('2d');
+          cctx.drawImage(img, 0, 0, cw, ch);
+          const dataUrl = c.toDataURL('image/jpeg', 0.9);
+          URL.revokeObjectURL(url);
+          resolve({ dataUrl, img: null });
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        // Fallback to FileReader for edge formats
+        const reader = new FileReader();
+        reader.onload = () => resolve({ dataUrl: String(reader.result || ''), img: null });
+        reader.onerror = () => reject(new Error('Formato de imagem não suportado. Tente JPG ou PNG.'));
+        reader.readAsDataURL(file);
+      };
+      img.src = url;
     });
+  }
+
+  let loadedPreviewImg = null;
+  let loadedPreviewSrc = '';
+
+  function ensurePreviewImageLoaded(src) {
+    if (!src) {
+      loadedPreviewImg = null;
+      loadedPreviewSrc = '';
+      return;
+    }
+    if (loadedPreviewSrc === src && loadedPreviewImg) {
+      drawPhotoCanvas();
+      return;
+    }
+    loadedPreviewSrc = src;
+    const im = new Image();
+    if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      if (loadedPreviewSrc !== src) return;
+      loadedPreviewImg = im;
+      drawPhotoCanvas();
+    };
+    im.onerror = () => {
+      if (loadedPreviewSrc !== src) return;
+      loadedPreviewImg = null;
+      toast('Não foi possível exibir esta foto. Tente outra imagem JPG/PNG.');
+    };
+    im.src = src;
+  }
+
+  function drawPhotoCanvas() {
+    const canvas = document.getElementById('studioPhotoCanvas');
+    if (!canvas || !loadedPreviewImg) return;
+    const cctx = canvas.getContext('2d');
+    const stW = canvas.width;
+    const stH = canvas.height;
+    cctx.clearRect(0, 0, stW, stH);
+
+    const img = loadedPreviewImg;
+    const imgRatio = (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
+    const boxRatio = stW / stH;
+    let baseW, baseH;
+    if (imgRatio > boxRatio) {
+      baseH = stH;
+      baseW = baseH * imgRatio;
+    } else {
+      baseW = stW;
+      baseH = baseW / imgRatio;
+    }
+    const dw = baseW * photoZoom;
+    const dh = baseH * photoZoom;
+    const dx = (stW - dw) * (photoPosX / 100);
+    const dy = (stH - dh) * (photoPosY / 100);
+    cctx.drawImage(img, dx, dy, dw, dh);
   }
 
   function ensureMounted() {
@@ -133,7 +217,7 @@
               <div id="studioFutCard" class="fut-card" data-rarity="${rarity}" style="width:248px;max-width:248px;">
                 <img id="studioFrameImg" src="${FRAMES[rarity].frame}" alt="" class="fut-frame-bg" />
                 <div class="fut-dynamic-stage">
-                  <img id="studioPhotoImg" src="" alt="Foto da carta" class="fut-photo-img hidden" />
+                  <canvas id="studioPhotoCanvas" width="440" height="390" class="fut-photo-img hidden" aria-label="Prévia da foto da carta"></canvas>
                   <div id="studioPlaceholder" class="fut-placeholder">
                     <div id="studioInitials" class="fut-initials" style="width:62px;height:62px;font-size:24px;">CV</div>
                     <span class="fut-placeholder-note">Escolha sua foto abaixo</span>
@@ -343,24 +427,22 @@
       document.getElementById(`studioS${i}L`).textContent = (s.label || '').toUpperCase();
     });
 
-    const img = document.getElementById('studioPhotoImg');
+    const canvas = document.getElementById('studioPhotoCanvas');
     const ph = document.getElementById('studioPlaceholder');
     const sliders = document.getElementById('studioSlidersWrap');
     const clearBtn = document.getElementById('studioClearPhotoBtn');
 
     if (model.photoSrc) {
-      img.src = model.photoSrc;
-      img.style.objectPosition = `${photoPosX}% ${photoPosY}%`;
-      img.style.transformOrigin = `${photoPosX}% ${photoPosY}%`;
-      img.style.transform = `scale(${photoZoom})`;
-      img.classList.remove('hidden');
+      canvas.classList.remove('hidden');
       ph.classList.add('hidden');
       sliders.classList.remove('hidden');
+      ensurePreviewImageLoaded(model.photoSrc);
     } else {
-      img.src = '';
-      img.classList.add('hidden');
+      canvas.classList.add('hidden');
       ph.classList.remove('hidden');
       sliders.classList.add('hidden');
+      loadedPreviewImg = null;
+      loadedPreviewSrc = '';
       document.getElementById('studioInitials').textContent = getInitials(model.name);
     }
 
@@ -396,7 +478,10 @@
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
-        customPhotoDataUrl = await readFileAsDataUrl(f);
+        const decoded = await decodeAndDownscaleFile(f, 1080);
+        customPhotoDataUrl = decoded.dataUrl;
+        loadedPreviewImg = null;
+        loadedPreviewSrc = '';
         photoZoom = 1.0;
         photoPosX = 50;
         photoPosY = 12;
@@ -406,7 +491,9 @@
         updatePreview();
         toast('Foto carregada! Ajuste o zoom e posição se quiser.');
       } catch (err) {
-        toast('Erro ao carregar foto.');
+        toast((err && err.message) || 'Erro ao carregar foto. Tente uma imagem JPG ou PNG.');
+      } finally {
+        e.target.value = '';
       }
     });
 
