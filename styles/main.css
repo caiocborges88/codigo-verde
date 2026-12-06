@@ -6545,6 +6545,252 @@ body.overlay-lock {
   color: var(--cv-lime);
 }
 
+/* ==========================================================================
+   TOUR GUIADO (SPOTLIGHT + BALÃO) & BOTÃO DISCRETO "?" NO CABEÇALHO
+   ========================================================================== */
+.header-tour-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.header-tour-btn:hover {
+  color: var(--cv-lime);
+  border-color: var(--border-accent);
+  background: var(--cv-lime-soft);
+}
+
+@media (max-width: 760px) {
+  .header-tour-btn {
+    width: 40px;
+    height: 44px;
+    border-radius: 11px;
+  }
+}
+
+.cv-tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+.cv-tour-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 5, 0.78);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transition: opacity 220ms ease;
+}
+
+.cv-tour-root.has-target .cv-tour-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.cv-tour-spotlight {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 9999px rgba(4, 7, 5, 0.78),
+    0 0 0 2px var(--cv-lime),
+    0 0 24px rgba(178, 217, 51, 0.42);
+  pointer-events: none;
+  transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-radius 220ms ease;
+  animation: cvTourPulse 2s ease-in-out infinite;
+}
+
+@keyframes cvTourPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 9999px rgba(4, 7, 5, 0.78),
+      0 0 0 2px var(--cv-lime),
+      0 0 18px rgba(178, 217, 51, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9999px rgba(4, 7, 5, 0.78),
+      0 0 0 3px var(--cv-lime-bright),
+      0 0 28px rgba(178, 217, 51, 0.58);
+  }
+}
+
+.cv-tour-popover {
+  position: fixed;
+  width: min(332px, calc(100vw - 24px));
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #161f1a 0%, #101613 100%);
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(178, 217, 51, 0.14);
+  color: var(--text-primary);
+  transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 180ms ease;
+  z-index: 265;
+}
+
+.cv-tour-popover::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #161f1a;
+  border-left: 1px solid var(--border-accent);
+  border-top: 1px solid var(--border-accent);
+  left: var(--arrow-x, 50%);
+  transform: translateX(-50%) rotate(45deg);
+  display: none;
+}
+
+.cv-tour-popover[data-arrow="top"]::before {
+  display: block;
+  top: -7px;
+}
+
+.cv-tour-popover[data-arrow="bottom"]::before {
+  display: block;
+  bottom: -7px;
+  background: #101613;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+.cv-tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cv-tour-counter {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cv-lime);
+  background: var(--cv-lime-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.cv-tour-skip {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cv-tour-skip:hover {
+  color: var(--text-primary);
+}
+
+.cv-tour-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.cv-tour-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(178, 217, 51, 0.14);
+  border: 1px solid rgba(178, 217, 51, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.cv-tour-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.cv-tour-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.cv-tour-desc {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cv-tour-install-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: rgba(178, 217, 51, 0.1);
+  border: 1px solid rgba(178, 217, 51, 0.28);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.cv-tour-progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.cv-tour-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.cv-tour-dot.active {
+  width: 18px;
+  background: var(--cv-lime);
+}
+
+.cv-tour-dot.done {
+  background: rgba(178, 217, 51, 0.45);
+}
+
+.cv-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cv-tour-actions .btn-primary {
+  margin-left: auto;
+}
+
+
 
 
 

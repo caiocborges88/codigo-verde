@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=23" />
+  <link rel="stylesheet" href="styles/main.css?v=24" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
@@ -28,6 +28,7 @@
   <script src="js/card-exporter.js?v=15" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
   <script src="js/app.js?v=22" defer></script>
+  <script src="js/tour.js?v=1" defer></script>
   <script src="js/card-studio.js?v=16" defer></script>
   <script src="js/admin-live.js?v=17" defer></script>
   <script src="js/admin-more.js?v=20" defer></script>
@@ -64,6 +65,13 @@
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
           </svg>
           <span class="btn-label">WhatsApp</span>
+        </button>
+        <button id="startTourBtn" type="button" class="btn btn-ghost btn-sm header-tour-btn" title="Tour guiado do app" aria-label="Ver tour guiado do aplicativo">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M9.4 9.5a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.6"/>
+            <circle cx="12" cy="17.2" r="0.6" fill="currentColor"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -793,6 +801,32 @@
           <a href="mailto:cbtstudio.app@gmail.com" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">✉️ Enviar e-mail</a>
           <button id="aboutCopyEmailBtn" type="button" class="btn btn-secondary btn-sm">📋 Copiar e-mail</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOUR GUIADO (SPOTLIGHT + BALÃO) -->
+  <div id="cvTourRoot" class="cv-tour-root hidden" role="dialog" aria-modal="true" aria-labelledby="cvTourTitle">
+    <div id="cvTourBackdrop" class="cv-tour-backdrop"></div>
+    <div id="cvTourSpotlight" class="cv-tour-spotlight hidden" aria-hidden="true"></div>
+    <div id="cvTourPopover" class="cv-tour-popover" data-arrow="none">
+      <div class="cv-tour-top">
+        <span id="cvTourStepCounter" class="cv-tour-counter">1 de 8</span>
+        <button id="cvTourSkipBtn" type="button" class="cv-tour-skip">Pular</button>
+      </div>
+      <div id="cvTourHeader" class="cv-tour-head">
+        <span id="cvTourIcon" class="cv-tour-icon" aria-hidden="true">⚽</span>
+        <h3 id="cvTourTitle" class="cv-tour-title">Bem-vindo ao Código Verde</h3>
+      </div>
+      <p id="cvTourDesc" class="cv-tour-desc"></p>
+      <div id="cvTourInstallTip" class="cv-tour-install-tip hidden">
+        <span>📲</span>
+        <span id="cvTourInstallTipText">Dica: instale o app na tela inicial pelo menu do navegador para abrir em tela cheia!</span>
+      </div>
+      <div class="cv-tour-progress" id="cvTourDots" aria-hidden="true"></div>
+      <div class="cv-tour-actions">
+        <button id="cvTourPrevBtn" type="button" class="btn btn-ghost btn-sm">Voltar</button>
+        <button id="cvTourNextBtn" type="button" class="btn btn-primary btn-sm">Próximo →</button>
       </div>
     </div>
   </div>
