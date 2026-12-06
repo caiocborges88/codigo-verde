@@ -807,6 +807,7 @@
               category: document.getElementById('arteCategory').value,
               title: document.getElementById('arteTitle').value.trim(),
               caption: document.getElementById('arteCaption').value.trim(),
+              expiresAt: document.getElementById('arteExpiresAt') ? document.getElementById('arteExpiresAt').value.trim() : '',
               featured: document.getElementById('arteFeatured').checked,
               imageBase64: pendingArteBase64,
               image: urlFallback
@@ -1232,6 +1233,12 @@
           </div>
 
           <div class="adm-field">
+            <label for="arteExpiresAt">Exibir na tela inicial até (opcional)</label>
+            <input id="arteExpiresAt" type="date" class="field-input" />
+            <span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:block;">Após essa data, a arte sai automaticamente da tela inicial (mas continua salva na galeria).</span>
+          </div>
+
+          <div class="adm-field">
             <label for="arteImageUrl">Ou link direto da imagem (opcional se já escolheu arquivo)</label>
             <input id="arteImageUrl" type="url" class="field-input" placeholder="https://... (deixe vazio ao subir arquivo)" />
           </div>
@@ -1249,16 +1256,22 @@
         <h3 class="section-title" style="font-size:15px;margin-bottom:10px;">Artes Publicadas na Planilha (${list.length})</h3>
         ${!list.length ? `<div class="adm-empty">Nenhuma arte publicada na planilha ainda. Quando publicar aqui, aparece automaticamente na galeria e na capa.</div>` : `
           <div class="adm-list">
-            ${list.map((a) => `
+            ${list.map((a) => {
+              const expIso = String(a.expiresAt || '').trim().slice(0, 10);
+              const today = new Date().toISOString().slice(0, 10);
+              const expBr = /^\d{4}-\d{2}-\d{2}$/.test(expIso) ? expIso.split('-').reverse().join('/') : '';
+              const expTag = expBr ? (today > expIso ? ` · ⏱️ Expirada (${expBr})` : ` · 📅 Tela inicial até ${expBr}`) : '';
+              return `
               <div class="adm-row-item">
                 <img src="${esc(a.image)}" alt="" style="width:42px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--border-subtle);" />
                 <div style="min-width:0;flex:1;">
                   <div class="adm-player-name">${esc(a.title)} ${a.featured ? `<span class="adm-ovr-tag">★ Destaque</span>` : ''}</div>
-                  <div class="adm-player-meta">${catLabels[a.category] || '⚔️ Confronto'}${a.caption ? ' · ' + esc(a.caption) : ''}</div>
+                  <div class="adm-player-meta">${catLabels[a.category] || '⚔️ Confronto'}${expTag}${a.caption ? ' · ' + esc(a.caption) : ''}</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm adm-danger-text" data-del-arte="${esc(a.id)}">Excluir</button>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `}
       </div>

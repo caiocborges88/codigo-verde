@@ -1058,9 +1058,16 @@ function ensureArtesSheet_(ss) {
   var sh = ss.getSheetByName(SHEET_NAMES.ARTES);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAMES.ARTES);
-    sh.appendRow(['id', 'season', 'category', 'title', 'caption', 'image', 'featured', 'createdAt']);
-    sh.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    sh.appendRow(['id', 'season', 'category', 'title', 'caption', 'image', 'featured', 'createdAt', 'expiresAt']);
+    sh.getRange(1, 1, 1, 9).setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
     sh.setFrozenRows(1);
+  } else {
+    var lastCol = Math.max(sh.getLastColumn(), 1);
+    var headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+    if (headers.indexOf('expiresAt') === -1) {
+      var nextCol = lastCol + 1;
+      sh.getRange(1, nextCol).setValue('expiresAt').setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    }
   }
   return sh;
 }
@@ -1083,7 +1090,8 @@ function readArtes_(ss, targetSeason, defaultSeason) {
       caption: String(r.caption || '').trim(),
       image: image,
       featured: String(r.featured).toLowerCase() === 'true' || r.featured === true,
-      createdAt: String(r.createdAt || '')
+      createdAt: String(r.createdAt || ''),
+      expiresAt: normalizeDateIso_(r.expiresAt)
     });
   });
   return list.reverse();
@@ -1100,6 +1108,7 @@ function apiSaveArte(pin, payload) {
   var title = String(payload.title || '').trim();
   var caption = String(payload.caption || '').trim();
   var featured = Boolean(payload.featured);
+  var expiresAt = normalizeDateIso_(payload.expiresAt);
   var imageUrl = String(payload.image || '').trim();
   var id = 'arte-' + Date.now();
 
@@ -1119,7 +1128,7 @@ function apiSaveArte(pin, payload) {
     }
   }
 
-  sh.appendRow([id, season, category, title || 'Arte Oficial CV', caption, imageUrl, featured, new Date().toISOString()]);
+  sh.appendRow([id, season, category, title || 'Arte Oficial CV', caption, imageUrl, featured, new Date().toISOString(), expiresAt]);
   var state = buildAdminState_(ss, season);
   state.message = 'Arte publicada com sucesso!';
   return state;

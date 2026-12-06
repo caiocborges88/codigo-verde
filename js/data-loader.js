@@ -215,7 +215,9 @@
     return `${baseUrl}${sep}${qs}`;
   }
 
-  async function loadSeasonsRegistry() {
+  const REGISTRY_CACHE_KEY = 'cv_sheets_registry_v1';
+
+  async function loadLocalSeasonsRegistry() {
     let localRegistry = {
       club: { name: 'Código Verde', shortName: 'CV', crestPath: 'assets/escudo-cv.png' },
       sheetsApiUrl: '',
@@ -233,33 +235,89 @@
     }
 
     const sheetsUrl = getActiveSheetsUrl(localRegistry);
+    try {
+      const cachedRaw = localStorage.getItem(REGISTRY_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.seasons) && cached.seasons.length) {
+          return { ...localRegistry, ...cached, sheetsApiUrl: sheetsUrl, _registrySource: 'google-sheets-cache' };
+        }
+      }
+    } catch (e) {}
+
+    return { ...localRegistry, sheetsApiUrl: sheetsUrl, _registrySource: 'static-json' };
+  }
+
+  async function loadSeasonsRegistry() {
+    const baseRegistry = await loadLocalSeasonsRegistry();
+    const sheetsUrl = getActiveSheetsUrl(baseRegistry);
     if (sheetsUrl) {
       try {
         const remote = await fetchJsonWithTimeout(buildSheetsEndpoint(sheetsUrl, { action: 'seasons' }), 6500);
         if (remote && Array.isArray(remote.seasons) && remote.seasons.length) {
           // Mescla temporadas locais (ex.: arquivo histórico 2023-2025) com as da Planilha Google
           const byYear = new Map();
-          (localRegistry.seasons || []).forEach((s) => byYear.set(Number(s.year), s));
+          (baseRegistry.seasons || []).forEach((s) => byYear.set(Number(s.year), s));
           remote.seasons.forEach((s) => {
             const yr = Number(s.year);
             const prev = byYear.get(yr) || {};
             byYear.set(yr, { ...prev, ...s, year: yr, file: prev.file || `data/${yr}.json` });
           });
           const mergedSeasons = Array.from(byYear.values()).sort((a, b) => b.year - a.year);
-          return {
-            ...localRegistry,
+          const merged = {
+            ...baseRegistry,
             ...remote,
             seasons: mergedSeasons,
             sheetsApiUrl: sheetsUrl,
             _registrySource: 'google-sheets'
           };
+          try {
+            localStorage.setItem(REGISTRY_CACHE_KEY, JSON.stringify({
+              ...remote,
+              seasons: mergedSeasons
+            }));
+          } catch (e) {}
+          return merged;
         }
       } catch (e) {
         // Fallback silencioso para o registro local
       }
     }
 
-    return { ...localRegistry, sheetsApiUrl: sheetsUrl, _registrySource: 'static-json' };
+    return baseRegistry;
+  }
+
+  async function loadCachedOrStaticSeasonData(seasonEntry) {
+    const year = seasonEntry.year;
+    const cacheKey = `cv_sheets_cache_${year}_v1`;
+    try {
+      const cachedRaw = localStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.matches) && cached.matches.length > 0) {
+          cached._dataSource = 'google-sheets-cache';
+          return cached;
+        }
+      }
+    } catch (_) {}
+
+    if (!window.CV_STANDALONE_PREVIEW) {
+      try {
+        const res = await fetch(seasonEntry.file, { cache: 'no-cache' });
+        if (res.ok) {
+          const data = await res.json();
+          data._dataSource = 'static-json';
+          return data;
+        }
+      } catch (e) {}
+    }
+
+    if (window.SEASON_2026 && Number(year) === 2026) {
+      const copy = JSON.parse(JSON.stringify(window.SEASON_2026));
+      copy._dataSource = 'offline-fallback';
+      return copy;
+    }
+    return null;
   }
 
   async function loadSeasonData(seasonEntry, registry) {
@@ -542,7 +600,9 @@
     matchResult,
     calcStats,
     computeSeasonAnalytics,
+    loadLocalSeasonsRegistry,
     loadSeasonsRegistry,
+    loadCachedOrStaticSeasonData,
     loadSeasonData,
     loadAllTimeSeasonData,
     canonicalPlayerName,

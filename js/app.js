@@ -274,14 +274,10 @@
       .join('');
   }
 
-  async function loadAndRenderSeason(year) {
-    if (String(year) === 'ALL') {
-      currentSeason = await Loader.loadAllTimeSeasonData(seasonsRegistry);
-    } else {
-      const entry = seasonsRegistry.seasons.find((s) => Number(s.year) === Number(year)) || seasonsRegistry.seasons[0];
-      currentSeason = await Loader.loadSeasonData(entry, seasonsRegistry);
-    }
+  let seasonLoadSeq = 0;
 
+  function applySeasonData(data) {
+    currentSeason = data;
     votesState = loadJson(storageKey('votes', currentSeason.season), loadJson('cv2026_awards_votes', { voterName: '', includeBagre: true, picks: {} }));
     tallyState = loadJson(storageKey('tally', currentSeason.season), { rawText: '', result: null });
     ceremonyIdx = 0;
@@ -290,6 +286,19 @@
     recomputeAndRenderAll();
     updateDataSourceStatus();
     populateSeasonSelector();
+  }
+
+  async function loadAndRenderSeason(year) {
+    const seq = ++seasonLoadSeq;
+    let loadedData;
+    if (String(year) === 'ALL') {
+      loadedData = await Loader.loadAllTimeSeasonData(seasonsRegistry);
+    } else {
+      const entry = seasonsRegistry.seasons.find((s) => Number(s.year) === Number(year)) || seasonsRegistry.seasons[0];
+      loadedData = await Loader.loadSeasonData(entry, seasonsRegistry);
+    }
+    if (seq !== seasonLoadSeq) return;
+    applySeasonData(loadedData);
   }
 
   function recomputeAndRenderAll() {
@@ -2270,7 +2279,7 @@
       if (!e.matches && cardSheetOpen) closeCardSheet();
     });
 
-    seasonsRegistry = await Loader.loadSeasonsRegistry();
+    seasonsRegistry = await Loader.loadLocalSeasonsRegistry();
 
     const seasonSel = document.getElementById('seasonSelector');
     populateSeasonSelector();
@@ -2770,8 +2779,16 @@
       updateUnreadArtesIndicators();
     }
 
+    function isArteActiveOnHome(arte, today) {
+      if (!arte) return false;
+      const exp = String(arte.expiresAt || '').trim().slice(0, 10);
+      if (exp && /^\d{4}-\d{2}-\d{2}$/.test(exp) && today > exp) return false;
+      return true;
+    }
+
     function updateUnreadArtesIndicators() {
-      const list = getSeasonArtes();
+      const today = todayIsoStr();
+      const list = getSeasonArtes().filter((a) => isArteActiveOnHome(a, today));
       const seen = getSeenArteIds();
       const unseen = list.filter((a) => !seen.has(String(a.id)));
       const hasNew = unseen.length > 0;
@@ -2805,7 +2822,7 @@
 
       const agendaItems = (currentSeason && Array.isArray(currentSeason.agenda)) ? currentSeason.agenda : [];
       const upcoming = agendaItems.filter((it) => !it.date || it.date >= today);
-      const artes = getSeasonArtes();
+      const artes = getSeasonArtes().filter((a) => isArteActiveOnHome(a, today));
       const featuredArte = artes.find((a) => a.featured) || artes[0] || null;
 
       const notifs = [];
@@ -3004,9 +3021,11 @@
       if (tabCount) tabCount.textContent = String(list.length);
       if (countBadge) countBadge.textContent = `${list.length} ${list.length === 1 ? 'arte' : 'artes'}`;
 
-      // 1. Destaque da Arte do Próximo Evento no topo da aba Agenda
+      // 1. Destaque da Arte do Próximo Evento no topo da aba Agenda (respeita data limite)
       const agCard = document.getElementById('agendaFeaturedArteCard');
-      const featured = list.find((a) => a.featured) || list[0] || null;
+      const today = todayIsoStr();
+      const activeList = list.filter((a) => isArteActiveOnHome(a, today));
+      const featured = activeList.find((a) => a.featured) || activeList[0] || null;
       if (agCard) {
         if (!featured) {
           agCard.classList.add('hidden');
@@ -3172,8 +3191,13 @@
       }
     };
 
-    // Boot default season
-    await loadAndRenderSeason(seasonsRegistry.defaultSeason);
+    // Boot instantâneo com cache/JSON local (evita tela inicial vazia aguardando Apps Script)
+    const defaultEntry = (seasonsRegistry.seasons || []).find((s) => Number(s.year) === Number(seasonsRegistry.defaultSeason))
+      || (seasonsRegistry.seasons && seasonsRegistry.seasons[0]);
+    const instantData = defaultEntry ? await Loader.loadCachedOrStaticSeasonData(defaultEntry) : null;
+    if (instantData) {
+      applySeasonData(instantData);
+    }
 
     const initialHash = window.location.hash.replace('#', '');
     if (initialHash === 'admin' && window.CVAdmin && window.CVAdmin.open) {
@@ -3181,5 +3205,22 @@
     } else if (VALID_TABS.includes(initialHash)) {
       switchTab(initialHash, false);
     }
+
+    // Sincronização ao vivo em segundo plano com a Planilha Google
+    (async () => {
+      try {
+        const freshRegistry = await Loader.loadSeasonsRegistry();
+        seasonsRegistry = freshRegistry;
+        populateSeasonSelector();
+        const activeTarget = currentSeason
+          ? (currentSeason.isAllTime ? 'ALL' : currentSeason.season)
+          : seasonsRegistry.defaultSeason;
+        await loadAndRenderSeason(activeTarget);
+      } catch (e) {
+        if (!currentSeason) {
+          await loadAndRenderSeason(seasonsRegistry.defaultSeason);
+        }
+      }
+    })();
   });
 })();
