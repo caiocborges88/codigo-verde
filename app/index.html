@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>App Oficial do Código Verde — O Clube no Seu Bolso</title>
+  <meta name="description" content="Estatísticas, CV Wrapped, agenda dos jogos, cards estilo EA FC e CV Awards. Instale o App Oficial do Código Verde no seu celular em 10 segundos." />
+  <meta name="theme-color" content="#080a09" />
+
+  <!-- Open Graph / WhatsApp Preview -->
+  <meta property="og:title" content="App Oficial do Código Verde — O Clube no Seu Bolso" />
+  <meta property="og:description" content="Estatísticas, CV Wrapped, agenda dos jogos, cards estilo EA FC e CV Awards. Abra e instale na tela inicial em 10 segundos." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://caiocborges88.github.io/codigo-verde/app/" />
+  <meta property="og:image" content="https://caiocborges88.github.io/codigo-verde/assets/escudo-cv.png" />
+
+  <link rel="icon" type="image/png" href="../assets/escudo-cv.png" />
+  <link rel="apple-touch-icon" href="../assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="script.js?v=1" defer></script>
+</head>
+<body>
+  <!-- Fundo tático sutil -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-top" aria-hidden="true"></div>
+
+  <!-- HEADER -->
+  <header class="top-nav">
+    <div class="container nav-inner">
+      <a href="#topo" class="brand" aria-label="Código Verde - Início">
+        <img src="../assets/escudo-cv.png" alt="Escudo Código Verde" class="brand-crest" />
+        <div class="brand-text">
+          <span class="brand-name">CÓDIGO VERDE</span>
+          <span class="brand-tag">APP OFICIAL</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação da página">
+        <a href="#recursos">Recursos</a>
+        <a href="#card-studio">Card 3D</a>
+        <a href="#instalar">Como Instalar</a>
+      </nav>
+
+      <a href="../" class="btn btn-primary btn-sm">
+        <span>Abrir App</span>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- ==================== BLOCO 1: HERO ==================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>APP OFICIAL DO ELENCO • PWA</span>
+          </div>
+
+          <h1 class="hero-title">
+            O CLUBE NO<br />
+            <span class="text-gradient">SEU BOLSO.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Nosso vestiário, nossas estatísticas e nossa história num só lugar.
+            Acompanhe jogos, gere seu <strong>Card estilo EA FC</strong>, reviva o
+            <strong>CV Wrapped</strong> e vote no <strong>CV Awards</strong> — direto na tela inicial, sem precisar de loja.
+          </p>
+
+          <div class="hero-ctas" id="heroCtas">
+            <a href="../" class="btn btn-primary btn-lg">
+              <span>Abrir o App Agora</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+            <a href="#instalar" class="btn btn-ghost btn-lg">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>
+              </svg>
+              <span>Como Instalar (10s)</span>
+            </a>
+          </div>
+
+          <ul class="hero-badges" aria-label="Destaques do aplicativo">
+            <li>
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Android e iPhone
+            </li>
+            <li>
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Não ocupa espaço
+            </li>
+            <li>
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Abre em tela cheia
+            </li>
+          </ul>
+        </div>
+
+        <!-- MOCKUP DE CELULAR INTERATIVO EM CÓDIGO -->
+        <div class="hero-visual">
+          <div class="phone-stage">
+            <div class="phone-aura" aria-hidden="true"></div>
+
+            <div class="phone-frame" aria-label="Prévia interativa do aplicativo Código Verde">
+              <div class="phone-notch" aria-hidden="true">
+                <span class="phone-speaker"></span>
+                <span class="phone-camera"></span>
+              </div>
+
+              <div class="phone-status" aria-hidden="true">
+                <span>09:41</span>
+                <span class="status-icons">
+                  <span class="sig-bars"><i></i><i></i><i></i><i></i></span>
+                  <span class="batt"><i></i></span>
+                </span>
+              </div>
+
+              <!-- Cabeçalho interno simulado do app -->
+              <div class="mock-app-header">
+                <div class="mock-brand">
+                  <img src="../assets/escudo-cv.png" alt="" />
+                  <div>
+                    <strong>CÓDIGO VERDE</strong>
+                    <span>Central Oficial</span>
+                  </div>
+                </div>
+                <span class="mock-pill-live">● AO VIVO</span>
+              </div>
+
+              <!-- TELAS INTERATIVAS -->
+              <div class="phone-screens">
+                <!-- Tela 1: Resumo -->
+                <div class="mock-screen active" data-screen="resumo">
+                  <div class="mock-kpi-row">
+                    <div class="mock-kpi">
+                      <span>TEMPORADAS</span>
+                      <strong>HISTÓRICO</strong>
+                      <small>Arquivo completo</small>
+                    </div>
+                    <div class="mock-kpi highlight">
+                      <span>DESEMPENHO</span>
+                      <strong>EM ALTA</strong>
+                      <small>Evolução jogo a jogo</small>
+                    </div>
+                  </div>
+
+                  <div class="mock-chart-card">
+                    <div class="mock-card-head">
+                      <span>EVOLUÇÃO DO ELENCO</span>
+                      <span class="chip-lime">CURVA LIVE</span>
+                    </div>
+                    <div class="mock-bars" aria-hidden="true">
+                      <span style="--h:42%"></span>
+                      <span style="--h:58%"></span>
+                      <span style="--h:50%"></span>
+                      <span style="--h:72%"></span>
+                      <span style="--h:66%"></span>
+                      <span style="--h:84%"></span>
+                      <span style="--h:94%" class="peak"></span>
+                    </div>
+                  </div>
+
+                  <div class="mock-list-card">
+                    <div class="mock-card-head">
+                      <span>ARTILHARIA &amp; RANKING</span>
+                      <span>TOP ELENCO</span>
+                    </div>
+                    <div class="mock-scorer">
+                      <span class="rank">01</span>
+                      <span class="bar-name"><i style="width:92%"></i></span>
+                      <span class="tag-g">GOLS</span>
+                    </div>
+                    <div class="mock-scorer">
+                      <span class="rank">02</span>
+                      <span class="bar-name"><i style="width:76%"></i></span>
+                      <span class="tag-g">GOLS</span>
+                    </div>
+                    <div class="mock-scorer">
+                      <span class="rank">03</span>
+                      <span class="bar-name"><i style="width:54%"></i></span>
+                      <span class="tag-g">GOLS</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tela 2: Wrapped -->
+                <div class="mock-screen" data-screen="wrapped">
+                  <div class="mock-story-bars" aria-hidden="true">
+                    <i class="done"></i>
+                    <i class="active"></i>
+                    <i></i>
+                    <i></i>
+                  </div>
+                  <div class="mock-wrapped-hero">
+                    <span class="chip-lime">CV WRAPPED</span>
+                    <h3>ALÉM DOS<br />NÚMEROS</h3>
+                    <p>Retrospectiva animada em formato Stories pronta pra baixar e compartilhar.</p>
+                    <div class="mock-wrapped-rings" aria-hidden="true">
+                      <img src="../assets/escudo-cv.png" alt="" />
+                    </div>
+                    <div class="mock-story-cta">Baixar Story em PNG</div>
+                  </div>
+                </div>
+
+                <!-- Tela 3: Agenda & Artes -->
+                <div class="mock-screen" data-screen="agenda">
+                  <div class="mock-match-card">
+                    <span class="chip-lime">PRÓXIMO COMPROMISSO</span>
+                    <div class="mock-versus">
+                      <div class="mock-team">
+                        <img src="../assets/escudo-cv.png" alt="" />
+                        <span>CÓDIGO VERDE</span>
+                      </div>
+                      <strong class="vs-badge">×</strong>
+                      <div class="mock-team opp">
+                        <span class="opp-shield">ADV</span>
+                        <span>ADVERSÁRIO</span>
+                      </div>
+                    </div>
+                    <div class="mock-map-pill">
+                      <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>Abrir rota do campo no mapa</span>
+                    </div>
+                  </div>
+
+                  <div class="mock-gallery-row">
+                    <div class="mock-art-tile">
+                      <span>MATCHDAY</span>
+                      <strong>ARTE OFICIAL</strong>
+                    </div>
+                    <div class="mock-art-tile gold">
+                      <span>STORIES</span>
+                      <strong>PRONTO P/ POSTAR</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tela 4: CV Awards -->
+                <div class="mock-screen" data-screen="awards">
+                  <div class="mock-awards-banner">
+                    <span class="chip-gold">VOTAÇÃO DO ELENCO</span>
+                    <h3>CV AWARDS</h3>
+                    <p>Escolha os destaques da temporada direto pelo celular.</p>
+                  </div>
+                  <div class="mock-award-items">
+                    <div class="mock-award-row">
+                      <span>🏆</span>
+                      <div>
+                        <strong>Bola de Ouro</strong>
+                        <small>Melhor jogador do ano</small>
+                      </div>
+                      <span class="vote-pill">Votar</span>
+                    </div>
+                    <div class="mock-award-row">
+                      <span>🧤</span>
+                      <div>
+                        <strong>Muralha Verde</strong>
+                        <small>Melhor goleiro</small>
+                      </div>
+                      <span class="vote-pill">Votar</span>
+                    </div>
+                    <div class="mock-award-row">
+                      <span>🐟</span>
+                      <div>
+                        <strong>Bagre de Ouro</strong>
+                        <small>Resenha garantida</small>
+                      </div>
+                      <span class="vote-pill">Votar</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Barra inferior simulada do app -->
+              <div class="mock-bottom-bar" aria-hidden="true">
+                <span class="mb-dot active" data-dot="resumo"></span>
+                <span class="mb-dot" data-dot="wrapped"></span>
+                <span class="mb-dot" data-dot="agenda"></span>
+                <span class="mb-dot" data-dot="awards"></span>
+              </div>
+            </div>
+
+            <!-- Controles interativos do Mockup -->
+            <div class="phone-switcher" role="tablist" aria-label="Alternar tela de prévia do aplicativo">
+              <button type="button" class="switch-pill active" data-target="resumo" role="tab" aria-selected="true">Resumo</button>
+              <button type="button" class="switch-pill" data-target="wrapped" role="tab" aria-selected="false">Wrapped</button>
+              <button type="button" class="switch-pill" data-target="agenda" role="tab" aria-selected="false">Agenda</button>
+              <button type="button" class="switch-pill" data-target="awards" role="tab" aria-selected="false">Awards</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCO 2: BENTO GRID ==================== -->
+    <section id="recursos" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">TUDO NUM SÓ LUGAR</span>
+          <h2 class="section-title">ESTRUTURA DE CLUBE.<br />RESENHA DE VESTIÁRIO.</h2>
+          <p class="section-desc">
+            Cada aba foi construída sob medida pro dia a dia do Código Verde — do aquecimento antes do jogo até a resenha de fim de ano.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-icon lime">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-tag">EXPERIÊNCIA STORIES</span>
+              <h3>CV Wrapped</h3>
+              <p>Retrospectiva interativa da temporada no formato Stories. Navegue pelos momentos marcantes e baixe os slides em alta definição pra postar.</p>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-tag">DIA DE JOGO</span>
+              <h3>Agenda &amp; Artes</h3>
+              <p>Próximos jogos e rachões com rota direta pro campo no mapa, além da galeria de artes oficiais prontas pro WhatsApp e Stories.</p>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-tag">CENTRAL DE DADOS</span>
+              <h3>Jogos &amp; Torneios</h3>
+              <p>Histórico completo de partidas, desempenho filtrado por campeonato, aproveitamento do elenco e estatísticas dos rachões.</p>
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-tag">PREMIAÇÃO OFICIAL</span>
+              <h3>CV Awards</h3>
+              <p>Cédula de votação do elenco para eleger Bola de Ouro, Muralha Verde, Xerife, Craque da Resenha e o lendário Bagre de Ouro.</p>
+            </div>
+          </article>
+
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="bento-body">
+              <span class="bento-tag">MEMÓRIA DO CLUBE</span>
+              <h3>Histórico Multi-temporadas</h3>
+              <p>Alterne entre a temporada atual, anos anteriores ou o modo Geral pra consultar a história completa do Código Verde — tudo atualizado em tempo real.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCO 3: CARD EA FC 3D INTERATIVO ==================== -->
+    <section id="card-studio" class="section section-card-studio">
+      <div class="container">
+        <div class="studio-shell reveal">
+          <!-- Coluna Esquerda: Card 3D -->
+          <div class="studio-stage">
+            <div class="card-3d-wrap" id="card3dWrap">
+              <div class="ea-card theme-cv" id="eaCard" tabindex="0" aria-label="Card interativo estilo EA FC do Código Verde">
+                <div class="ea-card-glare" id="eaCardGlare" aria-hidden="true"></div>
+                <div class="ea-card-pattern" aria-hidden="true"></div>
+
+                <div class="ea-card-top">
+                  <div class="ea-rating-col">
+                    <span class="ea-ovr" id="cardOvr">89</span>
+                    <span class="ea-pos" id="cardPos">ATA</span>
+                    <span class="ea-divider"></span>
+                    <img src="../assets/escudo-cv.png" alt="Escudo Código Verde" class="ea-crest" />
+                  </div>
+
+                  <div class="ea-avatar" aria-hidden="true">
+                    <!-- Silhueta estilizada em SVG -->
+                    <svg viewBox="0 0 180 180" fill="none">
+                      <defs>
+                        <linearGradient id="silGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="currentColor" stop-opacity="0.92"/>
+                          <stop offset="100%" stop-color="currentColor" stop-opacity="0.18"/>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="90" cy="54" r="28" fill="url(#silGrad)" />
+                      <path d="M36 164c4-38 24-58 54-58s50 20 54 58H36Z" fill="url(#silGrad)" />
+                      <path d="M68 112l22 14 22-14" stroke="#080a09" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="ea-card-mid">
+                  <div class="ea-name" id="cardName">SEU APELIDO</div>
+                  <div class="ea-club-sub">CÓDIGO VERDE • ELENCO OFICIAL</div>
+                </div>
+
+                <div class="ea-stats" id="cardStats">
+                  <div class="ea-stat"><strong data-stat="0">91</strong><span data-label="0">RIT</span></div>
+                  <div class="ea-stat"><strong data-stat="1">88</strong><span data-label="1">FIN</span></div>
+                  <div class="ea-stat"><strong data-stat="2">84</strong><span data-label="2">PAS</span></div>
+                  <div class="ea-stat"><strong data-stat="3">89</strong><span data-label="3">DRI</span></div>
+                  <div class="ea-stat"><strong data-stat="4">52</strong><span data-label="4">DEF</span></div>
+                  <div class="ea-stat"><strong data-stat="5">82</strong><span data-label="5">FIS</span></div>
+                </div>
+
+                <div class="ea-card-foot">
+                  <span>★ CV OFFICIAL EDITION</span>
+                </div>
+              </div>
+            </div>
+            <p class="tilt-hint">Passe o dedo ou o mouse sobre o card para ver o efeito 3D</p>
+          </div>
+
+          <!-- Coluna Direita: Controles + CTA -->
+          <div class="studio-controls">
+            <span class="section-kicker">CARD STUDIO INTERATIVO</span>
+            <h2 class="section-title">SINTA O GOSTINHO DO<br />SEU CARD ESTILO EA FC.</h2>
+            <p class="section-desc">
+              Teste como fica o seu apelido e a sua posição no card oficial do Código Verde. Dentro do app você personaliza com sua foto real e baixa em alta resolução.
+            </p>
+
+            <div class="control-group">
+              <label for="playerAliasInput" class="control-label">1. Digite seu apelido</label>
+              <input
+                id="playerAliasInput"
+                type="text"
+                maxlength="16"
+                placeholder="Ex: Seu apelido no time..."
+                autocomplete="off"
+                class="alias-input"
+              />
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">2. Escolha sua posição</span>
+              <div class="pill-row" id="posSelector" role="group" aria-label="Escolher posição">
+                <button type="button" class="choice-pill active" data-pos="ATA">ATA</button>
+                <button type="button" class="choice-pill" data-pos="MEI">MEI</button>
+                <button type="button" class="choice-pill" data-pos="ZAG">ZAG</button>
+                <button type="button" class="choice-pill" data-pos="GOL">GOL</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">3. Estilo do card</span>
+              <div class="pill-row" id="themeSelector" role="group" aria-label="Escolher estilo do card">
+                <button type="button" class="choice-pill active" data-theme="theme-cv">CV Neon</button>
+                <button type="button" class="choice-pill" data-theme="theme-gold">Ouro</button>
+                <button type="button" class="choice-pill" data-theme="theme-icon">Ícone</button>
+              </div>
+            </div>
+
+            <a href="../" class="btn btn-primary btn-lg btn-block">
+              <span>Gerar meu Card Oficial no App</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCO 4: INSTALADOR INTELIGENTE ==================== -->
+    <section id="instalar" class="section">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="section-kicker">ZERO BUROCRACIA</span>
+          <h2 class="section-title">INSTALE NA TELA INICIAL EM 10 SEGUNDOS</h2>
+          <p class="section-desc">
+            Sem procurar na Play Store ou App Store. O App do Código Verde funciona como PWA — leve, rápido e abre em tela cheia.
+          </p>
+        </div>
+
+        <div class="installer-box reveal">
+          <div class="device-tabs" role="tablist" aria-label="Selecionar sistema do dispositivo">
+            <button type="button" class="device-tab active" data-device="android" role="tab" aria-selected="true">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span>Android</span>
+              <em class="detected-badge hidden" data-detected="android">Seu celular</em>
+            </button>
+            <button type="button" class="device-tab" data-device="ios" role="tab" aria-selected="false">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span>iPhone (iOS)</span>
+              <em class="detected-badge hidden" data-detected="ios">Seu celular</em>
+            </button>
+            <button type="button" class="device-tab" data-device="desktop" role="tab" aria-selected="false">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Computador</span>
+              <em class="detected-badge hidden" data-detected="desktop">Seu aparelho</em>
+            </button>
+          </div>
+
+          <!-- Painel Android -->
+          <div class="device-panel active" data-panel="android">
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">01</span>
+                <h4>Abra no Google Chrome</h4>
+                <p>Toque no botão <strong>Abrir App</strong> abaixo (se estiver no navegador interno do WhatsApp, toque nos <code>⋮</code> e escolha <em>Abrir no Chrome</em>).</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">02</span>
+                <h4>Toque em "Instalar"</h4>
+                <p>Toque no botão <strong>Instalar</strong> que aparece no topo do app — ou abra o menu <code>⋮</code> do Chrome e toque em <strong>Adicionar à tela inicial</strong>.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">03</span>
+                <h4>Pronto, tá na tela!</h4>
+                <p>O escudo do Código Verde aparece junto dos seus outros apps e abre em tela cheia, com atualização automática.</p>
+              </div>
+            </div>
+            <div class="panel-cta">
+              <a href="../" class="btn btn-primary">Abrir App no Chrome</a>
+            </div>
+          </div>
+
+          <!-- Painel iOS -->
+          <div class="device-panel" data-panel="ios">
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">01</span>
+                <h4>Abra no Safari</h4>
+                <p>Toque em <strong>Abrir App</strong> abaixo. Se abrir dentro do WhatsApp, toque no ícone da bússola no canto inferior direito para abrir no <strong>Safari</strong>.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">02</span>
+                <h4>Toque em Compartilhar</h4>
+                <p>Na barra inferior do Safari, toque no ícone de <strong>Compartilhar</strong> (quadradinho com seta pra cima
+                  <svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  ).
+                </p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">03</span>
+                <h4>Adicionar à Tela de Início</h4>
+                <p>Role as opções e toque em <strong>Adicionar à Tela de Início</strong> → <strong>Adicionar</strong>. O app fica salvo igual app da App Store.</p>
+              </div>
+            </div>
+            <div class="panel-cta">
+              <a href="../" class="btn btn-primary">Abrir App no Safari</a>
+            </div>
+          </div>
+
+          <!-- Painel PC / QR Code -->
+          <div class="device-panel" data-panel="desktop">
+            <div class="qr-layout">
+              <div class="qr-frame">
+                <div id="qrCodeContainer" class="qr-canvas" aria-label="QR Code para abrir o App do Código Verde"></div>
+                <img src="../assets/escudo-cv.png" alt="" class="qr-center-crest" aria-hidden="true" />
+              </div>
+              <div class="qr-copy">
+                <span class="bento-tag">ABRA DIRETO NO CELULAR</span>
+                <h4>Aponte a câmera do celular</h4>
+                <p>Escaneie o QR Code ao lado com a câmera do seu Android ou iPhone para abrir o <strong>App Oficial do Código Verde</strong> direto no celular e instalar na tela inicial.</p>
+                <div class="qr-actions">
+                  <a href="../" class="btn btn-primary">Abrir no computador mesmo</a>
+                  <button type="button" class="btn btn-ghost" id="copyAppLinkBtn">Copiar link do App</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trust-strip">
+            <span>⚡ Leve (não ocupa memória)</span>
+            <span>📲 Sem Play Store / App Store</span>
+            <span>🖥️ Abre em tela cheia</span>
+            <span>🔄 Atualiza sozinho</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCO 5: FECHAMENTO ==================== -->
+    <section class="section section-final">
+      <div class="container">
+        <div class="final-banner reveal">
+          <img src="../assets/escudo-cv.png" alt="Escudo Código Verde" class="final-crest" />
+          <h2 class="final-title">A CAMISA JÁ TÁ NO PEITO.<br />AGORA O CLUBE TÁ NO BOLSO.</h2>
+          <p class="final-desc">
+            Entra lá, faz o tour rápido de 25 segundos e já gera o seu Card Oficial do Código Verde.
+          </p>
+          <div class="final-actions">
+            <a href="../" class="btn btn-primary btn-lg">
+              <span>Entrar no App do Código Verde</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-ghost btn-lg" id="shareLandingBtn">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>Compartilhar no Grupo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/escudo-cv.png" alt="" />
+        <span><strong>Código Verde</strong> • App Oficial do Elenco</span>
+      </div>
+      <a
+        href="https://www.instagram.com/codigoverde.futebol/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="insta-link"
+      >
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+        <span>@codigoverde.futebol</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- BARRA FIXA MOBILE (aparece após rolar o Hero) -->
+  <div class="mobile-sticky-bar" id="mobileStickyBar" aria-hidden="true">
+    <div class="sticky-brand">
+      <img src="../assets/escudo-cv.png" alt="" />
+      <div>
+        <strong>App Código Verde</strong>
+        <span>Instale em 10s • Grátis</span>
+      </div>
+    </div>
+    <a href="../" class="btn btn-primary btn-sm">Abrir App</a>
+  </div>
+
+  <!-- Toast discreto -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
