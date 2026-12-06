@@ -20,14 +20,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=21" />
+  <link rel="stylesheet" href="styles/main.css?v=22" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=7" defer></script>
   <script src="js/card-exporter.js?v=15" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=20" defer></script>
+  <script src="js/app.js?v=21" defer></script>
   <script src="js/card-studio.js?v=16" defer></script>
   <script src="js/admin-live.js?v=17" defer></script>
   <script src="js/admin-more.js?v=19" defer></script>
@@ -87,42 +87,8 @@
         </button>
       </div>
 
-      <!-- Destaque Imediato: Arte / Aviso Oficial (topo da tela, 1 toque) -->
-      <article id="homeFeaturedArteCard" class="home-arte-card hidden" aria-label="Arte ou Aviso em Destaque">
-        <button id="homeArteThumbBtn" type="button" class="home-arte-thumb" aria-label="Ampliar arte em destaque">
-          <img id="homeArteImg" src="" alt="" loading="lazy" />
-        </button>
-        <div class="home-arte-body">
-          <div class="home-arte-meta">
-            <span id="homeArteNewBadge" class="home-arte-new-pill hidden">🔥 NOVA ARTE</span>
-            <span id="homeArteCatPill" class="split-tag highlight">⚔️ Confronto</span>
-            <span id="homeArteExtraCount" class="home-arte-badge">Arte Oficial</span>
-          </div>
-          <h2 id="homeArteTitle" class="home-arte-title">Arte em Destaque</h2>
-          <p id="homeArteCaption" class="home-arte-caption"></p>
-          <div class="home-arte-actions">
-            <button id="homeArteViewBtn" type="button" class="btn btn-primary btn-sm">🔍 Ver em Tela Cheia</button>
-            <button id="homeArteShareBtn" type="button" class="btn btn-secondary btn-sm">📲 Compartilhar</button>
-            <button id="homeArteAllBtn" type="button" class="btn btn-ghost btn-sm">Todas as artes →</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Hero Card: Agenda do Time (3 próximos compromissos) -->
-      <article id="homeAgendaCard" class="hero-banner hero-agenda-banner is-empty">
-        <div class="hero-agenda-head">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            <img src="assets/escudo-cv.png" alt="Escudo Código Verde" class="hero-agenda-crest" />
-            <div style="min-width:0;">
-              <p class="hero-kicker" style="margin-bottom:2px;">Agenda Oficial • Código Verde</p>
-              <h1 class="hero-heading" style="font-size:clamp(20px,4.5vw,28px);">📅 Próximos <span class="accent">Compromissos</span></h1>
-            </div>
-          </div>
-          <button id="goToAgendaBtn" type="button" class="btn btn-primary btn-sm">Agenda completa →</button>
-        </div>
-        <div id="homeAgendaList" class="agenda-home-grid"></div>
-        <div class="rail-divider" aria-hidden="true"></div>
-      </article>
+      <!-- Notificações compactas de eventos e avisos (1 faixa por evento ativo; oculto se vazio) -->
+      <div id="homeNotifications" class="home-notifs hidden" role="region" aria-label="Notificações de eventos e avisos"></div>
 
       <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
       <div class="overview-seg-bar" role="tablist" aria-label="Seções da Visão Geral">
@@ -207,9 +173,29 @@
 
     <!-- ==================== TAB AGENDA & ARTES ==================== -->
     <section id="tab-agenda" class="tab-section hidden" aria-label="Agenda e Artes Oficiais do Time">
+      <!-- Arte do Próximo Evento em Destaque (sempre visível no topo da Agenda) -->
+      <article id="agendaFeaturedArteCard" class="agenda-featured-arte hidden" aria-label="Arte do Próximo Evento">
+        <button id="agendaArteThumbBtn" type="button" class="agenda-featured-thumb" aria-label="Ampliar arte em tela cheia">
+          <img id="agendaArteImg" src="" alt="" loading="lazy" />
+        </button>
+        <div class="agenda-featured-body">
+          <div class="home-arte-meta">
+            <span id="agendaArteNewBadge" class="home-arte-new-pill hidden">🔥 NOVO</span>
+            <span id="agendaArteCatPill" class="split-tag highlight">⚔️ Confronto</span>
+            <span class="home-arte-badge">Destaque da Agenda</span>
+          </div>
+          <h2 id="agendaArteTitle" class="agenda-featured-title">Arte do Próximo Evento</h2>
+          <p id="agendaArteCaption" class="agenda-featured-caption"></p>
+          <div class="home-arte-actions">
+            <button id="agendaArteShareBtn" type="button" class="btn btn-primary btn-sm">📲 Compartilhar</button>
+            <button id="agendaArteViewBtn" type="button" class="btn btn-secondary btn-sm">🔍 Tela Cheia</button>
+          </div>
+        </div>
+      </article>
+
       <div class="agenda-subtabs" role="tablist" aria-label="Seções de Agenda e Artes">
         <button type="button" class="agenda-subtab-btn active" data-agenda-sub="compromissos" role="tab" aria-selected="true">📅 Compromissos</button>
-        <button type="button" class="agenda-subtab-btn" data-agenda-sub="artes" role="tab" aria-selected="false">🎨 Artes &amp; Avisos <span id="artesTabCount" class="agenda-subtab-count">0</span></button>
+        <button type="button" class="agenda-subtab-btn" data-agenda-sub="artes" role="tab" aria-selected="false">🎨 Todas as Artes <span id="artesTabCount" class="agenda-subtab-count">0</span></button>
       </div>
 
       <article id="agendaSubPane" class="surface-card">

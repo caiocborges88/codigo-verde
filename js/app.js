@@ -2728,9 +2728,28 @@
       aviso: { icon: '📢', label: 'Aviso' }
     };
     const SEEN_ARTES_KEY = 'cv_seen_artes_v1';
+    const DISMISSED_NOTIFS_KEY = 'cv_dismissed_notifs_v1';
     let activeAgendaSub = 'compromissos';
     let arteCatFilter = 'ALL';
     let lightboxArte = null;
+
+    function getDismissedNotifs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DISMISSED_NOTIFS_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function dismissNotif(id) {
+      try {
+        const set = getDismissedNotifs();
+        set.add(String(id));
+        localStorage.setItem(DISMISSED_NOTIFS_KEY, JSON.stringify(Array.from(set).slice(-80)));
+      } catch (e) {}
+      renderHomeNotifications();
+    }
 
     function getSeenArteIds() {
       try {
@@ -2763,9 +2782,9 @@
       const subArtesBtn = document.querySelector('[data-agenda-sub="artes"]');
       if (subArtesBtn) subArtesBtn.classList.toggle('has-unread-arte', hasNew);
 
-      const homeCard = document.getElementById('homeFeaturedArteCard');
-      const newBadge = document.getElementById('homeArteNewBadge');
-      if (homeCard) homeCard.classList.toggle('is-new', hasNew);
+      const agCard = document.getElementById('agendaFeaturedArteCard');
+      const newBadge = document.getElementById('agendaArteNewBadge');
+      if (agCard) agCard.classList.toggle('is-new', hasNew);
       if (newBadge) {
         if (hasNew) {
           const firstCat = (unseen[0] && unseen[0].category) || 'confronto';
@@ -2775,6 +2794,120 @@
           newBadge.classList.add('hidden');
         }
       }
+    }
+
+    function renderHomeNotifications() {
+      const wrap = document.getElementById('homeNotifications');
+      if (!wrap) return;
+      const dismissed = getDismissedNotifs();
+      const seenArtes = getSeenArteIds();
+      const today = todayIsoStr();
+
+      const agendaItems = (currentSeason && Array.isArray(currentSeason.agenda)) ? currentSeason.agenda : [];
+      const upcoming = agendaItems.filter((it) => !it.date || it.date >= today);
+      const artes = getSeasonArtes();
+      const featuredArte = artes.find((a) => a.featured) || artes[0] || null;
+
+      const notifs = [];
+
+      // 1. Uma notificação compacta para cada evento futuro na Agenda
+      upcoming.forEach((it, idx) => {
+        const nid = `ag:${it.id || (it.date + '-' + it.title)}`;
+        if (dismissed.has(nid)) return;
+        const dt = parseLocalIsoDate(it.date);
+        const dateTag = dt ? `${String(dt.getDate()).padStart(2, '0')}/${MONTHS_SHORT[dt.getMonth()]}` : 'Em breve';
+        const timeTag = it.time ? ` • ${it.time}` : '';
+        const icon = it.type === 'rachao' ? '🔥' : (it.type === 'evento' ? '🎉' : '⚽');
+        const hasArt = idx === 0 && Boolean(featuredArte);
+        notifs.push({
+          id: nid,
+          icon,
+          badge: `${dateTag}${timeTag}`,
+          title: it.title || 'Próximo compromisso',
+          extra: hasArt ? '🎨 Arte disponível' : (it.location || ''),
+          isNew: hasArt && !seenArtes.has(String(featuredArte.id)),
+          actionLabel: hasArt ? 'Ver Arte →' : 'Agenda →',
+          onOpen: () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); }
+        });
+      });
+
+      // 2. Se não há eventos na Agenda mas existe arte de confronto em destaque, notifica o confronto
+      if (!upcoming.length && featuredArte && (featuredArte.category || 'confronto') === 'confronto') {
+        const nid = `arte:${featuredArte.id}`;
+        if (!dismissed.has(nid)) {
+          notifs.push({
+            id: nid,
+            icon: '⚔️',
+            badge: 'PRÓXIMO JOGO',
+            title: featuredArte.title || 'Arte do Confronto',
+            extra: featuredArte.caption || 'Arte oficial disponível para compartilhar',
+            isNew: !seenArtes.has(String(featuredArte.id)),
+            actionLabel: 'Ver Arte →',
+            onOpen: () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); }
+          });
+        }
+      }
+
+      // 3. Notificações dedicadas para Avisos e Tabelas (sem duplicar confronto)
+      artes.forEach((a) => {
+        if (a.category !== 'aviso' && a.category !== 'tabela') return;
+        const nid = `arte:${a.id}`;
+        if (dismissed.has(nid)) return;
+        notifs.push({
+          id: nid,
+          icon: a.category === 'aviso' ? '📢' : '📊',
+          badge: a.category === 'aviso' ? 'AVISO' : 'TABELA',
+          title: a.title || (a.category === 'aviso' ? 'Novo Aviso Oficial' : 'Tabela Atualizada'),
+          extra: a.caption || '',
+          isNew: !seenArtes.has(String(a.id)),
+          actionLabel: 'Abrir →',
+          onOpen: () => openArteLightbox(a)
+        });
+      });
+
+      if (!notifs.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+
+      const visible = notifs.slice(0, 3);
+      const hiddenCount = notifs.length - visible.length;
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = visible.map((n, i) => `
+        <div class="home-notif-bar ${n.isNew ? 'is-new' : ''}">
+          <button type="button" class="home-notif-main" data-notif-open="${i}">
+            <span class="home-notif-icon" aria-hidden="true">${n.icon}</span>
+            <span class="home-notif-copy">
+              <span class="home-notif-head">
+                ${n.isNew ? `<span class="home-notif-dot" aria-hidden="true"></span>` : ''}
+                <span class="home-notif-badge">${escAg(n.badge)}</span>
+                <strong class="home-notif-title">${escAg(n.title)}</strong>
+              </span>
+              ${n.extra ? `<span class="home-notif-sub">${escAg(n.extra)}</span>` : ''}
+            </span>
+            <span class="home-notif-cta">${escAg(n.actionLabel)}</span>
+          </button>
+          <button type="button" class="home-notif-close" data-notif-dismiss="${escAg(n.id)}" aria-label="Dispensar notificação">✕</button>
+        </div>
+      `).join('') + (hiddenCount > 0 ? `
+        <button type="button" class="home-notif-more" id="homeNotifMoreBtn">+ ${hiddenCount} ${hiddenCount === 1 ? 'outro evento' : 'outros eventos'} na Agenda →</button>
+      ` : '');
+
+      wrap.querySelectorAll('[data-notif-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = visible[Number(btn.dataset.notifOpen)];
+          if (item && item.onOpen) item.onOpen();
+        });
+      });
+      wrap.querySelectorAll('[data-notif-dismiss]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissNotif(btn.dataset.notifDismiss);
+        });
+      });
+      const moreBtn = document.getElementById('homeNotifMoreBtn');
+      if (moreBtn) moreBtn.addEventListener('click', () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); });
     }
 
     function switchAgendaSubTab(sub) {
@@ -2871,44 +3004,36 @@
       if (tabCount) tabCount.textContent = String(list.length);
       if (countBadge) countBadge.textContent = `${list.length} ${list.length === 1 ? 'arte' : 'artes'}`;
 
-      // 1. Featured Arte Card on Visão Geral
-      const homeCard = document.getElementById('homeFeaturedArteCard');
+      // 1. Destaque da Arte do Próximo Evento no topo da aba Agenda
+      const agCard = document.getElementById('agendaFeaturedArteCard');
       const featured = list.find((a) => a.featured) || list[0] || null;
-      if (homeCard) {
+      if (agCard) {
         if (!featured) {
-          homeCard.classList.add('hidden');
+          agCard.classList.add('hidden');
         } else {
           const cm = ARTE_CAT_META[featured.category] || ARTE_CAT_META.confronto;
-          homeCard.classList.remove('hidden');
-          const img = document.getElementById('homeArteImg');
-          if (img) { img.src = featured.image; img.alt = featured.title || 'Arte em Destaque'; }
-          const catEl = document.getElementById('homeArteCatPill');
+          agCard.classList.remove('hidden');
+          const img = document.getElementById('agendaArteImg');
+          if (img) { img.src = featured.image; img.alt = featured.title || 'Arte do Próximo Evento'; }
+          const catEl = document.getElementById('agendaArteCatPill');
           if (catEl) catEl.textContent = `${cm.icon} ${cm.label}`;
-          const titleEl = document.getElementById('homeArteTitle');
+          const titleEl = document.getElementById('agendaArteTitle');
           if (titleEl) titleEl.textContent = featured.title || 'Arte Oficial CV';
-          const capEl = document.getElementById('homeArteCaption');
+          const capEl = document.getElementById('agendaArteCaption');
           if (capEl) {
-            capEl.textContent = featured.caption || 'Toque para ampliar ou compartilhar no WhatsApp e Stories.';
+            capEl.textContent = featured.caption || 'Toque na arte para ver em tela cheia ou compartilhar no WhatsApp e Stories.';
           }
           const openFn = () => openArteLightbox(featured);
           const shareFn = () => { markArtesSeen([featured.id]); shareOrDownloadArte(featured, false); };
-          const thumbBtn = document.getElementById('homeArteThumbBtn');
-          const viewBtn = document.getElementById('homeArteViewBtn');
-          const shareBtn = document.getElementById('homeArteShareBtn');
-          const allBtn = document.getElementById('homeArteAllBtn');
-          const extraCountEl = document.getElementById('homeArteExtraCount');
-          if (extraCountEl) {
-            extraCountEl.textContent = list.length > 1 ? `${list.length} artes disponíveis` : 'Arte Oficial';
-          }
+          const thumbBtn = document.getElementById('agendaArteThumbBtn');
+          const viewBtn = document.getElementById('agendaArteViewBtn');
+          const shareBtn = document.getElementById('agendaArteShareBtn');
           if (thumbBtn) thumbBtn.onclick = openFn;
           if (viewBtn) viewBtn.onclick = openFn;
           if (shareBtn) shareBtn.onclick = shareFn;
-          if (allBtn) {
-            allBtn.textContent = list.length > 1 ? `Ver todas (${list.length}) →` : 'Galeria de artes →';
-            allBtn.onclick = () => { switchAgendaSubTab('artes'); switchTab('agenda'); };
-          }
         }
       }
+      renderHomeNotifications();
       updateUnreadArtesIndicators();
 
       // 2. Gallery Grid inside Agenda & Artes

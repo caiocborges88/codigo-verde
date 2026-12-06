@@ -5564,8 +5564,224 @@ body.overlay-lock {
 }
 
 /* ==========================================================================
-   GALERIA DE ARTES & AVISOS + DESTAQUE HOME + LIGHTBOX + MODAL SOBRE
+   NOTIFICAÇÕES COMPACTAS NA CAPA + ARTE EM DESTAQUE NA AGENDA + LIGHTBOX
    ========================================================================== */
+.home-notifs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-notif-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.home-notif-bar.is-new {
+  background: linear-gradient(90deg, rgba(178, 217, 51, 0.14) 0%, var(--bg-card) 65%);
+  border-color: rgba(178, 217, 51, 0.55);
+}
+
+.home-notif-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-notif-icon {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.home-notif-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-notif-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.home-notif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cv-lime);
+  box-shadow: 0 0 8px rgba(178, 217, 51, 0.9);
+  flex-shrink: 0;
+}
+
+.home-notif-badge {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cv-lime);
+  white-space: nowrap;
+}
+
+.home-notif-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notif-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notif-cta {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(178, 217, 51, 0.14);
+  color: var(--cv-lime);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-notif-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.home-notif-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.home-notif-more {
+  align-self: flex-end;
+  background: none;
+  border: 0;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cv-lime);
+  cursor: pointer;
+}
+
+.agenda-featured-arte {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(178, 217, 51, 0.12) 0%, var(--bg-card) 58%);
+  border: 1px solid rgba(178, 217, 51, 0.38);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.agenda-featured-arte.is-new {
+  border-color: rgba(178, 217, 51, 0.78);
+  box-shadow: 0 0 0 1px rgba(178, 217, 51, 0.25), 0 16px 38px rgba(0, 0, 0, 0.48);
+}
+
+.agenda-featured-thumb {
+  width: 148px;
+  aspect-ratio: 9 / 16;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgba(178, 217, 51, 0.4);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #070a08;
+  cursor: pointer;
+}
+
+.agenda-featured-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.agenda-featured-thumb:hover img {
+  transform: scale(1.03);
+}
+
+.agenda-featured-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agenda-featured-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3.2vw, 24px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.agenda-featured-caption {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .agenda-featured-arte {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+  .agenda-featured-thumb {
+    width: 100%;
+    max-height: 360px;
+    aspect-ratio: auto;
+  }
+  .agenda-featured-thumb img {
+    max-height: 360px;
+    object-fit: contain;
+  }
+}
+
 .home-arte-card {
   display: flex;
   align-items: center;
