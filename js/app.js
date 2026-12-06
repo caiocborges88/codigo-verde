@@ -2256,6 +2256,13 @@
 
   // ==================== INIT ====================
   document.addEventListener('DOMContentLoaded', async () => {
+    // Bloqueia pinch-to-zoom (inclusive no iOS Safari) para manter comportamento de app nativo
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+
     registerOverlay('wrapped', closeWrappedImmersive);
     registerOverlay('card', closeCardSheet);
     applyShareLabels();
