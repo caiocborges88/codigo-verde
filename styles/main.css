@@ -4134,13 +4134,13 @@ body.overlay-lock {
 @media (max-width: 639px) {
   .adm-tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     overflow-x: visible;
-    gap: 4px;
+    gap: 5px;
   }
   .adm-tab-btn {
-    padding: 8px 3px;
-    font-size: 10.5px;
+    padding: 9px 4px;
+    font-size: 11px;
     text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -5123,11 +5123,108 @@ body.overlay-lock {
     overflow-x: visible;
     gap: 5px;
   }
+  .more-subnav.adm-subnav-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .more-subnav.adm-subnav-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .more-subnav.adm-subnav-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .more-subbtn {
-    padding: 8px 4px;
-    font-size: 11px;
+    padding: 8px 6px;
+    font-size: 11.5px;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+.adm-icon-btn.is-active {
+  background: rgba(178, 217, 51, 0.18);
+  border-color: var(--cv-lime);
+  color: var(--cv-lime);
+}
+
+.adm-collapsible-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.adm-collapsible-card > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.adm-collapsible-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.adm-collapsible-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.adm-summary-chevron {
+  font-size: 16px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.adm-collapsible-card[open] .adm-summary-chevron {
+  transform: rotate(180deg);
+}
+
+.adm-pen-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(178, 217, 51, 0.08);
+  border: 1px solid rgba(178, 217, 51, 0.28);
+}
+
+.adm-paste-box {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.adm-batch-preview {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+}
+
+.adm-batch-summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.adm-chip.is-new {
+  border-color: rgba(178, 217, 51, 0.45);
+  background: rgba(178, 217, 51, 0.12);
+  color: var(--cv-lime);
+}
+
+.adm-chip.is-muted {
+  opacity: 0.55;
+}
+
+.live-extra-actions.live-extra-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 520px) {
+  .live-extra-actions.live-extra-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -6808,6 +6905,80 @@ body.overlay-lock {
 
 .cv-tour-actions .btn-primary {
   margin-left: auto;
+}
+
+/* ==========================================================================
+   NOVA ARQUITETURA DE 4 ABAS (TEMPORADA, ELENCO & MAIS)
+   ========================================================================== */
+.sub-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.season-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.season-context-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.season-context-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.season-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.season-subtabs,
+.more-subtabs {
+  margin-bottom: 0;
+}
+
+.more-subtabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 767px) {
+  .sub-section {
+    gap: 14px;
+  }
+
+  .season-context-bar {
+    padding: 8px 12px;
+  }
+
+  .more-subtabs .agenda-subtab-btn {
+    padding: 9px 6px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .more-subtabs .agenda-subtab-count {
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+    padding: 0 5px;
+  }
 }
 
 

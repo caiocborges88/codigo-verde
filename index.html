@@ -20,52 +20,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=25" />
+  <link rel="stylesheet" href="styles/main.css?v=27" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
   <script src="js/data-2026.js?v=7" defer></script>
   <script src="js/data-loader.js?v=8" defer></script>
   <script src="js/card-exporter.js?v=15" defer></script>
   <script src="js/awards-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=23" defer></script>
-  <script src="js/tour.js?v=1" defer></script>
+  <script src="js/app.js?v=25" defer></script>
+  <script src="js/tour.js?v=2" defer></script>
   <script src="js/card-studio.js?v=16" defer></script>
-  <script src="js/admin-live.js?v=17" defer></script>
-  <script src="js/admin-more.js?v=20" defer></script>
-  <script src="js/admin-app.js?v=22" defer></script>
+  <script src="js/admin-live.js?v=18" defer></script>
+  <script src="js/admin-more.js?v=21" defer></script>
+  <script src="js/admin-app.js?v=23" defer></script>
 </head>
 <body>
   <!-- HEADER -->
   <header class="site-header">
     <div class="container header-inner">
-      <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="Ir para Visão Geral">
+      <button id="brandHomeBtn" type="button" class="brand-btn" aria-label="Ir para Agenda">
         <img src="assets/escudo-cv.png" alt="Escudo oficial do Código Verde" class="brand-crest" />
         <div>
           <div class="brand-title">CÓDIGO VERDE</div>
-          <div id="brandSeasonSub" class="brand-sub">Season Review 2026</div>
+          <div id="brandSeasonSub" class="brand-sub">Central Oficial • 2026</div>
         </div>
       </button>
 
       <nav class="desktop-nav" aria-label="Navegação principal">
-        <button type="button" data-tab="overview" class="tab-btn active" aria-current="page">Visão Geral</button>
-        <button type="button" data-tab="agenda" class="tab-btn">Agenda &amp; Artes</button>
-        <button type="button" data-tab="wrapped" class="tab-btn">Wrapped</button>
-        <button type="button" data-tab="stats" class="tab-btn">Jogos &amp; Torneios</button>
-        <button type="button" data-tab="squad" class="tab-btn">Artilharia &amp; Cards</button>
-        <button type="button" data-tab="awards" class="tab-btn">CV Awards</button>
+        <button type="button" data-tab="agenda" class="tab-btn active" aria-current="page">Agenda</button>
+        <button type="button" data-tab="season" class="tab-btn">Temporada</button>
+        <button type="button" data-tab="squad" class="tab-btn">Elenco</button>
+        <button type="button" data-tab="more" class="tab-btn">Mais</button>
       </nav>
 
       <div class="header-actions">
-        <select id="seasonSelector" class="season-select" aria-label="Selecionar temporada">
-          <option value="2026">2026</option>
-        </select>
-        <button id="shareSummaryBtn" type="button" class="btn btn-secondary btn-sm header-share-btn" title="Compartilhar resumo da temporada" aria-label="Compartilhar resumo da temporada">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-          <span class="btn-label">WhatsApp</span>
-        </button>
         <button id="startTourBtn" type="button" class="btn btn-ghost btn-sm header-tour-btn" title="Tour guiado do app" aria-label="Ver tour guiado do aplicativo">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5"/>
@@ -80,8 +68,8 @@
   <!-- MAIN CONTENT -->
   <main class="container main-content">
 
-    <!-- ==================== TAB 1: VISÃO GERAL ==================== -->
-    <section id="tab-overview" class="tab-section" data-overview-pane="summary" aria-label="Visão Geral da Temporada">
+    <!-- ==================== TAB 1: AGENDA (TELA INICIAL) ==================== -->
+    <section id="tab-agenda" class="tab-section" aria-label="Agenda e Avisos Oficiais do Time">
       <!-- Banner discreto para instalar o App do Código Verde no celular -->
       <div id="pwaInstallBanner" class="pwa-install-banner hidden" role="region" aria-label="Instalar aplicativo">
         <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="pwa-install-icon" />
@@ -95,93 +83,10 @@
         </button>
       </div>
 
-      <!-- Notificações compactas de eventos e avisos (1 faixa por evento ativo; oculto se vazio) -->
-      <div id="homeNotifications" class="home-notifs hidden" role="region" aria-label="Notificações de eventos e avisos"></div>
+      <!-- Avisos oficiais ativos (oculto automaticamente se não houver avisos) -->
+      <div id="homeNotifications" class="home-notifs hidden" role="region" aria-label="Avisos oficiais"></div>
 
-      <!-- Seletor rápido da tela inicial (somente celular — evita rolagem infinita) -->
-      <div class="overview-seg-bar" role="tablist" aria-label="Seções da Visão Geral">
-        <button type="button" class="overview-seg-btn active" data-ov-pane="summary" role="tab" aria-selected="true">📊 Resumo</button>
-        <button type="button" class="overview-seg-btn" data-ov-pane="evolution" role="tab" aria-selected="false">📈 Evolução</button>
-        <button type="button" class="overview-seg-btn" data-ov-pane="scorers" role="tab" aria-selected="false">⚽ Artilheiros</button>
-      </div>
-
-      <!-- 4 Main KPIs -->
-      <div class="kpi-grid" data-ov-section="summary">
-        <article class="kpi-card">
-          <div class="kpi-head"><span>Partidas</span></div>
-          <div id="kpiMatches" class="kpi-value tabular-nums">35</div>
-          <div id="kpiMatchesNote" class="kpi-note">Em 7 frentes diferentes</div>
-        </article>
-
-        <article class="kpi-card">
-          <div class="kpi-head"><span>Aproveitamento</span></div>
-          <div id="kpiAprov" class="kpi-value accent tabular-nums">61,9%</div>
-          <div id="kpiAprovNote" class="kpi-note">70,4% na 2ª metade do ano</div>
-        </article>
-
-        <article class="kpi-card">
-          <div class="kpi-head"><span>Gols Marcados</span></div>
-          <div id="kpiGoals" class="kpi-value tabular-nums">73</div>
-          <div id="kpiGoalsNote" class="kpi-note">Média de 2,09 por partida</div>
-        </article>
-
-        <article class="kpi-card">
-          <div class="kpi-head"><span>Saldo de Gols</span></div>
-          <div id="kpiGoalDiff" class="kpi-value accent tabular-nums">+35</div>
-          <div id="kpiGoalDiffNote" class="kpi-note">38 sofridos • 13 jogos sem vazar</div>
-        </article>
-      </div>
-
-      <!-- Evolution Chart + Top 5 Scorers -->
-      <div class="overview-grid">
-        <article id="overviewEvolutionCard" class="surface-card" data-ov-section="evolution">
-          <div class="section-header">
-            <div>
-              <h2 id="evolutionTitle" class="section-title">Evolução na Temporada (Jogos #1 a #35)</h2>
-              <p class="section-subtitle">Aproveitamento acumulado e salto de rendimento no segundo semestre</p>
-            </div>
-            <div class="split-badges tabular-nums">
-              <span id="half1Badge" class="split-tag">1ª metade: <strong style="color:var(--text-primary)">52,9%</strong></span>
-              <span id="half2Badge" class="split-tag highlight">2ª metade: 70,4%</span>
-            </div>
-          </div>
-          <div class="chart-box">
-            <canvas id="evolutionChart"></canvas>
-          </div>
-        </article>
-
-        <article id="overviewScorersCard" class="surface-card" data-ov-section="scorers" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <div class="section-header">
-              <h2 class="section-title">Top Artilheiros</h2>
-              <button id="goToSquadBtn" type="button" class="btn btn-ghost btn-sm">Ver todos</button>
-            </div>
-            <div id="overviewTopScorers" class="scorer-mini-list"></div>
-          </div>
-          <div class="duo-footer tabular-nums">
-            <span id="duoNames">Dupla Davi + Peixinho</span>
-            <strong id="duoStats">33 gols (45,2% do time)</strong>
-          </div>
-        </article>
-      </div>
-
-      <!-- Records & Resenha (carrossel horizontal no celular, grade no desktop) -->
-      <div id="recordsSection" data-ov-section="summary">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Recordes &amp; Marcas</h2>
-            <p class="section-subtitle">Indicadores calculados automaticamente a partir da base oficial</p>
-          </div>
-          <span class="records-hint-desktop" style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
-          <span class="records-hint-mobile">Deslize →</span>
-        </div>
-        <div id="recordsGrid" class="records-grid"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB AGENDA & ARTES ==================== -->
-    <section id="tab-agenda" class="tab-section hidden" aria-label="Agenda e Artes Oficiais do Time">
-      <!-- Arte do Próximo Evento em Destaque (sempre visível no topo da Agenda) -->
+      <!-- Arte do Próximo Evento em Destaque (visível na tela inicial quando houver) -->
       <article id="agendaFeaturedArteCard" class="agenda-featured-arte hidden" aria-label="Arte do Próximo Evento">
         <button id="agendaArteThumbBtn" type="button" class="agenda-featured-thumb" aria-label="Ampliar arte em tela cheia">
           <img id="agendaArteImg" src="" alt="" loading="lazy" />
@@ -200,11 +105,6 @@
           </div>
         </div>
       </article>
-
-      <div class="agenda-subtabs" role="tablist" aria-label="Seções de Agenda e Artes">
-        <button type="button" class="agenda-subtab-btn active" data-agenda-sub="compromissos" role="tab" aria-selected="true">📅 Compromissos</button>
-        <button type="button" class="agenda-subtab-btn" data-agenda-sub="artes" role="tab" aria-selected="false">🎨 Todas as Artes <span id="artesTabCount" class="agenda-subtab-count">0</span></button>
-      </div>
 
       <article id="agendaSubPane" class="surface-card">
         <div class="section-header">
@@ -231,112 +131,116 @@
 
         <div id="agendaFullList" class="agenda-full-list"></div>
       </article>
-
-      <article id="artesSubPane" class="surface-card hidden">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">🎨 Artes &amp; Avisos Oficiais</h2>
-            <p class="section-subtitle">Artes dos confrontos, tabelas e comunicados prontos para compartilhar no WhatsApp e Stories</p>
-          </div>
-          <span id="artesCountBadge" class="split-tag highlight">0 artes</span>
-        </div>
-
-        <div id="artesCategoryPills" class="filter-pills" style="margin-bottom:14px;" role="group" aria-label="Filtrar artes por categoria">
-          <button type="button" class="filter-pill active" data-arte-cat="ALL">Todas</button>
-          <button type="button" class="filter-pill" data-arte-cat="confronto">⚔️ Confrontos</button>
-          <button type="button" class="filter-pill" data-arte-cat="tabela">📊 Tabelas</button>
-          <button type="button" class="filter-pill" data-arte-cat="aviso">📢 Avisos</button>
-        </div>
-
-        <div id="artesGalleryGrid" class="artes-grid"></div>
-      </article>
     </section>
 
-    <!-- ==================== TAB 2: CV WRAPPED ==================== -->
-    <section id="tab-wrapped" class="tab-section hidden" aria-label="CV Wrapped">
-      <!-- Seletor de edições extras do Wrapped (publicadas pelo Painel ADM) -->
-      <div id="wrappedEditionsBar" class="wrapped-editions-bar hidden" role="tablist" aria-label="Edições do CV Wrapped"></div>
-
-      <!-- Capa mobile: abre o Wrapped em tela cheia (estilo Stories) -->
-      <div class="wrapped-cover">
-        <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="wrapped-cover-crest" />
-        <p class="hero-kicker" style="margin:0;">Retrospectiva em Stories</p>
-        <h2 id="wrappedCoverTitle" class="wrapped-cover-title">CV Wrapped <span class="accent">2026</span></h2>
-        <p class="wrapped-cover-lead">9 telas com os números, recordes e a resenha da temporada. Toque para assistir em tela cheia.</p>
-        <button id="wrappedCoverPlayBtn" type="button" class="btn btn-primary btn-lg">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          Assistir agora
+    <!-- ==================== TAB 2: TEMPORADA (HISTÓRICO & NÚMEROS) ==================== -->
+    <section id="tab-season" class="tab-section hidden" aria-label="Dados da Temporada">
+      <div class="season-context-bar">
+        <div class="season-context-left">
+          <span class="season-context-label">Temporada</span>
+          <select id="seasonSelector" class="season-select" aria-label="Selecionar temporada">
+            <option value="2026">2026</option>
+          </select>
+        </div>
+        <button id="shareSummaryBtn" type="button" class="btn btn-secondary btn-sm season-share-btn" title="Compartilhar resumo da temporada" aria-label="Compartilhar resumo da temporada">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>Compartilhar Resumo</span>
         </button>
-        <ul class="wrapped-cover-tips">
-          <li>👉 Toque à direita para avançar</li>
-          <li>✋ Segure para pausar</li>
-          <li>👇 Deslize para baixo para sair</li>
-        </ul>
       </div>
 
-      <div class="wrapped-shell">
-        <div class="wrapped-topbar">
-          <div>
-            <h2 id="wrappedHeading" class="section-title">CV Wrapped 2026</h2>
-            <p class="section-subtitle">Arraste, toque nas bordas ou use as setas</p>
-          </div>
-          <div class="wrapped-tools">
-            <button id="wrappedDownloadBtn" type="button" class="btn btn-secondary btn-sm" title="Baixar este slide em PNG para Stories">
-              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              PNG
-            </button>
-            <button id="wrappedAutoplayBtn" type="button" class="btn btn-secondary btn-sm">
-              <span id="wrappedAutoplayLabel">Autoplay</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="wrappedStage" class="story-stage">
-          <div id="wrappedProgressBars" class="story-progress"></div>
-
-          <div class="story-meta">
-            <span class="story-brand">
-              <img src="assets/escudo-cv.png" alt="" aria-hidden="true" />
-              <span>CV WRAPPED • <span id="wrappedSlideNum">01</span>/<span id="wrappedSlideTotal">09</span></span>
-            </span>
-            <span class="story-meta-right">
-              <span id="wrappedTag" class="story-tag">2026</span>
-              <span class="story-icon-btns">
-                <button id="storyPauseBtn" type="button" class="story-icon-btn" aria-label="Pausar / continuar">
-                  <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-                </button>
-                <button id="storyShareBtn" type="button" class="story-icon-btn" aria-label="Compartilhar este story">
-                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                </button>
-                <button id="storyCloseBtn" type="button" class="story-icon-btn" aria-label="Fechar Wrapped">
-                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-              </span>
-            </span>
-          </div>
-
-          <div id="storyPausedBadge" class="story-paused-badge" aria-hidden="true">Pausado</div>
-
-          <div class="story-tap-zones" aria-hidden="true">
-            <button id="tapZonePrev" type="button" class="story-tap-zone" tabindex="-1" aria-label="Slide anterior"></button>
-            <button id="tapZoneNext" type="button" class="story-tap-zone" tabindex="-1" aria-label="Próximo slide"></button>
-          </div>
-
-          <div id="wrappedSlideContent" class="story-body"></div>
-
-          <div class="story-controls">
-            <button id="wrappedPrevBtn" type="button" class="btn btn-secondary btn-sm">Anterior</button>
-            <button id="wrappedNextBtn" type="button" class="btn btn-primary btn-sm">Próximo</button>
-          </div>
-        </div>
-        <p class="story-hint">Dica: clique em <strong>PNG</strong> para salvar o slide atual em 1080×1920 pronto para Stories ou Status.</p>
+      <div class="agenda-subtabs season-subtabs" role="tablist" aria-label="Seções da Temporada">
+        <button type="button" class="agenda-subtab-btn active" data-season-sub="summary" role="tab" aria-selected="true">📊 Resumo</button>
+        <button type="button" class="agenda-subtab-btn" data-season-sub="games" role="tab" aria-selected="false">⚽ Jogos &amp; Torneios</button>
       </div>
-    </section>
 
-    <!-- ==================== TAB 3: JOGOS & TORNEIOS ==================== -->
-    <section id="tab-stats" class="tab-section hidden" aria-label="Jogos e Torneios">
+      <!-- SUB-ABA 2A: RESUMO (ANTIGA VISÃO GERAL) -->
+      <div id="tab-overview" class="sub-section" data-overview-pane="summary" aria-label="Resumo da Temporada">
+        <!-- Seletor rápido no celular (evita rolagem infinita) -->
+        <div class="overview-seg-bar" role="tablist" aria-label="Seções do Resumo">
+          <button type="button" class="overview-seg-btn active" data-ov-pane="summary" role="tab" aria-selected="true">📊 Resumo</button>
+          <button type="button" class="overview-seg-btn" data-ov-pane="evolution" role="tab" aria-selected="false">📈 Evolução</button>
+          <button type="button" class="overview-seg-btn" data-ov-pane="scorers" role="tab" aria-selected="false">⚽ Artilheiros</button>
+        </div>
+
+        <!-- 4 Main KPIs -->
+        <div class="kpi-grid" data-ov-section="summary">
+          <article class="kpi-card">
+            <div class="kpi-head"><span>Partidas</span></div>
+            <div id="kpiMatches" class="kpi-value tabular-nums">35</div>
+            <div id="kpiMatchesNote" class="kpi-note">Em 7 frentes diferentes</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head"><span>Aproveitamento</span></div>
+            <div id="kpiAprov" class="kpi-value accent tabular-nums">61,9%</div>
+            <div id="kpiAprovNote" class="kpi-note">70,4% na 2ª metade do ano</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head"><span>Gols Marcados</span></div>
+            <div id="kpiGoals" class="kpi-value tabular-nums">73</div>
+            <div id="kpiGoalsNote" class="kpi-note">Média de 2,09 por partida</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head"><span>Saldo de Gols</span></div>
+            <div id="kpiGoalDiff" class="kpi-value accent tabular-nums">+35</div>
+            <div id="kpiGoalDiffNote" class="kpi-note">38 sofridos • 13 jogos sem vazar</div>
+          </article>
+        </div>
+
+        <!-- Evolution Chart + Top 5 Scorers -->
+        <div class="overview-grid">
+          <article id="overviewEvolutionCard" class="surface-card" data-ov-section="evolution">
+            <div class="section-header">
+              <div>
+                <h2 id="evolutionTitle" class="section-title">Evolução na Temporada (Jogos #1 a #35)</h2>
+                <p class="section-subtitle">Aproveitamento acumulado e salto de rendimento no segundo semestre</p>
+              </div>
+              <div class="split-badges tabular-nums">
+                <span id="half1Badge" class="split-tag">1ª metade: <strong style="color:var(--text-primary)">52,9%</strong></span>
+                <span id="half2Badge" class="split-tag highlight">2ª metade: 70,4%</span>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="evolutionChart"></canvas>
+            </div>
+          </article>
+
+          <article id="overviewScorersCard" class="surface-card" data-ov-section="scorers" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="section-header">
+                <h2 class="section-title">Top Artilheiros</h2>
+                <button id="goToSquadBtn" type="button" class="btn btn-ghost btn-sm">Ver todos</button>
+              </div>
+              <div id="overviewTopScorers" class="scorer-mini-list"></div>
+            </div>
+            <div class="duo-footer tabular-nums">
+              <span id="duoNames">Dupla Davi + Peixinho</span>
+              <strong id="duoStats">33 gols (45,2% do time)</strong>
+            </div>
+          </article>
+        </div>
+
+        <!-- Records & Resenha (carrossel horizontal no celular, grade no desktop) -->
+        <div id="recordsSection" data-ov-section="summary">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Recordes &amp; Marcas</h2>
+              <p class="section-subtitle">Indicadores calculados automaticamente a partir da base oficial</p>
+            </div>
+            <span class="records-hint-desktop" style="font-size:12px;color:var(--text-muted)">70% clube • 30% resenha</span>
+            <span class="records-hint-mobile">Deslize →</span>
+          </div>
+          <div id="recordsGrid" class="records-grid"></div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 2B: JOGOS & TORNEIOS -->
+      <div id="tab-stats" class="sub-section hidden" aria-label="Jogos e Torneios">
       <div class="stats-top-grid">
         <article class="surface-card">
           <div class="section-header">
@@ -426,10 +330,20 @@
         <div id="rachoesMatchesList" class="matches-grid"></div>
         <div id="rachoesScorersWrap" class="rachoes-scorers-wrap"></div>
       </article>
+      </div>
     </section>
 
-    <!-- ==================== TAB 4: ARTILHARIA & CARDS ==================== -->
-    <section id="tab-squad" class="tab-section hidden" aria-label="Artilharia e Cards Oficiais">
+    <!-- ==================== TAB 3: ELENCO (ARTILHARIA & CARDS) ==================== -->
+    <section id="tab-squad" class="tab-section hidden" aria-label="Elenco, Artilharia e Cards Oficiais">
+      <div class="season-context-bar">
+        <div class="season-context-left">
+          <span class="season-context-label">Temporada</span>
+          <select id="squadSeasonSelector" class="season-select" aria-label="Selecionar temporada do elenco">
+            <option value="2026">2026</option>
+          </select>
+        </div>
+      </div>
+
       <div class="squad-layout">
         <!-- Ranking & Squad List -->
         <article class="surface-card">
@@ -541,8 +455,119 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: CV AWARDS (3 MODOS — ETAPA 3) ==================== -->
-    <section id="tab-awards" class="tab-section hidden" aria-label="Código Verde Awards">
+    <!-- ==================== TAB 4: MAIS (ARTES, WRAPPED & AWARDS) ==================== -->
+    <section id="tab-more" class="tab-section hidden" aria-label="Mais: Artes, CV Wrapped e CV Awards">
+      <div class="agenda-subtabs more-subtabs" role="tablist" aria-label="Seções Extras">
+        <button type="button" class="agenda-subtab-btn active" data-more-sub="artes" role="tab" aria-selected="true">🎨 Artes <span id="artesTabCount" class="agenda-subtab-count">0</span></button>
+        <button type="button" class="agenda-subtab-btn" data-more-sub="wrapped" role="tab" aria-selected="false">🎬 CV Wrapped</button>
+        <button type="button" class="agenda-subtab-btn" data-more-sub="awards" role="tab" aria-selected="false">🏆 CV Awards</button>
+      </div>
+
+      <!-- SUB-ABA 4A: GALERIA DE ARTES & AVISOS -->
+      <article id="artesSubPane" class="surface-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">🎨 Artes &amp; Avisos Oficiais</h2>
+            <p class="section-subtitle">Artes dos confrontos, tabelas e comunicados prontos para compartilhar no WhatsApp e Stories</p>
+          </div>
+          <span id="artesCountBadge" class="split-tag highlight">0 artes</span>
+        </div>
+
+        <div id="artesCategoryPills" class="filter-pills" style="margin-bottom:14px;" role="group" aria-label="Filtrar artes por categoria">
+          <button type="button" class="filter-pill active" data-arte-cat="ALL">Todas</button>
+          <button type="button" class="filter-pill" data-arte-cat="confronto">⚔️ Confrontos</button>
+          <button type="button" class="filter-pill" data-arte-cat="tabela">📊 Tabelas</button>
+          <button type="button" class="filter-pill" data-arte-cat="aviso">📢 Avisos</button>
+        </div>
+
+        <div id="artesGalleryGrid" class="artes-grid"></div>
+      </article>
+
+      <!-- SUB-ABA 4B: CV WRAPPED -->
+      <div id="tab-wrapped" class="sub-section hidden" aria-label="CV Wrapped">
+        <!-- Seletor de edições extras do Wrapped (publicadas pelo Painel ADM) -->
+        <div id="wrappedEditionsBar" class="wrapped-editions-bar hidden" role="tablist" aria-label="Edições do CV Wrapped"></div>
+
+        <!-- Capa mobile: abre o Wrapped em tela cheia (estilo Stories) -->
+        <div class="wrapped-cover">
+          <img src="assets/escudo-cv.png" alt="" aria-hidden="true" class="wrapped-cover-crest" />
+          <p class="hero-kicker" style="margin:0;">Retrospectiva em Stories</p>
+          <h2 id="wrappedCoverTitle" class="wrapped-cover-title">CV Wrapped <span class="accent">2026</span></h2>
+          <p class="wrapped-cover-lead">9 telas com os números, recordes e a resenha da temporada. Toque para assistir em tela cheia.</p>
+          <button id="wrappedCoverPlayBtn" type="button" class="btn btn-primary btn-lg">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Assistir agora
+          </button>
+          <ul class="wrapped-cover-tips">
+            <li>👉 Toque à direita para avançar</li>
+            <li>✋ Segure para pausar</li>
+            <li>👇 Deslize para baixo para sair</li>
+          </ul>
+        </div>
+
+        <div class="wrapped-shell">
+          <div class="wrapped-topbar">
+            <div>
+              <h2 id="wrappedHeading" class="section-title">CV Wrapped 2026</h2>
+              <p class="section-subtitle">Arraste, toque nas bordas ou use as setas</p>
+            </div>
+            <div class="wrapped-tools">
+              <button id="wrappedDownloadBtn" type="button" class="btn btn-secondary btn-sm" title="Baixar este slide em PNG para Stories">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                PNG
+              </button>
+              <button id="wrappedAutoplayBtn" type="button" class="btn btn-secondary btn-sm">
+                <span id="wrappedAutoplayLabel">Autoplay</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="wrappedStage" class="story-stage">
+            <div id="wrappedProgressBars" class="story-progress"></div>
+
+            <div class="story-meta">
+              <span class="story-brand">
+                <img src="assets/escudo-cv.png" alt="" aria-hidden="true" />
+                <span>CV WRAPPED • <span id="wrappedSlideNum">01</span>/<span id="wrappedSlideTotal">09</span></span>
+              </span>
+              <span class="story-meta-right">
+                <span id="wrappedTag" class="story-tag">2026</span>
+                <span class="story-icon-btns">
+                  <button id="storyPauseBtn" type="button" class="story-icon-btn" aria-label="Pausar / continuar">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                  </button>
+                  <button id="storyShareBtn" type="button" class="story-icon-btn" aria-label="Compartilhar este story">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  </button>
+                  <button id="storyCloseBtn" type="button" class="story-icon-btn" aria-label="Fechar Wrapped">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </span>
+              </span>
+            </div>
+
+            <div id="storyPausedBadge" class="story-paused-badge" aria-hidden="true">Pausado</div>
+
+            <div class="story-tap-zones" aria-hidden="true">
+              <button id="tapZonePrev" type="button" class="story-tap-zone" tabindex="-1" aria-label="Slide anterior"></button>
+              <button id="tapZoneNext" type="button" class="story-tap-zone" tabindex="-1" aria-label="Próximo slide"></button>
+            </div>
+
+            <div id="wrappedSlideContent" class="story-body"></div>
+
+            <div class="story-controls">
+              <button id="wrappedPrevBtn" type="button" class="btn btn-secondary btn-sm">Anterior</button>
+              <button id="wrappedNextBtn" type="button" class="btn btn-primary btn-sm">Próximo</button>
+            </div>
+          </div>
+          <p class="story-hint">Dica: clique em <strong>PNG</strong> para salvar o slide atual em 1080×1920 pronto para Stories ou Status.</p>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 4C: CV AWARDS -->
+      <div id="tab-awards" class="sub-section hidden" aria-label="Código Verde Awards">
       <div class="awards-banner">
         <div>
           <p class="hero-kicker" style="margin-bottom:6px;">Premiação Oficial da Temporada</p>
@@ -664,6 +689,7 @@
           <div id="winnersBoardGrid" class="winners-board-grid"></div>
         </div>
       </div>
+      </div>
     </section>
   </main>
 
@@ -689,30 +715,22 @@
   </footer>
 
   <!-- BOTTOM TAB BAR (celular) -->
-  <nav class="bottom-nav" style="grid-template-columns:repeat(6,minmax(0,1fr));" aria-label="Navegação principal (celular)">
-    <button type="button" data-tab="overview" class="tab-btn active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      <span>Início</span>
-    </button>
-    <button type="button" data-tab="agenda" class="tab-btn">
+  <nav class="bottom-nav" style="grid-template-columns:repeat(4,minmax(0,1fr));" aria-label="Navegação principal (celular)">
+    <button type="button" data-tab="agenda" class="tab-btn active" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span>Agenda</span>
     </button>
-    <button type="button" data-tab="wrapped" class="tab-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><polygon points="10.5 9 14.5 12 10.5 15" fill="currentColor"/></svg>
-      <span>Wrapped</span>
-    </button>
-    <button type="button" data-tab="stats" class="tab-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10.5l-5 0M3 10.5h5M16.5 19l-2-4.5M7.5 19l2-4.5"/></svg>
-      <span>Jogos</span>
+    <button type="button" data-tab="season" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Temporada</span>
     </button>
     <button type="button" data-tab="squad" class="tab-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v12.5c0 2.5-3 4.5-6 5.5-3-1-6-3-6-5.5z"/><circle cx="12" cy="9.5" r="2.5"/><path d="M8.5 15.5c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/></svg>
-      <span>Cards</span>
+      <span>Elenco</span>
     </button>
-    <button type="button" data-tab="awards" class="tab-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
-      <span>Awards</span>
+    <button type="button" data-tab="more" class="tab-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Mais</span>
     </button>
   </nav>
 

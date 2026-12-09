@@ -108,8 +108,10 @@
   let sheetEl = null;
   let ctx = null;
   let clockInterval = null;
-  let sheetMode = null; // { kind: 'goal_scorer' | 'goal_assist' | 'yellow' | 'red' | 'save' | 'lineup_slot', ... }
+  let sheetMode = null; // { kind: 'goal_scorer' | 'goal_assist' | 'yellow' | 'red' | 'save' | 'own_goal' | 'own_goal_adv_player' | 'lineup_slot', ... }
   let savedSnapshot = null; // keeps last saved match for WhatsApp copy even after clearing draft
+  let pitchSectionOpen = false;
+  let attPasteOpen = false;
 
   function defaultDraft() {
     return {
@@ -413,11 +415,45 @@
       subtitle = hasPresent && !sheetMode.showAll
         ? `Mostrando os ${listToShow.length} jogadores em campo`
         : 'Selecione o artilheiro do lance';
-      extraTop = `<button type="button" class="live-sheet-special" data-sheet-pick="__OWN_GOAL__">🔄 Gol contra (adversário)</button>`;
+      extraTop = `<button type="button" class="live-sheet-special primary" data-sheet-pick="__OWN_GOAL__">🔄 Gol Contra (a favor do CV)</button>`;
     } else if (sheetMode.kind === 'goal_assist') {
       title = `👟 Quem deu a assistência?`;
       subtitle = `Gol de ${sheetMode.scorer} • ${getCurrentMinute()}' (${draft.period})`;
       extraTop = `<button type="button" class="live-sheet-special primary" data-sheet-pick="__NO_ASSIST__">⚡ Sem assistência (jogada individual)</button>`;
+    } else if (sheetMode.kind === 'own_goal') {
+      title = '🔄 Registrar Gol Contra';
+      subtitle = `Minuto ${getCurrentMinute()}' (${draft.period}) — escolha de que lado foi`;
+      panel.innerHTML = `
+        <div class="live-sheet-head">
+          <div>
+            <h4 class="live-sheet-title">${title}</h4>
+            <p class="live-sheet-sub">${esc(subtitle)}</p>
+          </div>
+          <button type="button" class="adm-icon-btn" id="liveSheetCloseBtn" aria-label="Fechar">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="live-sheet-special primary" data-sheet-pick="__OG_FOR_CV__">🟢 Gol Contra a favor do CV (+1 GOL CV)</button>
+          <button type="button" class="live-sheet-special" data-sheet-pick="__OG_FOR_ADV__">🔴 Gol Contra a favor do Adversário (+1 GOL ADV)</button>
+        </div>
+      `;
+      document.getElementById('liveSheetCloseBtn').addEventListener('click', closeSheet);
+      panel.querySelectorAll('[data-sheet-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.sheetPick;
+          if (val === '__OG_FOR_CV__') {
+            addEvent({ type: 'goal_cv', player: 'Gol contra', assist: '', minute: getCurrentMinute(), period: draft.period });
+            closeSheet();
+          } else if (val === '__OG_FOR_ADV__') {
+            sheetMode = { kind: 'own_goal_adv_player', showAll: false };
+            renderSheet();
+          }
+        });
+      });
+      return;
+    } else if (sheetMode.kind === 'own_goal_adv_player') {
+      title = '🔴 Gol Contra a favor do Adversário';
+      subtitle = `Minuto ${getCurrentMinute()}' (${draft.period}) — quem desviou?`;
+      extraTop = `<button type="button" class="live-sheet-special" data-sheet-pick="__OG_ADV_GENERIC__">Não informar jogador</button>`;
     } else if (sheetMode.kind === 'yellow') {
       title = '🟨 Cartão Amarelo';
       subtitle = `Minuto ${getCurrentMinute()}' (${draft.period})`;
@@ -507,6 +543,12 @@
           closeSheet();
           return;
         }
+        if (sheetMode.kind === 'own_goal_adv_player') {
+          const who = val === '__OG_ADV_GENERIC__' ? '' : val;
+          addEvent({ type: 'goal_adv', player: who, ownGoal: true, minute, period: draft.period });
+          closeSheet();
+          return;
+        }
         addEvent({ type: sheetMode.kind, player: val, minute, period: draft.period });
         closeSheet();
       });
@@ -521,7 +563,9 @@
       ctx.toast(`⚽ GOL DO CV! ${fullEv.player}${fullEv.assist ? ` (assist. ${fullEv.assist})` : ''}`);
     } else if (fullEv.type === 'goal_adv') {
       draft.ga += 1;
-      ctx.toast(`Gol adversário registrado (${fullEv.minute}')`);
+      ctx.toast(fullEv.ownGoal
+        ? `🔄 Gol contra a favor do adversário${fullEv.player ? ` (${fullEv.player})` : ''} (${fullEv.minute}')`
+        : `Gol adversário registrado (${fullEv.minute}')`);
     } else if (fullEv.type === 'yellow') {
       ctx.toast(`🟨 Amarelo: ${fullEv.player}`);
     } else if (fullEv.type === 'red') {
@@ -622,8 +666,18 @@
 
           <div class="live-att-header">
             <strong class="tabular-nums" style="color:var(--cv-lime);font-size:13px;">${draft.attendance.length} em campo</strong>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="liveAttSelectAllBtn" class="btn btn-secondary btn-sm">✓ Todos</button>
+              <button type="button" id="liveAttPasteToggleBtn" class="btn btn-secondary btn-sm">📋 Lista Zap</button>
               <button type="button" id="liveAttClearBtn" class="btn btn-ghost btn-sm">Limpar</button>
+            </div>
+          </div>
+
+          <div id="liveAttPasteBox" class="adm-paste-box ${attPasteOpen ? '' : 'hidden'}">
+            <textarea id="liveAttPasteInput" class="modal-textarea" style="min-height:86px;font-family:inherit;font-size:13px;" placeholder="Cole a lista do WhatsApp aqui (ex: 1. Caio, 2. Davi...)"></textarea>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button type="button" id="liveAttPasteCancelBtn" class="btn btn-ghost btn-sm" style="flex:1;">Fechar</button>
+              <button type="button" id="liveAttPasteApplyBtn" class="btn btn-primary btn-sm" style="flex:2;">✓ Marcar Presença da Lista</button>
             </div>
           </div>
 
@@ -666,54 +720,60 @@
     const filledCount = slots.filter((s) => Boolean(lineup[s.id])).length;
 
     return `
-      <div class="adm-card">
-        <div class="adm-card-head">
+      <details class="adm-card adm-collapsible-card" id="livePitchDetails" ${pitchSectionOpen || filledCount > 0 ? 'open' : ''}>
+        <summary class="adm-collapsible-summary">
           <div>
-            <h3 class="section-title" style="font-size:16px;">🏟️ Campo Tático (11×11)</h3>
-            <p class="section-subtitle">${filledCount}/11 escalados • toque na posição para escolher o titular</p>
+            <h3 class="section-title" style="font-size:15px;">🏟️ Campo Tático (11×11) — Opcional</h3>
+            <p class="section-subtitle">${filledCount}/11 escalados • montar escalação e baixar PNG pro WhatsApp</p>
           </div>
-          <button type="button" id="liveClearLineupBtn" class="btn btn-ghost btn-sm">Limpar</button>
+          <span class="adm-summary-chevron">▾</span>
+        </summary>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" id="liveClearLineupBtn" class="btn btn-ghost btn-sm">Limpar Escalação</button>
+          </div>
+
+          <div class="pitch-formations">
+            ${Object.keys(FORMATIONS_11).map((fk) => `
+              <button type="button" class="pitch-form-pill ${fk === formKey ? 'active' : ''}" data-pitch-form="${fk}">${fk}</button>
+            `).join('')}
+          </div>
+
+          <div class="pitch-board" id="livePitchBoard">
+            <svg class="pitch-lines" viewBox="0 0 100 135" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="3" y="3" width="94" height="129" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+              <line x1="3" y1="67.5" x2="97" y2="67.5" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+              <circle cx="50" cy="67.5" r="11" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
+              <circle cx="50" cy="67.5" r="0.9" fill="rgba(255,255,255,0.4)" />
+              <rect x="24" y="3" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+              <rect x="36" y="3" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+              <rect x="24" y="114" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+              <rect x="36" y="125" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
+            </svg>
+
+            ${slots.map((s) => {
+              const pName = lineup[s.id] || '';
+              const pObj = pName ? byName.get(pName) : null;
+              return `
+                <button type="button" class="pitch-slot ${pName ? 'filled' : ''}" data-slot-id="${s.id}" data-slot-label="${s.label}" style="left:${s.x}%;top:${s.y}%;">
+                  <span class="pitch-node">
+                    ${pName ? (pObj && pObj.photo ? `<img src="${esc(pObj.photo)}" alt="" />` : getInitials(pName)) : '+'}
+                  </span>
+                  <span class="pitch-tag">${pName ? esc(pName.split(' ')[0]) : s.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="pitch-bench">
+            <strong>🪑 Banco (${bench.length}):</strong>
+            <span>${bench.length ? esc(bench.join(', ')) : 'Marque mais jogadores na presença acima'}</span>
+          </div>
+
+          <button type="button" id="liveExportLineupBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;">📲 Baixar Escalação (PNG pro WhatsApp)</button>
         </div>
-
-        <div class="pitch-formations">
-          ${Object.keys(FORMATIONS_11).map((fk) => `
-            <button type="button" class="pitch-form-pill ${fk === formKey ? 'active' : ''}" data-pitch-form="${fk}">${fk}</button>
-          `).join('')}
-        </div>
-
-        <div class="pitch-board" id="livePitchBoard">
-          <svg class="pitch-lines" viewBox="0 0 100 135" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="3" y="3" width="94" height="129" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
-            <line x1="3" y1="67.5" x2="97" y2="67.5" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
-            <circle cx="50" cy="67.5" r="11" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.7" />
-            <circle cx="50" cy="67.5" r="0.9" fill="rgba(255,255,255,0.4)" />
-            <rect x="24" y="3" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
-            <rect x="36" y="3" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
-            <rect x="24" y="114" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
-            <rect x="36" y="125" width="28" height="7" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="0.7" />
-          </svg>
-
-          ${slots.map((s) => {
-            const pName = lineup[s.id] || '';
-            const pObj = pName ? byName.get(pName) : null;
-            return `
-              <button type="button" class="pitch-slot ${pName ? 'filled' : ''}" data-slot-id="${s.id}" data-slot-label="${s.label}" style="left:${s.x}%;top:${s.y}%;">
-                <span class="pitch-node">
-                  ${pName ? (pObj && pObj.photo ? `<img src="${esc(pObj.photo)}" alt="" />` : getInitials(pName)) : '+'}
-                </span>
-                <span class="pitch-tag">${pName ? esc(pName.split(' ')[0]) : s.label}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="pitch-bench">
-          <strong>🪑 Banco (${bench.length}):</strong>
-          <span>${bench.length ? esc(bench.join(', ')) : 'Marque mais jogadores na presença acima'}</span>
-        </div>
-
-        <button type="button" id="liveExportLineupBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;">📲 Baixar Escalação (PNG pro WhatsApp)</button>
-      </div>
+      </details>
     `;
   }
 
@@ -873,7 +933,8 @@
         </div>
 
         <!-- Extras opcionais -->
-        <div class="live-extra-actions">
+        <div class="live-extra-actions live-extra-4">
+          <button type="button" class="live-extra-btn" data-live-extra="own_goal">🔄 Gol Contra</button>
           <button type="button" class="live-extra-btn" data-live-extra="yellow">🟨 Amarelo</button>
           <button type="button" class="live-extra-btn" data-live-extra="red">🟥 Vermelho</button>
           <button type="button" class="live-extra-btn" data-live-extra="save">🧤 Defesaça</button>
@@ -897,9 +958,11 @@
                 cls = 'cv';
                 text = `<strong>${esc(ev.player)}</strong>${ev.assist ? ` <span class="live-ev-sub">(assist. ${esc(ev.assist)})</span>` : ''}`;
               } else if (ev.type === 'goal_adv') {
-                icon = '🥅';
+                icon = ev.ownGoal ? '🔄' : '🥅';
                 cls = 'adv';
-                text = `Gol ${esc(draft.opp || 'Adversário')}`;
+                text = ev.ownGoal
+                  ? `Gol contra${ev.player ? ` (${esc(ev.player)})` : ''} — ${esc(draft.opp || 'Adversário')}`
+                  : `Gol ${esc(draft.opp || 'Adversário')}`;
               } else if (ev.type === 'yellow') {
                 icon = '🟨';
                 text = `Amarelo — ${esc(ev.player)}`;
@@ -1036,11 +1099,79 @@
         });
       });
 
+      document.getElementById('liveAttSelectAllBtn').addEventListener('click', () => {
+        const all = getAllSelectablePlayers().map((p) => p.name);
+        draft.attendance = Array.from(new Set([...draft.attendance, ...all]));
+        persistDraft();
+        render();
+        ctx.toast(`${draft.attendance.length} jogadores marcados na presença!`);
+      });
+
+      document.getElementById('liveAttPasteToggleBtn').addEventListener('click', () => {
+        attPasteOpen = !attPasteOpen;
+        render();
+        if (attPasteOpen) {
+          const ta = document.getElementById('liveAttPasteInput');
+          if (ta) ta.focus();
+        }
+      });
+
+      const pasteCancel = document.getElementById('liveAttPasteCancelBtn');
+      if (pasteCancel) {
+        pasteCancel.addEventListener('click', () => {
+          attPasteOpen = false;
+          render();
+        });
+      }
+
+      const pasteApply = document.getElementById('liveAttPasteApplyBtn');
+      if (pasteApply) {
+        pasteApply.addEventListener('click', () => {
+          const ta = document.getElementById('liveAttPasteInput');
+          const utils = window.CVAdminUtils;
+          const parsed = utils && utils.parseWhatsAppList ? utils.parseWhatsAppList(ta.value) : [];
+          if (!parsed.length) {
+            ctx.toast('Cole uma lista com pelo menos um nome.', true);
+            return;
+          }
+          const squad = getSquadList();
+          const norm = utils.normName;
+          const squadByNorm = new Map(squad.map((p) => [norm(p.name), p.name]));
+          let added = 0;
+          parsed.forEach((item) => {
+            const key = norm(item.name);
+            let matched = squadByNorm.get(key);
+            if (!matched) {
+              // Tenta match pelo primeiro nome único no elenco
+              const first = key.split(' ')[0];
+              const partials = squad.filter((p) => norm(p.name).split(' ')[0] === first);
+              if (partials.length === 1) matched = partials[0].name;
+            }
+            const finalName = matched || item.name;
+            if (!draft.attendance.includes(finalName)) {
+              draft.attendance.push(finalName);
+              added += 1;
+            }
+          });
+          attPasteOpen = false;
+          persistDraft();
+          render();
+          ctx.toast(`${added} jogador(es) marcado(s) na presença!`);
+        });
+      }
+
       document.getElementById('liveAttClearBtn').addEventListener('click', () => {
         draft.attendance = [];
         persistDraft();
         render();
       });
+
+      const pitchDetails = document.getElementById('livePitchDetails');
+      if (pitchDetails) {
+        pitchDetails.addEventListener('toggle', () => {
+          pitchSectionOpen = pitchDetails.open;
+        });
+      }
 
       document.getElementById('liveAddGuestBtn').addEventListener('click', () => {
         const inp = document.getElementById('liveGuestInput');

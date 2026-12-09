@@ -275,6 +275,7 @@ function doPost(e) {
       else if (action === 'updateMatch') result = apiUpdateMatch(pin, p);
       else if (action === 'deleteMatch') result = apiDeleteMatch(pin, p.season, p.matchId, p.reverseStats !== false);
       else if (action === 'savePlayer') result = apiSavePlayer(pin, p);
+      else if (action === 'savePlayersBatch') result = apiSavePlayersBatch(pin, p);
       else if (action === 'deletePlayer') result = apiDeletePlayer(pin, p.season, p.name);
       else if (action === 'saveSpecialCard') result = apiSaveSpecialCard(pin, p);
       else if (action === 'deleteSpecialCard') result = apiDeleteSpecialCard(pin, p.season, p.cardId);
@@ -499,6 +500,8 @@ function applySquadDelta_(ss, season, deltas, sign) {
           if (rowToUse !== -1) {
             var cur = Number(cfgSheet.getRange(rowToUse, 2).getValue() || 0);
             cfgSheet.getRange(rowToUse, 2).setValue(Math.max(0, cur + d.goals * mult));
+          } else if (d.goals * mult > 0) {
+            cfgSheet.appendRow([keySeason, d.goals * mult]);
           }
         }
       }
@@ -822,6 +825,54 @@ function apiSavePlayer(pin, payload) {
   return state;
 }
 
+function apiSavePlayersBatch(pin, payload) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  verifyAdminPin_(ss, pin);
+
+  var elenco = ss.getSheetByName(SHEET_NAMES.SQUAD);
+  if (String(elenco.getRange(1, 9).getValue() || '').trim().toLowerCase() !== 'ovr') {
+    elenco.getRange(1, 9).setValue('ovr').setFontWeight('bold');
+  }
+
+  var season = Number(payload.season || 2026);
+  var rawList = Array.isArray(payload.players) ? payload.players : [];
+  if (!rawList.length) throw new Error('Nenhum jogador informado na lista.');
+
+  var existingMap = {};
+  var eLast = elenco.getLastRow();
+  if (eLast >= 2) {
+    var eRows = elenco.getRange(2, 1, eLast - 1, 3).getValues();
+    for (var r = 0; r < eRows.length; r++) {
+      if (Number(eRows[r][0]) === season) {
+        var key = String(eRows[r][2] || '').trim().toLowerCase();
+        if (key) existingMap[key] = true;
+      }
+    }
+  }
+
+  var toAppend = [];
+  rawList.forEach(function (item) {
+    var name = String(typeof item === 'string' ? item : (item && item.name || '')).trim();
+    var pos = String(typeof item === 'object' && item && item.pos ? item.pos : '').trim().toUpperCase();
+    if (!name) return;
+    var key = name.toLowerCase();
+    if (existingMap[key]) return;
+    existingMap[key] = true;
+    toAppend.push([season, slugify_(name), name, pos, '', 0, '', '', '']);
+  });
+
+  if (toAppend.length) {
+    elenco.getRange(elenco.getLastRow() + 1, 1, toAppend.length, 9).setValues(toAppend);
+  }
+
+  var state = buildAdminState_(ss, season);
+  state.addedCount = toAppend.length;
+  state.message = toAppend.length
+    ? (toAppend.length + (toAppend.length === 1 ? ' jogador cadastrado!' : ' jogadores cadastrados no elenco!'))
+    : 'Todos os jogadores da lista já estavam cadastrados.';
+  return state;
+}
+
 function apiDeletePlayer(pin, season, name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   verifyAdminPin_(ss, pin);
@@ -897,9 +948,16 @@ function ensureRachoesSheet_(ss) {
   var sh = ss.getSheetByName(SHEET_NAMES.RACHOES);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAMES.RACHOES);
-    sh.appendRow(['id', 'season', 'label', 'teamA', 'scoreA', 'scoreB', 'teamB', 'scorers_json']);
-    sh.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    sh.appendRow(['id', 'season', 'label', 'teamA', 'scoreA', 'scoreB', 'teamB', 'scorers_json', 'penA', 'penB']);
+    sh.getRange(1, 1, 1, 10).setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
     sh.setFrozenRows(1);
+  } else {
+    if (String(sh.getRange(1, 9).getValue() || '').trim().toLowerCase() !== 'pena') {
+      sh.getRange(1, 9).setValue('penA').setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    }
+    if (String(sh.getRange(1, 10).getValue() || '').trim().toLowerCase() !== 'penb') {
+      sh.getRange(1, 10).setValue('penB').setFontWeight('bold').setBackground('#101512').setFontColor('#B2D933');
+    }
   }
   return sh;
 }
@@ -913,6 +971,7 @@ function readRachoes_(ss, targetSeason, defaultSeason) {
     if (yr !== targetSeason) return;
     var scList = [];
     try { scList = JSON.parse(String(r.scorers_json || '[]')); } catch (e) {}
+    var hasPen = r.penA !== '' && r.penA !== undefined && r.penA !== null && r.penB !== '' && r.penB !== undefined && r.penB !== null;
     matches.push({
       id: String(r.id || ('rachao-' + (matches.length + 1))),
       label: String(r.label || ('Rachão #' + (matches.length + 1))).trim(),
@@ -920,12 +979,13 @@ function readRachoes_(ss, targetSeason, defaultSeason) {
       scoreA: Number(r.scoreA || 0),
       scoreB: Number(r.scoreB || 0),
       teamB: String(r.teamB || 'Branco').trim(),
+      pen: hasPen ? { a: Number(r.penA), b: Number(r.penB) } : null,
       scorers: scList
     });
     scList.forEach(function (s) {
       var n = String(s.name || '').trim();
       var g = Number(s.goals || 0);
-      if (!n || g <= 0) return;
+      if (!n || g <= 0 || /^gol\s*contra$/i.test(n)) return;
       scorerMap[n] = (scorerMap[n] || 0) + g;
     });
   });
@@ -951,12 +1011,15 @@ function apiSaveRachao(pin, payload) {
   var teamB = String(payload.teamB || 'Branco').trim();
   var scoreA = Number(payload.scoreA || 0);
   var scoreB = Number(payload.scoreB || 0);
+  var penA = payload.penA !== '' && payload.penA !== null && payload.penA !== undefined ? Number(payload.penA) : '';
+  var penB = payload.penB !== '' && payload.penB !== null && payload.penB !== undefined ? Number(payload.penB) : '';
   var scorers = Array.isArray(payload.scorers) ? payload.scorers : [];
   var id = 'rachao-' + Date.now();
 
-  sh.appendRow([id, season, label, teamA, scoreA, scoreB, teamB, JSON.stringify(scorers)]);
+  sh.appendRow([id, season, label, teamA, scoreA, scoreB, teamB, JSON.stringify(scorers), penA, penB]);
   var state = buildAdminState_(ss, season);
-  state.message = label + ' (' + teamA + ' ' + scoreA + '×' + scoreB + ' ' + teamB + ') salvo!';
+  var penTxt = (penA !== '' && penB !== '') ? (' (pên. ' + penA + '×' + penB + ')') : '';
+  state.message = label + ' (' + teamA + ' ' + scoreA + '×' + scoreB + ' ' + teamB + penTxt + ') salvo!';
   return state;
 }
 

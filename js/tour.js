@@ -35,54 +35,32 @@
     {
       iconHtml: '<img src="assets/escudo-cv.png" alt="" />',
       title: 'Bem-vindo ao App do Código Verde!',
-      desc: 'Faça um tour rápido de 25 segundos para conhecer os recursos do app oficial do time — você pode pular ou rever quando quiser pelo botão "?" no topo.',
+      desc: 'Faça um tour rápido para conhecer o app oficial do time — você pode pular ou rever quando quiser pelo botão "?" no topo.',
       getTarget: () => null
     },
     {
-      icon: '🗓️',
-      title: 'Alternar Temporadas',
-      desc: 'Troque entre a temporada atual, anos anteriores ou selecione "Geral" para ver a contabilidade histórica completa do clube.',
-      getTarget: () => document.getElementById('seasonSelector')
+      icon: '📅',
+      title: 'Agenda & Avisos (Tela Inicial)',
+      desc: 'Logo ao abrir o app você vê os avisos ativos, a arte do próximo confronto e a agenda completa de jogos, rachões e eventos.',
+      getTarget: () => document.getElementById('agendaSubPane') || getTabButton('agenda')
     },
     {
       icon: '📊',
-      title: 'Resumo da Temporada',
-      desc: 'Aqui na tela inicial você acompanha os números do time, o gráfico de evolução, os top artilheiros e os avisos de próximos jogos.',
-      getTarget: () => {
-        const seg = document.querySelector('.overview-seg-bar');
-        if (isVisibleEl(seg)) return seg;
-        return document.querySelector('#tab-overview .kpi-grid');
-      }
-    },
-    {
-      icon: '📅',
-      title: 'Agenda & Artes Oficiais',
-      desc: 'Veja os próximos jogos e rachões com mapa do campo e acesse a galeria de artes oficiais prontas para compartilhar no WhatsApp e Stories.',
-      getTarget: () => getTabButton('agenda')
-    },
-    {
-      icon: '🎬',
-      title: 'CV Wrapped (Stories)',
-      desc: 'Assista à retrospectiva animada da temporada no formato Stories e baixe os slides para postar.',
-      getTarget: () => getTabButton('wrapped')
-    },
-    {
-      icon: '⚽',
-      title: 'Jogos & Torneios',
-      desc: 'Consulte o histórico completo de partidas, o desempenho em cada campeonato e os números dos rachões.',
-      getTarget: () => getTabButton('stats')
+      title: 'Temporada (Histórico & Números)',
+      desc: 'Aqui ficam o resumo da temporada, gráfico de evolução, recordes, jogos e torneios — com seletor para alternar entre anos ou ver o histórico Geral.',
+      getTarget: () => getTabButton('season')
     },
     {
       icon: '🃏',
-      title: 'Artilharia & Cards EA FC',
+      title: 'Elenco & Cards EA FC',
       desc: 'Confira o ranking de artilheiros e gere o card oficial estilo EA FC de cada jogador do elenco para baixar e compartilhar.',
       getTarget: () => getTabButton('squad')
     },
     {
-      icon: '🏆',
-      title: 'CV Awards & Compartilhamento',
-      desc: 'Vote nas categorias oficiais do CV Awards, acompanhe a cerimônia e use o botão no topo para compartilhar o resumo do time no WhatsApp.',
-      getTarget: () => getTabButton('awards'),
+      icon: '✨',
+      title: 'Mais: Artes, Wrapped & Awards',
+      desc: 'Acesse a galeria completa de artes oficiais, a retrospectiva animada CV Wrapped em Stories e a premiação CV Awards.',
+      getTarget: () => getTabButton('more'),
       showInstallTip: true
     }
   ];
@@ -218,9 +196,9 @@
     requestAnimationFrame(() => positionPopover(targetEl));
   }
 
-  function ensureOnOverview() {
-    const ovSection = document.getElementById('tab-overview');
-    if (ovSection && ovSection.classList.contains('hidden')) {
+  function ensureOnHome() {
+    const agSection = document.getElementById('tab-agenda');
+    if (agSection && agSection.classList.contains('hidden')) {
       const homeBtn = document.getElementById('brandHomeBtn');
       if (homeBtn) homeBtn.click();
     }
@@ -228,7 +206,7 @@
 
   function start(fromStart = true) {
     if (!rootEl) return;
-    ensureOnOverview();
+    ensureOnHome();
     active = true;
     stepIdx = fromStart ? 0 : stepIdx;
     rootEl.classList.remove('hidden');

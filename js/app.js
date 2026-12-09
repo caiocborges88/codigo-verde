@@ -5,14 +5,23 @@
 (function () {
   const Loader = window.CVDataLoader;
   const AwardsEngine = window.CVAwardsEngine;
-  const VALID_TABS = ['overview', 'agenda', 'wrapped', 'stats', 'squad', 'awards'];
+  const VALID_TABS = ['agenda', 'season', 'squad', 'more'];
+  const LEGACY_TAB_MAP = {
+    overview: { tab: 'season', sub: 'summary' },
+    stats: { tab: 'season', sub: 'games' },
+    artes: { tab: 'more', sub: 'artes' },
+    wrapped: { tab: 'more', sub: 'wrapped' },
+    awards: { tab: 'more', sub: 'awards' }
+  };
 
   let seasonsRegistry = null;
   let currentSeason = null;
   let analytics = null;
   let wrappedSlides = [];
 
-  let activeTab = 'overview';
+  let activeTab = 'agenda';
+  let activeSeasonSub = 'summary';
+  let activeMoreSub = 'artes';
   let wrappedIndex = 0;
   let evolutionChartInstance = null;
   let compChartInstance = null;
@@ -197,6 +206,45 @@
   }
 
   // ==================== NAVIGATION ====================
+  function switchSeasonSubTab(sub) {
+    activeSeasonSub = sub === 'games' ? 'games' : 'summary';
+    document.querySelectorAll('[data-season-sub]').forEach((btn) => {
+      const on = btn.dataset.seasonSub === activeSeasonSub;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const ovPane = document.getElementById('tab-overview');
+    const stPane = document.getElementById('tab-stats');
+    if (ovPane) ovPane.classList.toggle('hidden', activeSeasonSub !== 'summary');
+    if (stPane) stPane.classList.toggle('hidden', activeSeasonSub !== 'games');
+    if (activeTab === 'season') {
+      if (activeSeasonSub === 'summary') renderEvolutionChart();
+      if (activeSeasonSub === 'games') renderCompChart();
+    }
+  }
+
+  function switchMoreSubTab(sub) {
+    const valid = ['artes', 'wrapped', 'awards'];
+    activeMoreSub = valid.includes(sub) ? sub : 'artes';
+    document.querySelectorAll('[data-more-sub]').forEach((btn) => {
+      const on = btn.dataset.moreSub === activeMoreSub;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const arPane = document.getElementById('artesSubPane');
+    const wrPane = document.getElementById('tab-wrapped');
+    const awPane = document.getElementById('tab-awards');
+    if (arPane) arPane.classList.toggle('hidden', activeMoreSub !== 'artes');
+    if (wrPane) wrPane.classList.toggle('hidden', activeMoreSub !== 'wrapped');
+    if (awPane) awPane.classList.toggle('hidden', activeMoreSub !== 'awards');
+
+    if (activeMoreSub !== 'wrapped') stopWrappedAutoplay();
+    if (activeTab === 'more' && activeMoreSub === 'wrapped') renderWrappedSlide();
+    if (activeTab === 'more' && activeMoreSub === 'artes' && typeof window.markSeasonArtesSeen === 'function') {
+      window.markSeasonArtesSeen();
+    }
+  }
+
   function switchTab(tabName, updateHash = true) {
     // Se houver overlay aberto (Wrapped tela cheia / card), fecha e volta o histórico antes de trocar
     if (openOverlays.length) {
@@ -216,8 +264,12 @@
       return;
     }
 
-    if (!VALID_TABS.includes(tabName)) tabName = 'overview';
-    const wasSameTab = activeTab === tabName;
+    let targetSub = null;
+    if (LEGACY_TAB_MAP[tabName]) {
+      targetSub = LEGACY_TAB_MAP[tabName].sub;
+      tabName = LEGACY_TAB_MAP[tabName].tab;
+    }
+    if (!VALID_TABS.includes(tabName)) tabName = 'agenda';
     activeTab = tabName;
 
     VALID_TABS.forEach((t) => {
@@ -231,22 +283,14 @@
       btn.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
 
-    if (tabName !== 'wrapped') stopWrappedAutoplay();
-    if (tabName === 'overview') renderEvolutionChart();
-    if (tabName === 'stats') renderCompChart();
-    if (tabName === 'wrapped') renderWrappedSlide();
+    if (tabName !== 'more') stopWrappedAutoplay();
+    if (tabName === 'season') switchSeasonSubTab(targetSub || activeSeasonSub);
+    if (tabName === 'more') switchMoreSubTab(targetSub || activeMoreSub);
 
     if (updateHash && window.location.hash !== '#' + tabName) {
       history.replaceState(null, '', '#' + tabName);
     }
-    if (!wasSameTab || tabName !== 'wrapped') {
-      window.scrollTo({ top: 0, behavior: isMobile() ? 'auto' : 'smooth' });
-    }
-
-    // No celular, tocar em "Wrapped" já abre a experiência em tela cheia (estilo Stories)
-    if (tabName === 'wrapped' && updateHash && isMobile()) {
-      openWrappedImmersive();
-    }
+    window.scrollTo({ top: 0, behavior: isMobile() ? 'auto' : 'smooth' });
   }
 
   // ==================== SEASON BOOTSTRAP & RENDER ALL ====================
@@ -263,15 +307,20 @@
   }
 
   function populateSeasonSelector() {
-    const seasonSel = document.getElementById('seasonSelector');
+    const selectors = [
+      document.getElementById('seasonSelector'),
+      document.getElementById('squadSeasonSelector')
+    ].filter(Boolean);
+    if (!selectors.length) return;
     const activeVal = currentSeason ? String(currentSeason.season) : String(seasonsRegistry.defaultSeason);
     const hasMulti = (seasonsRegistry.seasons || []).length > 1;
     const allOpt = hasMulti
       ? `<option value="ALL" ${activeVal === 'ALL' ? 'selected' : ''}>Geral</option>`
       : '';
-    seasonSel.innerHTML = allOpt + seasonsRegistry.seasons
+    const html = allOpt + seasonsRegistry.seasons
       .map((s) => `<option value="${s.year}" ${String(s.year) === activeVal ? 'selected' : ''}>${s.year}</option>`)
       .join('');
+    selectors.forEach((sel) => { sel.innerHTML = html; });
   }
 
   let seasonLoadSeq = 0;
@@ -336,9 +385,9 @@
     if (all.length) updatePlayerCard(all[0].name);
     renderAwards();
 
-    if (activeTab === 'overview') renderEvolutionChart();
-    if (activeTab === 'stats') renderCompChart();
-    if (activeTab === 'wrapped') renderWrappedSlide();
+    if (activeTab === 'season' && activeSeasonSub === 'summary') renderEvolutionChart();
+    if (activeTab === 'season' && activeSeasonSub === 'games') renderCompChart();
+    if (activeTab === 'more' && activeMoreSub === 'wrapped') renderWrappedSlide();
   }
 
   function renderSeasonShell() {
@@ -352,7 +401,7 @@
     const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${pct.toFixed(1)}%`; };
 
     document.title = `${currentSeason.title || `CV ${yr} — Além dos Números`} | Retrospectiva Oficial ${currentSeason.clubName}`;
-    setTxt('brandSeasonSub', isAll ? `Histórico ${yr}` : `Season Review ${yr}`);
+    setTxt('brandSeasonSub', isAll ? `Histórico ${yr}` : `Central Oficial • ${yr}`);
     setTxt('heroKicker', currentSeason.kicker || `Retrospectiva Oficial • Temporada ${yr}`);
     setHtml('heroHeading', isAll
       ? `CV <span class="accent">Geral (${yr})</span>`
@@ -1402,7 +1451,7 @@
             <span style="color:var(--text-muted)">Interno</span>
           </div>
           <div class="match-scoreline">
-            ${m.teamA || 'Preto'} <span class="score tabular-nums">${m.scoreA} x ${m.scoreB}</span> ${m.teamB || 'Branco'}
+            ${m.teamA || 'Preto'} <span class="score tabular-nums">${m.scoreA} x ${m.scoreB}</span> ${m.teamB || 'Branco'}${m.pen ? ` <span class="pen-badge tabular-nums">(pên. ${m.pen.a}×${m.pen.b})</span>` : ''}
           </div>
         </div>
         <span class="comp-pill" style="font-weight:800;color:var(--cv-lime);">Rachão</span>
@@ -2288,12 +2337,15 @@
 
     seasonsRegistry = await Loader.loadLocalSeasonsRegistry();
 
-    const seasonSel = document.getElementById('seasonSelector');
     populateSeasonSelector();
-    seasonSel.addEventListener('change', (e) => {
-      const val = e.target.value;
-      loadAndRenderSeason(val === 'ALL' ? 'ALL' : Number(val));
-      showToast(val === 'ALL' ? 'Contabilidade Global carregada! 🏆' : `Temporada ${val} carregada.`);
+    ['seasonSelector', 'squadSeasonSelector'].forEach((id) => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.addEventListener('change', (e) => {
+        const val = e.target.value;
+        loadAndRenderSeason(val === 'ALL' ? 'ALL' : Number(val));
+        showToast(val === 'ALL' ? 'Contabilidade Global carregada! 🏆' : `Temporada ${val} carregada.`);
+      });
     });
 
     // Tabs & nav
@@ -2303,7 +2355,19 @@
         switchTab(btn.dataset.tab);
       });
     });
-    document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('overview'));
+    document.querySelectorAll('[data-season-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic();
+        switchSeasonSubTab(btn.dataset.seasonSub);
+      });
+    });
+    document.querySelectorAll('[data-more-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic();
+        switchMoreSubTab(btn.dataset.moreSub);
+      });
+    });
+    document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('agenda'));
     const openWrappedHeroBtn = document.getElementById('openWrappedHeroBtn');
     const openAwardsHeroBtn = document.getElementById('openAwardsHeroBtn');
     if (openWrappedHeroBtn) openWrappedHeroBtn.addEventListener('click', () => switchTab('wrapped'));
@@ -2328,7 +2392,7 @@
         if (e.key === 'ArrowLeft') stepPlayer(-1);
         return;
       }
-      if (activeTab !== 'wrapped') return;
+      if (activeTab !== 'more' || activeMoreSub !== 'wrapped') return;
       if (e.key === 'ArrowRight') nextWrapped();
       if (e.key === 'ArrowLeft') prevWrapped();
     });
@@ -2800,10 +2864,10 @@
       const unseen = list.filter((a) => !seen.has(String(a.id)));
       const hasNew = unseen.length > 0;
 
-      document.querySelectorAll('[data-tab="agenda"]').forEach((btn) => {
+      document.querySelectorAll('[data-tab="more"]').forEach((btn) => {
         btn.classList.toggle('has-unread-arte', hasNew);
       });
-      const subArtesBtn = document.querySelector('[data-agenda-sub="artes"]');
+      const subArtesBtn = document.querySelector('[data-more-sub="artes"]');
       if (subArtesBtn) subArtesBtn.classList.toggle('has-unread-arte', hasNew);
 
       const agCard = document.getElementById('agendaFeaturedArteCard');
@@ -2827,52 +2891,10 @@
       const seenArtes = getSeenArteIds();
       const today = todayIsoStr();
 
-      const agendaItems = (currentSeason && Array.isArray(currentSeason.agenda)) ? currentSeason.agenda : [];
-      const upcoming = agendaItems.filter((it) => !it.date || it.date >= today);
       const artes = getSeasonArtes().filter((a) => isArteActiveOnHome(a, today));
-      const featuredArte = artes.find((a) => a.featured) || artes[0] || null;
-
       const notifs = [];
 
-      // 1. Uma notificação compacta para cada evento futuro na Agenda
-      upcoming.forEach((it, idx) => {
-        const nid = `ag:${it.id || (it.date + '-' + it.title)}`;
-        if (dismissed.has(nid)) return;
-        const dt = parseLocalIsoDate(it.date);
-        const dateTag = dt ? `${String(dt.getDate()).padStart(2, '0')}/${MONTHS_SHORT[dt.getMonth()]}` : 'Em breve';
-        const timeTag = it.time ? ` • ${it.time}` : '';
-        const icon = it.type === 'rachao' ? '🔥' : (it.type === 'evento' ? '🎉' : '⚽');
-        const hasArt = idx === 0 && Boolean(featuredArte);
-        notifs.push({
-          id: nid,
-          icon,
-          badge: `${dateTag}${timeTag}`,
-          title: it.title || 'Próximo compromisso',
-          extra: hasArt ? '🎨 Arte disponível' : (it.location || ''),
-          isNew: hasArt && !seenArtes.has(String(featuredArte.id)),
-          actionLabel: hasArt ? 'Ver Arte →' : 'Agenda →',
-          onOpen: () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); }
-        });
-      });
-
-      // 2. Se não há eventos na Agenda mas existe arte de confronto em destaque, notifica o confronto
-      if (!upcoming.length && featuredArte && (featuredArte.category || 'confronto') === 'confronto') {
-        const nid = `arte:${featuredArte.id}`;
-        if (!dismissed.has(nid)) {
-          notifs.push({
-            id: nid,
-            icon: '⚔️',
-            badge: 'PRÓXIMO JOGO',
-            title: featuredArte.title || 'Arte do Confronto',
-            extra: featuredArte.caption || 'Arte oficial disponível para compartilhar',
-            isNew: !seenArtes.has(String(featuredArte.id)),
-            actionLabel: 'Ver Arte →',
-            onOpen: () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); }
-          });
-        }
-      }
-
-      // 3. Notificações dedicadas para Avisos e Tabelas (sem duplicar confronto)
+      // Na tela inicial (Agenda), exibimos apenas Avisos e Tabelas ativos para não duplicar a agenda de jogos logo abaixo
       artes.forEach((a) => {
         if (a.category !== 'aviso' && a.category !== 'tabela') return;
         const nid = `arte:${a.id}`;
@@ -2915,7 +2937,7 @@
           <button type="button" class="home-notif-close" data-notif-dismiss="${escAg(n.id)}" aria-label="Dispensar notificação">✕</button>
         </div>
       `).join('') + (hiddenCount > 0 ? `
-        <button type="button" class="home-notif-more" id="homeNotifMoreBtn">+ ${hiddenCount} ${hiddenCount === 1 ? 'outro evento' : 'outros eventos'} na Agenda →</button>
+        <button type="button" class="home-notif-more" id="homeNotifMoreBtn">+ ${hiddenCount} ${hiddenCount === 1 ? 'outro aviso' : 'outros avisos'} em Artes →</button>
       ` : '');
 
       wrap.querySelectorAll('[data-notif-open]').forEach((btn) => {
@@ -2931,24 +2953,18 @@
         });
       });
       const moreBtn = document.getElementById('homeNotifMoreBtn');
-      if (moreBtn) moreBtn.addEventListener('click', () => { switchAgendaSubTab('compromissos'); switchTab('agenda'); });
+      if (moreBtn) moreBtn.addEventListener('click', () => switchTab('artes'));
     }
 
     function switchAgendaSubTab(sub) {
-      activeAgendaSub = sub === 'artes' ? 'artes' : 'compromissos';
-      document.querySelectorAll('[data-agenda-sub]').forEach((btn) => {
-        const on = btn.dataset.agendaSub === activeAgendaSub;
-        btn.classList.toggle('active', on);
-        btn.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      const agPane = document.getElementById('agendaSubPane');
-      const arPane = document.getElementById('artesSubPane');
-      if (agPane) agPane.classList.toggle('hidden', activeAgendaSub !== 'compromissos');
-      if (arPane) arPane.classList.toggle('hidden', activeAgendaSub !== 'artes');
-      if (activeAgendaSub === 'artes') {
-        markArtesSeen(getSeasonArtes().map((a) => a.id));
+      if (sub === 'artes') {
+        switchTab('artes');
+      } else {
+        switchTab('agenda');
       }
     }
+
+    window.markSeasonArtesSeen = () => markArtesSeen(getSeasonArtes().map((a) => a.id));
 
     function getSeasonArtes() {
       const fromData = (currentSeason && Array.isArray(currentSeason.artes)) ? currentSeason.artes : [];
@@ -3209,7 +3225,7 @@
     const initialHash = window.location.hash.replace('#', '');
     if (initialHash === 'admin' && window.CVAdmin && window.CVAdmin.open) {
       window.CVAdmin.open();
-    } else if (VALID_TABS.includes(initialHash)) {
+    } else if (VALID_TABS.includes(initialHash) || LEGACY_TAB_MAP[initialHash]) {
       switchTab(initialHash, false);
     }
 
